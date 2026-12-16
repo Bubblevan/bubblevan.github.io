@@ -424,9 +424,87 @@
   saved_at: 2026-09-07
   status: active
   visibility: public
-  topics:
-    - CUHK
-    - 刷夜
-    - 大模型推理Infra
-    - 学习空间
-    - 求职准备
+- id: link-about-cap-a69a8427
+  title: "支付宝 AI 付社区 Payathon 2026 活动页；用户分享，待查看活动详情。官网页面当前抓取超时，详情未核实。"
+  url: "https://aipay.alipay.com/community/events/payathon-2026"
+  saved_at: 2026-10-21
+  status: active
+  visibility: public
+- id: bookmark-about-cap-e6a2a759
+  title: Bilibili视频（标题来自用户，尚未提取逐字稿）：用LinkedIn找工作、提高内推效率的经验。
+  url: "https://b23.tv/sUy4kWG"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-c12f74da
+  title: Bilibili视频（标题来自用户，尚未提取逐字稿）：在LinkedIn直接联系招聘负责人、递送简历的经验。
+  url: "https://b23.tv/TQ3Ki3M"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-d89bfa83
+  title: "Bilibili视频（标题来自用户，尚未提取逐字稿）：AI Agent面试复盘与个人经验分享。"
+  url: "https://b23.tv/6t0GYzm"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-1bb4a5c4
+  title: 小红书面经帖（标题/片段来自用户）：第一次面试能直接面字节吗？用户补充“10.1号，其实现在是10.2...”；原帖内容未提取，暂不把其观点当事实。
+  url: "https://xhslink.cn/o/ArwQAHvBVoZ"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-8b33f441
+  title: "AI Agent工程师面试知识库。GitHub README当前列出300+面试题、15类公司/岗位资料、6道实操题、35篇通用知识文档、16周学习路线；作为选题索引使用，不必照单全学。"
+  url: "https://github.com/Zchary1106/agent-interview-hub"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-61c09aeb
+  title: "小林coding Golang面试题：涵盖基础语法、Slice/Map、并发、GMP调度、内存管理与GC；需要转Go岗位时作为参考，不默认加入主线。"
+  url: "https://xiaolincoding.com/interview/golang.html"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-56855646
+  title: "CC98求职帖（标题由用户提供）：腾讯光子工作室 Agent 研发实习内推；待读正文，暂不确认岗位要求、实习地点、截止时间或内推流程。"
+  url: "https://www.cc98.org/topic/6618756"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-3758cdc1
+  title: "CC98实习帖（标题由用户提供）：腾讯广州 WXG 招 AI 客户端开发实习；待读正文，暂不确认地点/到岗要求、岗位细节或截止时间。"
+  url: "https://www.cc98.org/topic/6613653"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: bookmark-about-cap-36c9e6d8
+  title: "CC98求职讨论（标题由用户提供）：已有 Sharpa 实习 offer 是否还要面腾讯 WXG；待读正文，不假设 offer 条件或用户已持有该 offer。"
+  url: "https://www.cc98.org/topic/6608706"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: link-about-cap-3d640618
+  title: "LinkGen × 研木加安「大厂人在逃计划」2026线下见面会。视觉读取文章6张配图：杭州10/24（周六）、上海11/1（周日）、北京11/7（周六）；每城精选10+ AI初创团队现场直招，含作品展示、面对面交流。对象包括求职者、招聘方、赞助伙伴；大厂年轻人、应届生和AI初创团队。报名扫码或点阅读原文填问卷，主办方筛选后邮件/微信通知入选及具体时间地点。各场详细地址、费用、名额/报名截止均未在配图中说明，需以后续通知为准；当前未发现深圳场。"
+  url: "https://mp.weixin.qq.com/s/QvxCph-KqWg6Tt4REiaXPA?from=groupmessage&scene=1&subscene=10000&clicktime=1792674578&enterid=1792674578&sessionid=0&ascene=1&fasttmpl_type=0&fasttmpl_fullversion=8488058-zh_CN-zip&fasttmpl_flag=0&realreporttime=1792674578394"
+  saved_at: 2026-10-22
+  status: active
+  visibility: public
+- id: link-about-cap-25162aaf
+  title: "DeepSeek产品部《Super-agent 设计探索：迈向更自主的 Agent 系统》。文章定位为面向工程实践的架构思路探讨，不是现有产品功能说明。核心：以少占人注意力为目标，通过 Router/Worker 双层架构、事件驱动、面向人的异步/多信道交互、计算/状态/执行环境分离和 Watchdog 支持连续、高效、主动、持久的协作。全文已提取至 D:/MyLab/_data_archive/wechat_superagent_article/article.txt。"
+  url: "https://mp.weixin.qq.com/s/zoS7GlReWPhfCjENGxXCdg"
+  saved_at: 2026-11-01
+  status: active
+  visibility: public
+- id: link-about-cap-48faf7ab
+  title: "DeepSeek dsh-superagent-prototype 仓库，重点文档 docs/000-philosophy.md。核心原则：尽量少占人的注意力、尽量多交付价值；只有被明确请求或书面规则授权时才行动；只在用户需要行动或能用上结果时发言；主动工作先从只记录候选的 observe 模式开始。README明确标注这是供参考的研究原型，不是正式产品，也非生产就绪。"
+  url: "https://github.com/deepseek-ai/dsh-superagent-prototype?sessionid="
+  saved_at: 2026-11-01
+  status: active
+  visibility: public
+- id: link-about-cap-532bd565
+  title: "小红书面经：腾讯 Agent 开发实习一面凉（附回忆）；关注面试问题、失利原因及研二是否继续学习的讨论。原笔记抓取跳转到登录页，正文尚未核验。"
+  url: "https://xhslink.cn/o/4VXHDGn4hqg"
+  saved_at: 2026-11-07
+  status: active
+  visibility: public

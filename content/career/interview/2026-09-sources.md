@@ -134,7 +134,7 @@ topics: [面经, Agent, Harness, RL, AI coding, 后端]
 
 标签：`#cuhk` `#港中文` `#实习` `#深圳实习`
 
-本地原文：[raw-2026-09-06-addendum-729-2NaJM9EjSpR.txt](raw-2026-09-06-addendum-729-2NaJM9EjSpR.txt)
+原始输入（capture 层）：`inbox/raw/2026/09/2026-09-06-interview-addendum-729-2NaJM9EjSpR.txt`
 
 场景：港硕学生在上学期做深圳实习，mentor 给出的工作时间为 9:30–18:30，而晚课通常 18:45 开始；作者询问应如何与 mentor 协调，还是自行灵活处理。
 
@@ -148,7 +148,7 @@ topics: [面经, Agent, Harness, RL, AI coding, 后端]
 
 本地已有归档：`D:\MyLab\_data_archive\xhs-campus-agent-2months.json`
 
-本地原文：[raw-2026-09-06-addendum-729-2NaJM9EjSpR.txt](raw-2026-09-06-addendum-729-2NaJM9EjSpR.txt)
+原始输入（capture 层）：`inbox/raw/2026/09/2026-09-06-interview-addendum-729-2NaJM9EjSpR.txt`
 
 场景：校招生入职约两个月，工作内容主要是 Vibe Coding、Skills/MCP 以及简单前后端；代码多由 AI 生成，因担心没有积累传统硬技能而迷茫。评论区围绕 RAG、LangChain/LangGraph、Agent Harness、评测、业务理解和工程能力展开。
 
@@ -172,7 +172,7 @@ topics: [面经, Agent, Harness, RL, AI coding, 后端]
 
 来源：用户提供的直播后半段文字转录；未提供原始直播链接。
 
-本地原文：[raw-2026-09-06-live-xhs-zhanhun-boge.txt](raw-2026-09-06-live-xhs-zhanhun-boge.txt)
+原始输入（capture 层）：`inbox/raw/2026/09/2026-09-06-xhs-live-zhanhun-boge.txt`
 
 记录范围：用户迟到约 10 分钟，因此只录到直播后半段。以下是可确认的主题摘要，不把缺失的前半段补成完整访谈。
 

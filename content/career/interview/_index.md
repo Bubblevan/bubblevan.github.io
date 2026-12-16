@@ -14,9 +14,9 @@ topics: [面经, 求职, Agent, Harness, RL, 后端]
 ## 首批资料
 
 - [2026-09 首批面经与相关资料](2026-09-sources/)
-- [本次用户提供的原始全文](raw-2026-09-06.txt)
-- [本次补充的原始全文](raw-2026-09-06-addendum-729-2NaJM9EjSpR.txt)
-- [直播后半段原始转录](raw-2026-09-06-live-xhs-zhanhun-boge.txt)
+- 原始输入已移入 capture 层：`inbox/raw/2026/09/2026-09-06-cuhk-interview-batch.txt`
+- 原始输入已移入 capture 层：`inbox/raw/2026/09/2026-09-06-interview-addendum-729-2NaJM9EjSpR.txt`
+- 原始输入已移入 capture 层：`inbox/raw/2026/09/2026-09-06-xhs-live-zhanhun-boge.txt`
 - [面试准备索引](prep-index/)
 
 ## 分类

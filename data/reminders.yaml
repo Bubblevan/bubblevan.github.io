@@ -14,14 +14,6 @@
   title: 深圳福田租房（紧急，未排期）
   status: archived
   visibility: public
-- id: task-about-cap-ae6ebff1
-  title: 入境香港拿小白条+香港身份证+踩点沙田路线（紧急，未排期）
-  status: todo
-  visibility: public
-- id: task-about-cap-03fbea2e
-  title: 大厂实习秋招补录九月后准备
-  status: todo
-  visibility: public
 - id: event-about-cap-7036414f
   title: "研究生线上入学导向 - 2026.8.5 10:00-12:20 Zoom 英语"
   status: done
@@ -78,14 +70,6 @@
   title: 抵港当天-查校巴路线预留上山时间
   status: archived
   visibility: public
-- id: task-about-cap-b0b25f84
-  title: 抵港第一周-HKID办理（30天内法定期限；已向mscai备案9/11预约截图；黄牛8/15待验证；火炭办事处离CUHK近；约不到就约最早日期不用慌）
-  status: todo
-  visibility: public
-- id: task-about-cap-b0b25f84b
-  title: "抵港第一周-领CU Link Card学生证（预约平台8/1已开放！越早约越好；伍何曼原楼804房，带身份证；=学生证=图书证）"
-  status: todo
-  visibility: public
 - id: task-about-cap-b0b25f84c
   title: "抵港第一周-申请Octopus学生八达通（全日制+≤25岁，8月中旬开放，MTR Student Travel Scheme半价）"
   status: todo
@@ -97,10 +81,6 @@
 - id: task-about-cap-17a98abd
   title: "抵港生活基础设施-出发前准备：1)国内手机号保留(收验证码用,别注销)+落地买香港prepaid SIM/eSIM双卡双待(CSL/SmarTone/3HK) 2)港币现金500-1000 3)英标转换插头×3+香港规格排插(台式机/显示器要) 4)药品带处方和原包装(非那雄胺/米诺地尔/痤疮药,别拆散) 5)重要PDF云端备份"
   status: archived
-  visibility: public
-- id: task-about-cap-0de33cb2
-  title: "抵港第一周-生活基础设施：1)香港手机号长期套餐 2)开香港银行卡(HSBC/恒生/中银香港,带Passport+HKID+学生证明+地址证明;开学后可考虑学生信用卡) 3)装支付软件AlipayHK/WeChat Pay HK/FPS转数快(绑香港银行卡,房租AA用) 4)装MTR Mobile/Citymapper/Google Maps 5)配好CUHK账号体系(CUHK Login+xxx@link.cuhk.edu.hk邮箱+MFA装Microsoft Authenticator) 6)网络环境:香港Google/GitHub正常,确认GitHub/HuggingFace/OpenAI/Claude账号可用"
-  status: todo
   visibility: public
 - id: task-about-cap-dc0aa931
   title: "Datawhale AI 夏令营·Agent Infra 赛道已报名（8/6，单人参赛，大赛也是单人）。Day1-3 baseline 打卡 DDL 8/6 24:00。教程：https://ailc.datawhale.cn/hall/group/100001088/task/100001276 需跑通 baseline 并点【前往提交】打卡。奖励：token月卡+结营证书+社会实践证明+导师1v1+阿里云礼品。报名表单加12群但显示最多11群（需确认）。"
@@ -117,22 +97,6 @@
   title: "【现金支付】带港币现金500-1000（小店/初期开卡/八达通充值）；装AlipayHK/WeChat Pay HK/FPS转数快（绑香港银行卡，房租AA用）"
   status: archived
   visibility: public
-- id: task-about-cap-9709ba4a
-  title: 【八达通】申请Octopus学生卡：港铁APP申请90港币工本费，全日制+未满25岁，8月中旬开放，地铁半价；行街纸可办
-  status: todo
-  visibility: public
-- id: task-about-cap-1a6b9597
-  title: 【银行卡】开香港本地卡（HSBC/恒生/中银香港）：带Passport+HKID+学生证明+地址证明；2026新政内地住址证明直接可用；开学后可办学生信用卡
-  status: todo
-  visibility: public
-- id: task-about-cap-f212cf59
-  title: "【交通App】装MTR Mobile（查地铁/延误）+ Citymapper（香港好用）+ Google Maps"
-  status: todo
-  visibility: public
-- id: task-about-cap-e0199f83
-  title: 【日用品】买英标转换插头×3+香港规格排插（台式机/显示器要用，国内插头插不进）；确认床品（被子/枕头/床单）
-  status: todo
-  visibility: public
 - id: task-about-cap-793a59f8
   title: 【药品】非那雄胺/米诺地尔/痤疮药带医生处方+原包装（别拆散，海关会拦）
   status: archived
@@ -145,48 +109,12 @@
   title: "【学校账号】配好CUHK Login + xxx@link.cuhk.edu.hk邮箱 + MFA（Microsoft Authenticator）"
   status: archived
   visibility: public
-- id: task-about-cap-348e6a10
-  title: "Term1 当前9学分（AIMS5701周三晚+5702周四晚+5710周二晚），需再加1门3学分课到12学分。时机：add/drop窗口9/7-9/21（mscai确认过此期间可再提交非AIMS选课申请）。候选：AIMS5790（mscai 8/6邮件说Term1开放，细节Orientation公布）；SEEM5330（waiting list未转正，add/drop可再搏）。9/7 Orientation时留意选课信息。"
-  status: todo
-  visibility: public
-- id: event-about-cap-1e9290f9
-  title: "8/16出发抵港-D1(8/17): 凌晨到福田→白天过境→①保存备份landing slip②买香港SIM实名激活(SoSIM 33港币储值卡,港深通勤够用;校园/港铁有免费WiFi;别上台合约卡)③普通成人Octopus充值200-500④安顿住处⑤上传入境材料"
-  status: todo
-  visibility: public
-- id: event-about-cap-03a27c6e
-  title: "8/17-D1预约HKID: 抵港30天内必须预约登记(火炭办事处方便,先预约不是直接排队); 黄牛打太极中(别加200); 官方9/11已备案; 到港后自己刷系统捡漏退号, 约到最早日期"
-  status: todo
-  visibility: public
-- id: event-about-cap-1b259faa
-  title: "8/18抵港-D2: 上午①HSBC HK手机开户(EEP港澳通行证路径,人在大陆就能先申请90天内激活,不用等HKID)②ZA Bank visitor开户(≥18+人在港+大陆身份证+大陆手机号); Mox跳过(要HKID); 下午③HSBC开FPS绑+852手机号④Debit Card加Apple Pay/Google Wallet⑤朋友FPS转1港币测试"
-  status: todo
-  visibility: public
 - id: event-about-cap-d43d61e9
   title: "8/19抵港-D3: CUHK通勤实测模拟(早课节奏07:xx出门): 福田住所→福田口岸→落马洲→东铁线→大学站→校巴→教室, 记录T1-T4四段时间; 晚上反向跑一遍; 现场测: CUHK WiFi/MyCUHK/OnePass/邮箱/CUSIS/校巴路线/教室到大学站步行时间"
   status: archived
   visibility: public
 - id: task-about-cap-cbfca187
   title: "抵港杂项-随时办: ①学生八达通: 22岁✅符合(未满26岁即可), Octopus App→MTR Student Travel Scheme→New Application, 先用成人卡2-3周没问题 ②PayPal HK: 有海外商户需要再开, 不急 ③Crypto: 8/17别搞, 银行+FP S稳定后再说; HashKey/OSL要HK0k verification deposit, 没必要Day1 ④CU Link Card Centre=伍何曼原楼804房(不是6楼!); 卡未到前用Mobile Pass"
-  status: todo
-  visibility: public
-- id: task-about-cap-60ef23ba
-  title: "行前检查-4个最低系统(出发前过一遍): ①能入境: 证件+签注+eVisa离线备份(充电宝随身不托运) ②能联系: 香港号码方案+学校邮箱+地址离线保存 ③能注册: Offer/缴费/住宿资料+学校要求原件 ④能住下: 首晚地址+支付备份+转换插头(不改变电压!)+常用药; 注意: eVisa获批≠学生身份激活仍须按学生身份入境; 有处方不代表所有药可带(CBD/电子烟/防狼喷雾别带)"
-  status: todo
-  visibility: public
-- id: task-about-cap-0a52356f
-  title: "求职准备行动线（8/16定，目标二三梯队基座/评测/Agent岗）：①Hello Agents快速弄完→写代码自己搭框架+AI搞细节→看面经 ②力扣：5天高强度突击第一遍→刷机试或二刷 ③CS336只做剪枝笔记（不深挖） ④复现1篇论文（方向=基座算法团队实习方向：Long-Horizon Agent/Agentic RL/SFT/RL，参考小红书Dots实习帖）→应付二三梯队项目拷打 ⑤居里叶知识星球：研究怎么留档 ⑥GOAI比赛顺路打 ⑦ChatGPT技术地图略微看，建技术框架。目标公司：二三梯队（腾讯混元深圳/商汤深圳香港/MiniMax上海/阶跃上海/小红书上海等），避开北京"
-  status: todo
-  visibility: public
-- id: task-about-cap-3d10183a
-  title: "8/16 GOAI初赛已提交✅（500字+PPT）。黄牛退钱=确认约不到8/17 HKID，走官方9/11预约（合法，抵港30天内）+已向研究生院备案，到港后自己刷系统捡漏退号"
-  status: todo
-  visibility: public
-- id: task-about-cap-9b4e402e
-  title: "mscai 8/17回复无HKID预案：拿到HKID前先提交EEP(港澳通行证)扫描件+小白条(landing slip)供审查；若HKID来不及，可先提交行街纸(Acknowledgement of Application)副本备案。参考 gs.cuhk.edu.hk/registration/how-to-register。→到港D1动作：扫描EEP+小白条→发mscai审查(带AppNo+SID)→办HKID拿行街纸→补交备案"
-  status: todo
-  visibility: public
-- id: event-hkid-appointment-20260911
-  title: "HKID预约：2026年9月11日（星期五）香港时间11:00，港岛办事处（湾仔告士打道7号入境事务大楼8楼），申请人数1。带好港澳通行证/eEP、学生签证/e-Visa、landing slip、小白条及预约信息。"
   status: todo
   visibility: public
 - id: task-about-cap-17ecd8c5
@@ -196,4 +124,12 @@
 - id: event-about-cap-a5342295
   title: "CUHK 非本地研究生新生 Welcoming Day：8月28日。Zoom webinar 12:00 PM (HK) 开始，Webinar ID 997 4760 2188（passcode 见确认邮件，不入档）；原记录线下场次 12:30-15:30 康本国际学术园 2楼 LT6。答疑邮箱 pgso@cuhk.edu.hk。"
   status: archived
+  visibility: public
+- id: task-about-cap-52514594
+  title: 调研并规划一个可自动读取Blackboard课程与作业信息的Agent工具，避免遗漏首页未展示的截止日期。
+  status: todo
+  visibility: public
+- id: task-about-cap-f8c537ff
+  title: 推进深圳实习求职：整理找实习/面试的渠道与方法，目标是先获得一次面试机会。
+  status: todo
   visibility: public

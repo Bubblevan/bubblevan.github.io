@@ -71,3 +71,19 @@
     - rl
     - llm
     - retrieval
+
+- id: ai-career-copilot
+  title: AI 求职工作台
+  url: /projects/ai-career-copilot/
+  status: active
+  role: AI Agent / Product Prototype
+  readiness:
+    facts: 0.45
+    architecture: 0.45
+    evidence: 0.15
+    star: 0.1
+  topics:
+    - agent
+    - career
+    - job-search
+    - hugo

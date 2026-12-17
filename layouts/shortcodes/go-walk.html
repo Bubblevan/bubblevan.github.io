@@ -1,0 +1,27 @@
+{{- if not (.Page.Store.Get "go-walk-loaded") -}}
+{{- .Page.Store.Set "go-walk-loaded" true -}}
+{{ with resources.Get "js/go-walk.js" | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+{{- end -}}
+<figure class="go-viz go-walk" data-walk>
+  <div class="go-viz__head"><strong>{{ .Get 0 }}</strong>
+    <div class="go-viz__toolbar" hidden>
+      <button type="button" data-delta="-1">上一步</button><button type="button" data-delta="1">下一步</button><button type="button" data-delta="0">重置</button>
+    </div>
+  </div>
+  {{ $steps := split (trim .Inner " \r\n") "\n" }}
+  <div class="go-viz__body" aria-live="polite">
+  {{ range $i,$line := $steps }}
+    {{ $fields := split (trim $line " \r") "|" }}
+    <div data-frame>
+      <b class="go-viz__eyebrow">{{ add 1 $i }} / {{ len $steps }}</b>　<code>{{ index $fields 0 }}</code>
+      {{ range split (index $fields 1) "/" }}
+        {{ $row := split . ":" }}
+        <div class="go-walk-row"><b>{{ index $row 0 }}</b>
+        {{ range split (index $row 1) "," }}<span {{ if hasPrefix . "*" }}class="changed"{{ end }}>{{ strings.TrimPrefix "*" . }}</span>{{ end }}
+        </div>
+      {{ end }}
+      <p>{{ index $fields 2 }}</p>
+    </div>
+  {{ end }}
+  </div>
+</figure>

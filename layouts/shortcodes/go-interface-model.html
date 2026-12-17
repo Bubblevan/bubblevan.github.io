@@ -1,0 +1,28 @@
+<figure class="go-viz go-interface-model" data-go-interface-model data-case="typed-nil" aria-labelledby="go-interface-model-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Interface value</p>
+      <h3 class="go-viz__title" id="go-interface-model-title">接口里装了什么？</h3>
+      <p class="go-viz__desc">先比较两种返回 error 的写法，再看看 any 和 Payment 里各有什么。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-viz__toolbar" role="group" aria-label="选择接口值示例">
+      <button type="button" data-go-iface-case="nil" aria-pressed="false">返回 nil</button>
+      <button type="button" data-go-iface-case="typed-nil" aria-pressed="true">返回空指针</button>
+      <button type="button" data-go-iface-case="empty" aria-pressed="false">空接口 any</button>
+      <button type="button" data-go-iface-case="method" aria-pressed="false">支付接口 Payment</button>
+    </div>
+    <div class="go-interface-model__layout" aria-live="polite">
+      <div class="go-interface-model__equation">
+        <span data-go-iface-word-a>动态类型</span><b>+</b><span data-go-iface-word-b>动态值</span>
+      </div>
+      <div class="go-interface-model__slots">
+        <article class="go-viz__card"><span class="go-viz__label" data-go-iface-slot-a-label>动态类型</span><strong data-go-iface-slot-a>*PaymentError</strong><p data-go-iface-slot-a-note>类型信息仍然存在。</p></article>
+        <article class="go-viz__card"><span class="go-viz__label" data-go-iface-slot-b-label>动态值</span><strong data-go-iface-slot-b>nil pointer</strong><p data-go-iface-slot-b-note>数据指针为空，但接口本身不是 nil。</p></article>
+      </div>
+      <p class="go-interface-model__status" data-go-iface-status>因此，将 nil 的 *PaymentError 赋给 error 后，err != nil。</p>
+    </div>
+  </div>
+  <figcaption class="go-viz__footer">只要还能读出具体类型，即使里面的指针为空，接口和 nil 比较也会得到 false。</figcaption>
+</figure>

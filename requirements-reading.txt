@@ -1,0 +1,4 @@
+feedparser==6.0.12
+PyYAML==6.0.3
+fastapi==0.121.3
+uvicorn==0.38.0

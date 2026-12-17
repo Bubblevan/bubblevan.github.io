@@ -4,7 +4,7 @@ id: blog-20260915-aims5710-backpropagation-and-mlp
 content_kind: blog
 title: "AIMS5710：反向传播、MLP 与激活函数"
 date: 2026-09-15
-updated: 2026-09-16
+updated: 2026-10-21
 status: draft
 visibility: public
 summary: "依据 2026 年 9 月 15 日课堂录音与板书，逐步整理计算图、softmax/交叉熵、全连接层反向传播、MLP、激活函数及梯度消失与爆炸。"
@@ -14,13 +14,9 @@ aliases: []
 authors: [bubblevan]
 ---
 
-今天继续上 AIMS5710《Deep Learning Fundamentals and Theories》。
-
 ## 1. 课堂现场照片
 
 ![AIMS5710 课堂现场与白板上的课程提醒](/daily/2026/9-15/aims5710-2026-09-15-lecture-overview.jpg)
-
-这张课堂现场照片里的白板写着 recap：Homework 1 截止 **9 月 29 日**，覆盖 Lectures 1–2；Quiz 1 在 **10 月 27 日（Week 8）**，覆盖 Lectures 1–6。白板同时列出了线性回归和逻辑回归的估计器、损失和梯度更新，可是课明明都还没开始，说不定是上节课的内容。
 
 ## 2. 课程信息与需要核对的地方
 
@@ -28,11 +24,11 @@ authors: [bubblevan]
 
 课程网站是 Blackboard，讨论区使用 Piazza。部分课程活动和作业允许使用生成式 AI，但必须明确致谢并在使用其生成的文字、图片、数据或其他内容时进行恰当引用；作业还需要完成学术诚信声明。
 
-评价信息存在一处需要保留的冲突：大纲的 Assessment 表写的是 essay test or exam 50%、homework or assignment 50%；但教学安排同时列出了 Week 8 的 Quiz 1 和 Week 13 的 Quiz 2，之前课堂记录中也出现过两个 quiz 各占 25% 的说法。所以先要肯定这两个 Quiz 后面再继续。
+评价信息存在一处需要保留的口径差异：大纲的 Assessment 表写的是 essay test or exam 50%、homework or assignment 50%；教学安排则列出了 Week 8 的 Quiz 1 和 Week 13 的 Quiz 2，课堂记录还出现过两个 quiz 各占 25% 的说法。成绩权重以老师和 Blackboard 的最新正式说明为准。
 
 迟交一周以内会扣除该作业所得分数的 20%，超过一周不再接收提交。考试或 quiz 缺席也有提前申请和证明要求，不能等到考试结束后再临时补手续。
 
-课堂白板进一步写明 Homework 1 的截止日期是 9 月 29 日，题目范围是 Lectures 1–2；Quiz 1 的日期是 10 月 27 日，范围是 Lectures 1–6。Homework 2 和 Homework 3 的具体截止时间待定ing
+课堂白板进一步写明 Homework 1 的截止日期是 9 月 29 日，题目范围是 Lectures 1–2；Quiz 1 的日期是 10 月 27 日。9 月 15 日当日记录的范围是 Lectures 1–6；本轮复习则按你后来确认的 Lectures 2–6 组织，若老师有更新，以最新正式通知为准。Homework 2 和 Homework 3 的具体截止时间当时尚未确定。
 
 ## 3. 从线性模型到 softmax
 先回顾一下上一节课的内容。所有模型都可以按这个流程看：
@@ -300,6 +296,8 @@ p_i=\frac{e^{z_i}}{\sum_{k=1}^{K}e^{z_k}}
 
 ![课件中的 softmax 分式求导起点](/daily/2026/9-15/aims5710-nn-softmax-quotient-rule.png)
 
+*课件图示：分母是所有类别指数项之和；对某个 logit 求导时，只有对应的分子项产生额外导数。后面的 \(i=j\) 与 \(i\ne j\) 分情况正是从这里展开。*
+
 ##### 手算：\(i=j\) 时，\(\frac{\partial p_i}{\partial z_i}\)
 为了不混淆，先设：
 
@@ -449,6 +447,8 @@ p_i=\frac{e^{z_i}}{S}
 
 ![课件中的 softmax Jacobian 分情况结果](/daily/2026/9-15/aims5710-nn-softmax-jacobian-case-split.png)
 
+*课件结论：Jacobian 对角项为 \(p_i(1-p_i)\)，非对角项为 \(-p_ip_j\)；一个 logit 的变化会通过 softmax 分母影响其他类别概率。*
+
 \[
 \delta_{ij}=
 \begin{cases}
@@ -586,6 +586,8 @@ p_j
 \]
 
 ![课件中的 softmax 加交叉熵梯度总结](/daily/2026/9-15/aims5710-nn-softmax-gradient-summary.png)
+
+*课件把 softmax 与交叉熵合并后的结果压缩成 \(p-y\)。这里 \(p\) 是预测概率、\(y\) 是目标分布；若目标是 one-hot，正确类的梯度为 \(p_c-1\)，其他类为 \(p_j\)。*
 
 课堂黑笔板书把 logits 记作 \(y\)，把 one-hot 标签记作 \(\hat y\)；本文前面为了和线性模型区分，用 \(z\) 表示 logits、用 \(y\) 表示标签。对应关系只是符号不同：
 
@@ -1030,6 +1032,8 @@ w_{ij}
 
 ![课件中的全连接层输入梯度推导](/daily/2026/9-15/aims5710-nn-input-gradient.png)
 
+*两张课件图分别对应参数梯度与输入梯度：若 \(y=Wx+b\)、上游梯度为 \(\delta=\nabla_yJ\)，则 \(\nabla_WJ=\delta x^\top\)、\(\nabla_bJ=\delta\)，而 \(\nabla_xJ=W^\top\delta\)。*
+
 \[
 \left(W^T\frac{\partial J}{\partial y}\right)_j
 =
@@ -1163,6 +1167,8 @@ J
 向量情况下，每个普通导数换成 Jacobian 矩阵，但乘法方向不变：先用最后一层的局部导数算出上一层的上游梯度，再一层一层向左传。
 
 ![课件中的 forward 与 backpropagation 计算图](/daily/2026/9-15/aims5710-nn-forward-backpropagation.png)
+
+*课件计算图显示前向时缓存中间量、反向时逐节点合并上游梯度；实现通常计算向量–Jacobian 乘积，不会显式建立完整 Jacobian 矩阵。*
 
 实际实现时，通常不会显式构造巨大的 Jacobian，而是用**向量-雅可比积**（VJP）直接计算梯度。这也是反向传播高效的原因。
 

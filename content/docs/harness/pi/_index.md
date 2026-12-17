@@ -3,129 +3,52 @@ title: "Pi：从 Minimal Agent Loop 到 Agent Harness"
 weight: 5
 ---
 
-## 为什么单独研究 Pi
+## 先问：什么才是 Harness 的最小核心？
 
-Pi 不应放在 OpenClaw 下面。它和 OpenClaw 是两条不同的 Harness 设计路线：
-
-```text
-Pi
-  minimal / composable harness
-        ↓
-Oh My Pi
-  IDE-wired coding harness
-        ↓
-OpenClaw
-  persistent agent platform
-```
-
-官方 Pi 仍然最适合作为“最小 Harness”教材：核心负责 Agent Loop、messages、tools、state 和 session；extensions、skills、prompt templates、themes 和 packages 负责把它扩展成具体 Coding Agent。这里的 minimal 不是源码行数少，而是核心不替用户预设所有 workflow。
-
-## 官方项目与研究边界
-
-主线固定研究官方 `earendil-works/pi`，而不是第三方 Rust port。Pi 当前 monorepo 的关键层次可以先压缩成：
+Pi 是一个可扩展的终端 Agent Harness。它把核心抽象压在 Agent Loop、消息、工具、模型请求和 Session 上；交互 TUI、RPC、SDK、Skills、Prompt Templates、Extensions 与 Packages 则按需要叠加。这里的 minimal 不是“功能很少”，而是**核心 loop 不替用户内置过多 workflow 假设**。
 
 ```text
-pi-ai
+pi-ai                 Provider / Model / stream
     ↓
-unified multi-provider LLM API
-
-pi-agent-core
+pi-agent-core          Agent state + tool cycle
     ↓
-agent runtime / tool calling / state management
-
-pi-coding-agent
+pi-coding-agent        Session / TUI / resources / controls
     ↓
-interactive coding agent CLI
+TUI | print | JSON | RPC | SDK
 ```
 
-Oh My Pi 作为最后的对照实验：它是 Pi 的 fork，加入 LSP、DAP、持久化 REPL、subagents、advisor、memory 和 native tooling，用来观察一个 minimal harness 面对 IDE 和生产 Coding Agent 需求时会增加什么。
+它适合作为 Agent Runtime 的教材：把一条 user prompt 怎样成为 model request、tool call、tool result 和新一轮 inference 看清楚，再观察 Extension 如何增加计划模式、权限门、UI 或集成。
 
-## 这组笔记的主线
+## 阅读路线
 
-```text
-User / UI
-    ↓ prompt / steer
-AgentHarness
-    ↓ session / lane / queue / retry / abort
-Agent Loop
-    ↓ transform / convert context
-pi-ai provider
-    ↓ stream
-AssistantMessage
-    ↓ tool calls?
-Tool execution
-    ↓
-ToolResultMessage
-    ↓ append to context
-下一轮 inference
-```
-
-核心问题不是“Pi 支持 Tool Calling”，而是：**模型输出 tool call 后，状态如何变化、结果如何回到 context、何时重试、何时中止，以及这些控制面为什么不应该全部塞进最小 loop。**
-
-## 页面导航
-
-| 页面 | 主要问题 | 研究重点 |
-| --- | --- | --- |
-| [runtime](runtime/) | 一条 Prompt 如何完成完整 Agent Loop？ | `agent-loop.ts`、stream、tool call、observation |
-| [state-machine](state-machine/) | Agent Loop 之上为什么还需要 AgentHarness？ | lane、operation、queue、retry、abort、events |
-| [context-session](context-session/) | Message、Context、Transcript 和 Compaction 如何区分？ | transform、convert、session、navigation |
-| [tools](tools/) | Tool 如何声明、验证、执行并重新进入模型？ | dispatch、schema、parallel、failure、abort |
-| [steering](steering/) | Agent 执行中用户追加输入如何处理？ | steering、follow-up、interrupt、queue semantics |
-| [extensions](extensions/) | Minimal core 如何扩展成 Coding Agent？ | hooks、skills、templates、packages、extensions |
-| [providers](providers/) | 为什么 Harness 不应直接绑定单一 API？ | provider、model、stream、adapter、fallback |
-| [security](security/) | Pi 的安全边界为什么较轻？ | containerization、tool boundary、host responsibility |
-| [protocol](protocol/) | 如何把 Harness 从 TUI 解耦？ | client、server、protocol、RPC |
-| [evals](evals/) | 如何证明 Harness 改动真的有效？ | evals、telemetry、trajectory、regression |
-| [oh-my-pi](oh-my-pi/) | Minimal Pi 如何长成 IDE-aware Agent？ | LSP、DAP、REPL、native core、subagents |
-
-建议先连续阅读 `runtime.md → state-machine.md`，再读 `context-session.md → tools.md → steering.md`。这条顺序先建立执行循环，再解释为什么要有 Harness 控制平面。
-
-## 源码快照与写作粒度
-
-每篇正文应固定仓库、commit 和检查日期。当前规划使用：
-
-```yaml
-source:
-  repo: earendil-works/pi
-  commit: f53ac1135149f03fd1e2a5bfd29861120eaf5b96
-  checked: 2026-09-08
-```
-
-源码文章的最低粒度是：
-
-```text
-一个问题
-    ↓
-一个源码入口
-    ↓
-一个关键 type / function
-    ↓
-一条完整执行路径
-    ↓
-至少一个 state mutation
-    ↓
-一个真实 input → intermediate state → output
-    ↓
-一个失败路径 / edge case
-    ↓
-设计原则
-```
-
-这意味着不要只写“Pi 支持 streaming”，而要追踪 event stream、partial message、context mutation、最终 AssistantMessage 和 abort 时的状态。
-
-## 与其他 Harness 的坐标
-
-| 项目 | 主要学习价值 |
+| 页面 | 要回答的问题 |
 | --- | --- |
-| Pi | minimalism：Agent Harness 的不可再约简核心 |
-| Claude Code | production：权限、上下文、验证和长任务运行时 |
-| Codex | protocol/runtime boundary：Runtime 与 App Server 的边界 |
-| DSH | composition：Plugin、依赖注入和能力组合 |
-| OpenClaw | platform：Gateway、Channel 和持久 Agent System |
-| Hermes | self-evolution：Memory、Skills、Trajectory 和优化 |
+| [runtime](runtime/) | 一条 Prompt 如何穿过 Agent Loop？ |
+| [state-machine](state-machine/) | 为什么 interactive harness 比 loop 多一层控制状态？ |
+| [context-session](context-session/) | Session Tree、Active Branch 与 Provider Messages 有何区别？ |
+| [tools](tools/) | Tool Call 如何变成真实操作和 ToolResult？ |
+| [steering](steering/) | 执行中追加、排队或中断输入的差异是什么？ |
+| [extensions](extensions/) | 哪些能力在 core 外扩展，哪些代码会直接运行？ |
+| [providers](providers/) | `pi-ai` 如何把不同 Provider 接成统一接口？ |
+| [protocol](protocol/) | TUI、RPC 与 SDK 怎样共享一个 Agent？ |
+| [security](security/) | Project Trust 为什么不是 Sandbox？ |
+| [evals](evals/) | 如何用可重复证据评估 Harness 修改？ |
+| [oh-my-pi](oh-my-pi/) | Minimal Pi 遇到 IDE 与性能需求后会增加什么？ |
 
-## 参考入口
+推荐先读 `runtime → state-machine → context-session → tools → steering`，再读扩展、协议与安全。
 
-- [Pi Coding Agent](https://pi.dev/)
-- [earendil-works/pi](https://github.com/earendil-works/pi)
-- [Oh My Pi](https://github.com/can1357/oh-my-pi)
+## 固定源码快照
+
+主线固定研究官方仓库 [`earendil-works/pi`](https://github.com/earendil-works/pi)，不是第三方 Rust port。检查日期为 2026-11-07，commit [`085c84e`](https://github.com/earendil-works/pi/commit/085c84e98e7f4c950f2be606466fff4f75d8fe7c)。Pi monorepo 中 `pi-ai`、`pi-agent-core` 和 `pi-coding-agent` 是学习的主要层次；源码可能继续变化，实验前以当前 `pi --help` 和锁定的仓库版本为准。
+
+官方入口：[How Pi Works](https://pi.dev/docs/latest/how-pi-works)、[Sessions and Context](https://pi.dev/docs/latest/sessions)、[Extensions](https://pi.dev/docs/latest/extensions)、[Security](https://pi.dev/docs/latest/security)。独立导读：[How Pi Works: Agent Architecture, Tools, TUI, and Skills](https://alejandro-ao.com/pi-architecture) 把主线讲得直观，行为细节以官方文档和固定源码为准。
+
+## 和其他 Harness 的坐标
+
+| 项目 | 学习价值 |
+| --- | --- |
+| Pi | 用较小 Loop 观察 Agent 必需状态 |
+| Claude Code | 生产 Coding Harness 的长期运行、权限和任务完成验证 |
+| DSH | Plugin-first 的 capability composition |
+| OpenClaw | Gateway、Channel 和常驻 Agent Platform |
+| Oh My Pi | fork 如何将 IDE、native tools、性能和 eval 加入核心 |

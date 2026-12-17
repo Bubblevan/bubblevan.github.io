@@ -47,7 +47,8 @@ RSS/Atom and GitHub Releases are the only pull connectors. They share one HTTP
 transport and atomically stored checkpoints under runtime/connectors/. The
 runtime/ and events/ directories are gitignored. Checkpoints advance only after
 observations and their candidate artifacts have been persisted. Local runs are
-one-shot; there is no daemon or scheduled collector. The optional Semantic
+one-shot; M5 operations and the reading service can schedule these runs through
+the operating system. The optional Semantic
 Scholar resolver uses exact DOI/arXiv identifiers and never auto-merges title
 matches.
 

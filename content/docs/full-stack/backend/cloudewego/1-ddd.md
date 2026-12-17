@@ -644,3 +644,56 @@ DID、Money、WalletAddress 未来可以抽成 Value Object
 如果数据库换了，不应该影响领域规则。
 如果商品可购买规则变了，不应该散落在每个 Handler 里。
 如果支付流程变复杂，不应该把所有参数都塞进一个巨大的函数里。
+
+{{< study-aside "延伸阅读 · 工厂与依赖注入" >}}
+
+**Go 里怎么理解工厂模式？**
+
+工厂模式的核心是：
+
+> 把对象创建逻辑封装起来，让调用方不直接依赖具体实现。
+
+Go 里工厂模式很常见，只是大家不一定叫它工厂模式。
+
+比如：
+
+```go
+NewUserService(...)
+NewRedisClient(...)
+NewOrderRepository(...)
+NewHTTPServer(...)
+```
+
+这些 `NewXxx` 函数本质上就是构造函数或简单工厂。
+
+适用场景：
+
+* 创建逻辑复杂
+* 需要校验配置
+* 需要注入依赖
+* 需要根据类型选择不同实现
+* 希望调用方只依赖接口
+
+**Go 里怎么做依赖注入？**
+
+Go 没有 Spring 那种大型 IOC 容器是正常的。
+
+Go 更常见的依赖注入方式是：
+
+* 构造函数注入
+* interface 注入
+* main 函数组装依赖
+* wire 这类代码生成工具
+* fx 这类运行时 DI 框架
+
+普通项目里，构造函数注入已经足够。
+
+比如：
+
+```go
+func NewOrderService(repo OrderRepo, producer Producer) *OrderService
+```
+
+这样 OrderService 的依赖很清楚，也方便测试。
+
+{{< /study-aside >}}

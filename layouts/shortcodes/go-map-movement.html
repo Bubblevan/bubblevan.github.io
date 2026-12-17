@@ -1,0 +1,18 @@
+<figure class="go-viz go-map go-map-movement" aria-labelledby="go-map-movement-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Map values · Not addressable</p>
+      <h3 class="go-viz__title" id="go-map-movement-title">同一个 Key，扩容后可能换位置</h3>
+      <p class="go-viz__desc">扩容与重新组织可能改变元素的物理位置，因此 Map 索引表达式不能取地址。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-map-movement__move" aria-label="apple 在扩容前后可能位于不同桶">
+      <div class="go-map__strategy-card"><span class="go-viz__label">扩容前 · 旧桶数组</span><div class="go-map-movement__key">m["apple"] · 旧 B5</div></div>
+      <span class="go-map-movement__arrow" aria-hidden="true">→</span>
+      <div class="go-map__strategy-card"><span class="go-viz__label">扩容后 · 新桶数组</span><div class="go-map-movement__key">m["apple"] · 新 B5 或 B13</div></div>
+    </div>
+    <p class="go-viz__note">所以 <code>&amp;m["apple"]</code> 不合法；若要修改 Map 中的 Struct 字段，应先取出副本、修改后整体写回，或保存指针值。</p>
+  </div>
+  <figcaption class="go-viz__footer">传统双倍扩容示意：旧桶中的元素会根据新增的哈希位分流；具体目标取决于哈希值。</figcaption>
+</figure>

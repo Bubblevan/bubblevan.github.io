@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIMS5710 Quiz 1 Cheat Paper — Full Text Draft</title>
+<style>
+  @page { size: A4 portrait; margin: 2mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e9edf2; color: #17202b; }
+  body { font-family: Arial, "Noto Sans", "Liberation Sans", sans-serif; }
+  .sheet {
+    width: 206mm;
+    height: 293mm;
+    margin: 4mm auto;
+    padding: 1.5mm;
+    background: #fff;
+    box-shadow: 0 1.5mm 5mm rgba(20, 32, 48, .14);
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  h1 {
+    column-span: all;
+    margin: 0 0 1.3mm;
+    color: #102d4b;
+    font-size: 9pt;
+    line-height: 1.08;
+  }
+  h2 {
+    color: #153d62;
+    font-size: 8pt;
+    line-height: 1.1;
+    margin: .6mm 0 .25mm;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #234b6c;
+    font-size: 7.5pt;
+    line-height: 1.1;
+    margin: .5mm 0 .2mm;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h4, h5, h6 {
+    color: #234b6c;
+    font-size: 7.3pt;
+    line-height: 1.1;
+    margin: .4mm 0 .15mm;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 .35mm;
+    font-size: 8pt;
+    line-height: 1.04;
+    overflow-wrap: break-word;
+    orphans: 2;
+    widows: 2;
+  }
+  .math {
+    color: #10263c;
+    font-family: "Cambria Math", "STIX Two Math", "Noto Sans Math", "DejaVu Serif", serif;
+    font-size: 1.01em;
+    letter-spacing: 0;
+  }
+  .proof {
+    margin: .3mm 0 .5mm;
+    padding-left: 1.4mm;
+    border-left: .45mm solid #9eb6cb;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .proof p { margin-bottom: .25mm; }
+  .proof.splittable { break-inside: auto; page-break-inside: auto; }
+  .proof.splittable p { break-inside: avoid; page-break-inside: avoid; }
+  /* Let the long BN derivation continue across columns; keep each numbered step intact. */
+  .proof.bn-proof { break-inside: auto; page-break-inside: auto; }
+  .proof.bn-proof p { break-inside: avoid; page-break-inside: avoid; }
+  .step-label { color: #153d62; font-weight: 700; }
+  strong { color: #0c253d; }
+  .content {
+    height: 100%;
+    column-count: 2;
+    column-gap: 3mm;
+    column-rule: .2mm solid #d6dee7;
+    column-fill: balance;
+    font-size: 8pt;
+  }
+  @media screen {
+    .sheet { outline: 1px solid #d2d9e2; }
+  }
+  @media print {
+    html, body { width: auto; height: auto; background: #fff; }
+    .sheet {
+      width: auto;
+      height: 293mm;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      overflow: hidden;
+    }
+  }
+</style>
+</head>
+<body>
+<section class="sheet">
+  <main class="content">
+<h2>L1 — REGRESSION, CLASSIFICATION &amp; HW1</h2>
+<p><strong>Linear Regression:</strong> <span class="math">h=θᵀx (append x₀=1). J=&#189;Σᵢ(hᵢ-yᵢ)&#178;. Let e=h-y:</span> <span class="math">∂J/∂θⱼ=(∂J/∂e)(∂e/∂θⱼ)=e xⱼ.</span> <span class="math">∇θJ=Σᵢ(hᵢ-yᵢ)xᵢ; θ&#39;=θ-η∇J.</span> 例题：<span class="math">x=(1,2), θ=(1,1), y=5: h=3, e=-2, ∇J=(-2,-4); η=.1 ⇒ θ&#39;=(1.2,1.4).</span></p>
+<p><strong>Sigmoid + BCE:</strong> <span class="math">p=σ(z)=1/(1+e⁻ᶻ), z=θᵀx; σ&#39;=p(1-p).</span> <span class="math">L=-y log p-(1-y)log(1-p).</span> <span class="math">∂L/∂z=[-y/p+(1-y)/(1-p)]p(1-p)=p-y.</span> <span class="math">∇θL=(p-y)x.</span></p>
+<p><strong>HW1 Q2：为何不用 Sigmoid + MSE？</strong> <span class="math">L=&#189;(p-y)&#178;.</span> Applying the chain rule gives <span class="math">∂L/∂θⱼ=(∂L/∂p)(∂p/∂z)(∂z/∂θⱼ)=(p-y)p(1-p)xⱼ.</span> MSE introduces an extra factor of <span class="math">p(1-p)</span>. When the sigmoid output is saturated, this factor is close to zero, so learning can be very slow even when the prediction is confidently wrong. With sigmoid output, BCE simplifies the output grad to <span class="math">p-y</span>; it does not eliminate vanishing grads in deeper layers.</p>
+<p><strong>HW1 Q1：</strong> x&#185;=(1,2,3), y&#185;=2; x&#178;=(1,-1,-1), y&#178;=3. <span class="math">Θ₁=(5,4,-2); Θ₂=(-3,2,3); Θ₃=(4,-2,3).</span> 第 1 步（logits）： z&#185;=(7,10,9), z&#178;=(3,-8,3). 第 2 步（损失）： <span class="math">L=-&#189;[log(e&#185;⁰/(e⁷+e&#185;⁰+e⁹))</span> +log(e&#179;/(e&#179;+e⁻⁸+e&#179;))]<span class="math">≈0.521.</span> 第 3 步（负梯度）： -<span class="math">∇ΘₖL=(1/2)Σᵢ(1[y⁽ⁱ⁾=k]-pₖ⁽ⁱ⁾)x⁽ⁱ⁾.</span> 答案： -<span class="math">∇Θ₁=(-.2675,.215,.1975)</span> -<span class="math">∇Θ₂=(.1475,.2945,.4415)</span> -<span class="math">∇Θ₃=(.1205,-.5095,-.639).</span> 第 4 步（更新）： Θ&#39;ₖ=Θₖ+η(-<span class="math">∇ΘₖL), η=.1.</span> <span class="math">Θ&#39;₁≈(4.97,4.02,-1.98);</span> <span class="math">Θ&#39;₂≈(-2.99,2.03,3.04);</span> <span class="math">Θ&#39;₃≈(4.01,-2.05,2.94).</span></p>
+<p><strong>Generalization:</strong> The training set fits params; validation selects models and tunes hyperparams; the test set gives the final evaluation. Training error is optimistic and does not by itself measure generalization. Low training error with much higher validation/test error suggests overfitting, but a gap alone is not proof. High training and validation error may indicate underfitting, insufficient training, or non-convergence. Generalization also depends on data volume, representativeness, and train–test distribution match.</p>
+
+<p><strong>Linear separability:</strong> A 2D linear boundary is <span class="math">w₁x₁+w₂x₂+b=0.</span> A line/hyperplane separating classes means the data are linearly separable. A feature map <span class="math">φ(x)</span> can make a nonlinear input-space boundary linear in feature space; the mapped data must be separable.</p>
+<p><strong>HW1 Q3：</strong>按样本分布选映射 <span class="math">φ</span>，使映射后类别可由阈值分开：一维对称组用 <span class="math">|x−3/2|</span>；二维径向组用 <span class="math">√(x₁²+x₂²)</span>；环状组用 <span class="math">|√(x₁²+x₂²)−2|</span>。Choose <span class="math">φ</span> from the sample geometry, compare mapped values, then place a threshold between classes. The classifier is linear in feature space but may form a curved boundary in input space; increasing feature dimension is not always necessary. 径向组用半径阈值区分内外点，环状组按到目标半径的距离设阈值。</p>
+<p><strong>Why sigmoid + BCE? Bernoulli likelihood:</strong> For binary classification, model <span class="math">y∈{0,1}</span> as Bernoulli with <span class="math">p=σ(z), z=θᵀx.</span> Then <span class="math">P(y|x;θ)=pʸ(1−p)^(1−y).</span> Taking the negative log-likelihood for one example gives <span class="math">L=−logP(y|x;θ)=−[ylogp+(1−y)log(1−p)],</span> which is BCE. Thus <span class="math">y=1</span> gives <span class="math">L=−logp</span>, while <span class="math">y=0</span> gives <span class="math">L=−log(1−p).</span></p>
+
+
+<h2>L2 — COMPUTATIONAL GRAPH &amp; NEURAL NETWORKS</h2>
+<p><strong>FC layer — three grads:</strong> <span class="math">z=Wx+b, x∈Rⁿ, W∈Rᵐˣⁿ, δ=dJ/dz.</span> Weight grad: <span class="math">dW=δxᵀ</span> (outer product); bias grad: <span class="math">db=δ;</span> input grad passed to the previous layer: <span class="math">dx=Wᵀδ.</span> Elementwise, <span class="math">dWᵢⱼ=δᵢxⱼ</span> and <span class="math">dxⱼ=ΣᵢδᵢWᵢⱼ.</span></p>
+<p><strong>Softmax + Cross-Entropy (Jacobian and chain rule):</strong> <span class="math">zₖ=Θₖᵀx; pₖ=exp(zₖ)/Σⱼexp(zⱼ).</span> For a one-hot label, <span class="math">L=-Σᵢyᵢlog pᵢ</span> and <span class="math">∂L/∂pᵢ=-yᵢ/pᵢ.</span> The softmax Jacobian is <span class="math">∂pᵢ/∂zⱼ=pᵢ(1[i=j]-pⱼ).</span> By the chain rule, <span class="math">∂L/∂zⱼ=Σᵢ(∂L/∂pᵢ)(∂pᵢ/∂zⱼ)=Σᵢ(-yᵢ/pᵢ)pᵢ(1[i=j]-pⱼ)=-yⱼ+pⱼΣᵢyᵢ=pⱼ-yⱼ,</span> since <span class="math">Σᵢyᵢ=1.</span> Equivalently, for the true class c, <span class="math">L=-z_c+log Σⱼexp(zⱼ).</span> For m samples with mean loss, <span class="math">∇ΘₖL=(1/m)Σᵢ(pₖ⁽ⁱ⁾-1[y⁽ⁱ⁾=k])x⁽ⁱ⁾.</span> Every class logit receives a grad, not only the true class.</p>
+<p><strong>两层 MLP 反向传播：</strong>前向计算：<span class="math">a₁=W₁x+b₁; h₁=f(a₁); z=W₂h₁+b₂; p=softmax(z).</span> 使用 Softmax + 交叉熵时，输出层误差为 <span class="math">δ₂=∂L/∂z=p-y.</span> ① 输出层权重和偏置梯度：<span class="math">dW₂=δ₂h₁ᵀ; db₂=δ₂.</span> 同时把梯度传回隐藏层：<span class="math">dh₁=W₂ᵀδ₂.</span> ② 经过激活函数：<span class="math">δ₁=dh₁⊙f&#39;(a₁)=(W₂ᵀδ₂)⊙f&#39;(a₁).</span> ③ 第一层权重、偏置和输入梯度：<span class="math">dW₁=δ₁xᵀ; db₁=δ₁; dx=W₁ᵀδ₁.</span> 因此每层都会得到权重梯度、偏置梯度，以及传给前一层的输入梯度。</p>
+
+<p><strong>Nonlinearity:</strong> Without nonlinear activation, composing affine layers still gives one affine map, so extra FC layers do not expand the representable functions. Nonlinear activations break this collapse and allow richer mappings.</p>
+<p><strong>MLP representations:</strong> Hidden layers learn hierarchical feature representations, while the final linear classifier performs classification on the learned features. By composing multiple nonlinear transformations, deep networks can represent certain complex functions more efficiently than shallow networks.</p>
+<p><strong>Activations:</strong> σ&#39;=σ(1-σ); <span class="math">tanh&#39;=1-tanh&#178;(x).</span> Leaky ReLU uses nonzero negative slope α; PReLU learns α. ReLU helps alleviate vanishing grads because its derivative is one for positive inputs, whereas sigmoid and tanh can saturate and produce very small grads.</p>
+<p><strong>Losses:</strong> <span class="math">MSE=(1/2N)Σ(z-y)&#178; ⇒ dz=(z-y)/N.</span> <span class="math">L1=(1/N)Σ|z-y| ⇒ dz=sign(z-y)/N (nonzero residual).</span> MSE penalizes large errors quadratically, while L1 penalizes errors linearly and is less sensitive to outliers.</p>
+<p><strong>Dropout:</strong> Train <span class="math">h&#39;=m⊙h, m~Bernoulli(1-p); inference h&#39;=(1-p)h. Inverted dropout: train m⊙h/(1-p), inference h. Reduces overfitting by preventing excessive dependence on particular units. Train loss may increase while test loss decreases.</span></p>
+<h2>L3 — CNN CONCEPTS, COMPUTATION &amp; HW2</h2>
+<p><strong>Why CNN?</strong> Images have local spatial correlations. Local connectivity restricts each neuron to a receptive field (RF); weight sharing reuses one filter across locations, reducing param count and enabling the same local pattern to be detected anywhere.</p>
+
+<p><strong>Equivariance vs Invariance:</strong> Stride-1 CONV is translation EQUIVARIANT under appropriate boundary conditions: shift the input → feature response shifts correspondingly. It is NOT automatically invariant. Pooling/downsampling can make features approximately robust/invariant to small spatial shifts, but not exactly invariant to every translation. Striding may destroy exact one-pixel equivariance.</p>
+<h3>L3 continued — context, geometry &amp; HW2</h3>
+<p><strong>Local vs Global Context:</strong> One CONV sees a local patch, limiting shallow context. Stacking CONVs increases RF; pooling/stride enlarge effective spacing between deeper features. Dilation expands kernel support without extra weights. Larger RFs capture more context but may lose spatial detail.</p>
+
+<p><strong>Output shape:</strong> <span class="math">Lout=floor((Lin+2P-D(K-1)-1)/S)+1</span> per spatial axis; effective kernel <span class="math">Keff=D(K-1)+1.</span> Params with bias: <span class="math">KhKwCinCout+Cout.</span> 例： <span class="math">3×3, Cin=3, Cout=16 ⇒ 9×3×16+16=448.</span> RF: <span class="math">r₀=j₀=1; jₗ=jₗ₋₁sₗ; rₗ=rₗ₋₁+Dₗ(kₗ−1)jₗ₋₁.</span> Here <span class="math">r</span> is RF size and <span class="math">j</span> is the spacing between neighboring feature centers in the input.</p>
+<p>Two <span class="math">3×3</span>, stride-2 layers: <span class="math">r₁=1+2×1=3, j₁=2;</span> then <span class="math">r₂=3+2×2=7, j₂=4.</span></p>
+<p><strong>Pooling backward:</strong> GAP: <span class="math">z_c=(1/HW)ΣᵢⱼXᵢⱼc; dXᵢⱼc=dz_c/(HW).</span> Max pooling supports local shift robustness but loses precise location information.</p>
+<h3>CONV forward — one output channel</h3>
+<p>设输入 <span class="math">X∈R<sup>H×W×Cin</sup></span>，单个卷积核覆盖全部输入通道，<span class="math">K∈R<sup>k×k×Cin</sup></span>。采用深度学习中常用的互相关定义（前向不翻转核），步幅为 1，卷积核尺寸为奇数；在输入两侧对称补零，使输出高宽与输入相同（SAME 填充），此时 <span class="math">p=(k−1)/2</span>：</p>
+<div class="proof">
+<p><span class="step-label">Forward:</span> <span class="math">y[u,v]=Σ<sub>c=1</sub><sup>Cin</sup>Σ<sub>a,d</sub>K[c,a,d]X[c,u+a−p,v+d−p]+b.</span></p>
+<p>每个输出位置取一个局部输入块，与核逐元素相乘；先对空间位置及输入通道求和，再加偏置。越界输入按零处理。输出形状为 <span class="math">H×W×1</span>；多通道在一个输出数值中相加。</p>
+</div>
+<h3>CONV backprop — 通用推导（HW2 Q1 为 Cout=1 特例）</h3>
+<p>设单张输入 <span class="math">X∈R<sup>H×W×Cin</sup></span>，有 <span class="math">Cout</span> 个滤波器 <span class="math">K∈R<sup>Cout×Cin×k×k</sup></span>；步幅为 1，核尺寸为奇数，采用保持输出高宽不变的 SAME 填充，<span class="math">p=(k−1)/2</span>。上游梯度为 <span class="math">G[o,u,v]=∂J/∂Y[o,u,v]</span>。</p>
+<div class="proof">
+<p><span class="step-label">1. 前向式：</span> <span class="math">Y[o,u,v]=Σ<sub>c,a,d</sub>K[o,c,a,d]X[c,u+a−p,v+d−p]+b[o].</span></p>
+<p><span class="step-label">2. 输入梯度：</span> 固定输入元素 <span class="math">X[c,s,t]</span>，由链式法则 <span class="math">dX[c,s,t]=Σ<sub>o,u,v</sub>G[o,u,v]·∂Y[o,u,v]/∂X[c,s,t].</span> 只有 <span class="math">u=s−a+p, v=t−d+p</span> 时偏导非零，且该偏导为 <span class="math">K[o,c,a,d]</span>，因此 <strong><span class="math">dX[c,s,t]=Σ<sub>o,a,d</sub>K[o,c,a,d]G[o,s−a+p,t−d+p].</span></strong></p>
+<p><span class="step-label">HW2 Q1 特例（Cout=1）：</span> 去掉输出通道求和，<strong><span class="math">dX[c,s,t]=Σ<sub>a,d</sub>K[c,a,d]G[s−a+p,t−d+p]=rot180(K[c])⋆G.</span></strong> 每个输入通道分别计算并 stack 成 <span class="math">H×W×Cin</span>；不能把不同输入通道的 <span class="math">dX[c]</span> 相加。</p>
+<p><span class="step-label">3. 卷积核梯度：</span> 同一核参数在所有输出位置共享，故对位置求和：<strong><span class="math">dK[o,c,a,d]=Σ<sub>u,v</sub>G[o,u,v]X[c,u+a−p,v+d−p].</span></strong> HW2 Q1 中 <span class="math">Cout=1</span>，删去索引 <span class="math">o</span> 即得 <span class="math">dK[c,a,d]=Σ<sub>u,v</sub>G[u,v]X[c,u+a−p,v+d−p].</span></p>
+<p><span class="step-label">4. 偏置梯度：</span> <strong><span class="math">db[o]=Σ<sub>u,v</sub>G[o,u,v].</span></strong> HW2 Q1 只有一个输出通道，故 <span class="math">db=Σ<sub>u,v</sub>G[u,v].</span></p>
+<p><span class="step-label">5. 按格子累加与形状：</span> 可将每个 <span class="math">G[o,u,v]K[o,c,a,d]</span> 加到对应的 <span class="math">dX[c,u+a−p,v+d−p]</span>；重叠窗口及不同输出通道的贡献都要相加。形状为 <span class="math">dX:H×W×Cin, dK:Cout×Cin×k×k, db:Cout</span>。有 batch 时，各样本分别算 <span class="math">dX</span>，再累加其 <span class="math">dK,db</span>。</p>
+</div><h3>HW2 Q2 — 两层卷积合并为一层</h3>
+<p>设第一层把输入通道 <span class="math">i</span> 映射到中间通道 <span class="math">m</span>，第二层映射到 <span class="math">o</span>。</p>
+<div class="proof">
+<p><span class="step-label">1. 写前向：</span> <span class="math">z<sub>m</sub>[t]=Σ<sub>i,s</sub>A<sub>mi</sub>[s]x<sub>i</sub>[t+s]+a<sub>m</sub>,</span> <span class="math">y<sub>o</sub>[t]=Σ<sub>m,r</sub>B<sub>om</sub>[r]z<sub>m</sub>[t+r]+b<sub>o</sub>.</span></p>
+<p><span class="step-label">2. 代入第一层：</span> <span class="math">y<sub>o</sub>[t]=Σ<sub>m,r</sub>B<sub>om</sub>[r](Σ<sub>i,s</sub>A<sub>mi</sub>[s]x<sub>i</sub>[t+r+s]+a<sub>m</sub>)+b<sub>o</sub>.</span></p>
+<p><span class="step-label">3. 展开并合并同一输入偏移：</span> 令 <span class="math">q=r+s</span>，则 <span class="math">y<sub>o</sub>[t]=Σ<sub>i,q</sub>(Σ<sub>m,r</sub>B<sub>om</sub>[r]A<sub>mi</sub>[q−r])x<sub>i</sub>[t+q]+b<sub>eff,o</sub>.</span></p>
+<p><span class="step-label">4. 定义等效核与偏置：</span> <strong><span class="math">K<sub>oi</sub>[q]=Σ<sub>m,r</sub>B<sub>om</sub>[r]A<sub>mi</sub>[q−r]</span></strong>，<span class="math">b<sub>eff,o</sub>=b<sub>o</sub>+Σ<sub>m</sub>a<sub>m</sub>Σ<sub>r</sub>B<sub>om</sub>[r]</span>（假设 bias 在空间上广播为常数）。于是 <span class="math">y<sub>o</sub>=Σ<sub>i</sub>K<sub>oi</sub>⋆x<sub>i</sub>+b<sub>eff,o</sub>.</span></p><p><strong>How to read the merged kernel:</strong> For each input/output channel pair, sum the paths through every intermediate channel. Each path multiplies a shifted first-layer kernel by a shifted second-layer kernel; combining these paths gives the effective kernel above. The first-layer bias is repeated across spatial locations, so the second CONV filters that constant and contributes <span class="math">a<sub>m</sub>Σ<sub>r</sub>B<sub>om</sub>[r]</span> to the effective bias.</p><p>若两核长度为 <span class="math">k₁,k₂</span>，合并后支持长度为 <span class="math">k₁+k₂−1</span>；两层 <span class="math">3×3</span> 对应 <span class="math">5×5</span>。零填充边界会改变边缘位置的有效贡献，必须核对 padding 和输出范围。</p>
+</div>
+<p>Without an intervening nonlinearity, composing two CONV layers gives one CONV layer whose kernel is the spatial CONV of the two kernels summed over intermediate channels, provided padding and boundary conventions are compatible.</p>
+<h2>HW2 Q3 — Batch Normalization（BN）完整反向推导</h2>
+<p><strong>目标与约定：</strong>对一个特征维度，batch 有 <span class="math">N</span> 个值；方差除以 <span class="math">N</span>。已知 <span class="math">gᵢ=∂J/∂yᵢ</span>，求 <span class="math">dxᵢ,dγ,dβ</span>。ε 是固定正数。</p>
+<div class="proof bn-proof">
+<p><span class="step-label">1. 前向计算图：</span> <span class="math">μ=(1/N)Σᵢxᵢ; v=(1/N)Σᵢ(xᵢ−μ)²; s=√(v+ε); x̂ᵢ=(xᵢ−μ)/s; yᵢ=γx̂ᵢ+β.</span> 定义 <span class="math">qᵢ=∂J/∂x̂ᵢ=γgᵢ.</span></p>
+<p><span class="step-label">2. 先算容易的参数梯度：</span> <span class="math">∂yᵢ/∂β=1</span>，所以 <strong><span class="math">dβ=Σᵢgᵢ.</span></strong> 又 <span class="math">∂yᵢ/∂γ=x̂ᵢ</span>，所以 <strong><span class="math">dγ=Σᵢgᵢx̂ᵢ.</span></strong></p>
+<p><span class="step-label">3. 方差路径：</span> <span class="math">x̂ᵢ=(xᵢ−μ)(v+ε)<sup>−1/2</sup></span>，故 <span class="math">∂x̂ᵢ/∂v=−(xᵢ−μ)/(2s³).</span> 把所有样本路径相加：<strong><span class="math">dv=∂J/∂v=−(1/(2s³))Σᵢqᵢ(xᵢ−μ).</span></strong></p>
+<p><span class="step-label">4. 均值路径：</span> 固定 <span class="math">v</span> 时，<span class="math">∂x̂ᵢ/∂μ=−1/s</span>，贡献为 <span class="math">−(1/s)Σᵢqᵢ.</span> 虽然 <span class="math">v</span> 也写作依赖 <span class="math">μ</span>，但 <span class="math">∂v/∂μ=−(2/N)Σᵢ(xᵢ−μ)=0</span>，因为中心化数值之和为零。因此 <strong><span class="math">dμ=∂J/∂μ=−(1/s)Σᵢqᵢ.</span></strong></p>
+<p><span class="step-label">5. 输入梯度：三条路径相加。</span> <span class="math">xᵢ</span> 直接进入自身归一化值，且会影响批均值、批方差；<span class="math">∂μ/∂xᵢ=1/N</span>，方差路径化简后 <span class="math">∂v/∂xᵢ=2(xᵢ−μ)/N.</span> 所以 <strong><span class="math">dxᵢ=qᵢ/s+(2/N)(xᵢ−μ)dv+dμ/N.</span></strong></p>
+<p><span class="step-label">6. 代入得到未化简式：</span> <span class="math">dxᵢ=qᵢ/s−(1/(Ns))Σⱼqⱼ−(xᵢ−μ)/(Ns³)Σⱼqⱼ(xⱼ−μ).</span></p>
+<p><span class="step-label">7. 写成常用最终式：</span> 用 <span class="math">qᵢ=γgᵢ</span> 且 <span class="math">x̂ᵢ=(xᵢ−μ)/s</span>，得 <strong><span class="math">dxᵢ=γ/(Ns)[Ngᵢ−Σⱼgⱼ−x̂ᵢΣⱼ(gⱼx̂ⱼ)].</span></strong> 注意 <span class="math">s=√(v+ε)</span>，ε 不能漏掉；多特征时对每个特征维度分别计算。</p>
+</div>
+<p><strong>数值校验：</strong> <span class="math">N=3, x=(−1,0,1), ε=1/3, γ=1, β=0, g=(1,0,0)</span>。得 <span class="math">μ=0, v=2/3, s=1, x̂=(−1,0,1), dβ=1, dγ=−1, q=(1,0,0).</span> <span class="math">dv=−½[1·(−1)]=1/2, dμ=−1.</span> 再代入：<span class="math">dx₁=1+(2/3)(−1)(1/2)−1/3=1/3;</span> <span class="math">dx₂=0+0−1/3=−1/3;</span> <span class="math">dx₃=0+(2/3)(1)(1/2)−1/3=0.</span> 因此 <span class="math">dx=(1/3,−1/3,0)</span> 且 <span class="math">Σᵢdxᵢ=0.</span></p>
+<p>Q: Why does BN behave differently during inference? A: &quot;Training uses mini-batch statistics and updates running estimates; inference usually uses fixed running statistics for consistent predictions.&quot;</p>
+
+</main>
+</section>
+<section class="sheet">
+  <main class="content">
+<h2>L4 — CNN ARCHITECTURES</h2>
+<p>AlexNet: CONV + pooling + FC classifier; learns hierarchical visual features but large FC layers use many params. Transfer learning: pretrain on source and fine-tune on target; shallow features are often more general, deeper features more task-specific. VGG: stack small 3&#215;3 kernels; two stride-1 3&#215;3 have 5&#215;5 RF; equal-width cost 18C&#178; vs one 5&#215;5&#39;s 25C&#178;. Advantage: deeper nonlinear feature extraction with fewer spatial weights. NiN: pointwise 1&#215;1 CONV mixes channels at every location; useful for channel reduction. Inception: parallel 1&#215;1/3&#215;3/5&#215;5/pooling branches, CONCAT outputs; capture multi-scale features efficiently using 1&#215;1 bottlenecks. <strong>ResNet:</strong> Plain deep networks may have higher TRAINING error (degradation/optimization difficulty). Instead of H(x), learn <span class="math">F(x)=H(x)-x:</span> <span class="math">y=x+F(x).</span> Jacobian: <span class="math">∂y/∂x=I+JF(x).</span> Backprop: <strong><span class="math">∇xJ=(I+JFᵀ)∇yJ=∇yJ+JFᵀ∇yJ.</strong></span> The identity shortcut provides a direct information/grad path, easing optimization and mitigating vanishing grads. If dimensions differ, use projection <span class="math">y=F(x)+Ws x; grad (JFᵀ+Wsᵀ)∇yJ.</span> Basic block: 3&#215;3→3&#215;3; Bottleneck: 1&#215;1→3&#215;3→1&#215;1. DenseNet: <span class="math">xl=Hl(concat(x0,...,x(l-1))); direct feature reuse. ResNet ADD vs DenseNet CONCAT; Add requires matching shapes, Concat increases channels.</span> ResNeXt: multiple low-dimensional transformation branches aggregated efficiently.</p>
+
+<p><strong>Architecture trade-offs:</strong> AlexNet transfer experiments show that source features can be reused, but deeper features are more task-specific; freezing layers can disrupt co-adapted features, while fine-tuning lets them adjust to the target task. Transfer tests freeze the first <span class="math">n</span> source layers and train the target layers; fine-tuning can make pretrained weights useful initialization even when frozen features underperform. Inception concatenates parallel kernel and pooling branches to capture multiple scales; 1&#215;1 bottlenecks reduce channels before costly larger kernels. Inception-v2/v3 factorizes kernels: <span class="math">5&#215;5</span> can use two <span class="math">3&#215;3</span> layers, while <span class="math">3&#215;3→3&#215;1→1&#215;3</span> uses 6 rather than 9 spatial weights. Global average pooling averages each channel over <span class="math">H&#215;W</span> instead of flattening a large feature map into an expensive FC head. DenseNet gives each layer access to all earlier feature maps, strengthening feature reuse and gradient paths; spatial sizes must match within a dense block, so transition layers compress or downsample. ResNeXt aggregates parallel grouped transformations, increasing the number of branches (cardinality) instead of relying only on depth or width. Depthwise CONV filters each input channel separately, then pointwise 1&#215;1 CONV mixes channels; EfficientNet's MBConv combines inverted expansion, depthwise filtering and SE channel reweighting. DenseNet transitions use BN→1&#215;1 CONV→average pooling to compress channels and downsample.</p>
+
+
+
+<p><strong>Efficient architectures:</strong> MobileNet-v1: depthwise spatial filtering + pointwise 1&#215;1 channel mixing; lowers computation. Standard cost DK&#178;MNDF&#178;; separable DK&#178;MDF&#178;+MNDF&#178;; ratio <strong>1/N+1/DK&#178;</strong>. MobileNet-v2 expands channels, applies depthwise CONV, then linearly projects back; avoiding a nonlinear bottleneck at the narrow output helps preserve information. EfficientNet: jointly scale depth <span class="math">d=α^φ, width w=β^φ, resolution r=γ^φ. Cost∝dw&#178;r&#178;; αβ&#178;γ&#178;≈2 ⇒ cost≈2^φ. Balanced accuracy/computation.</span></p>
+
+  
+<h2>L5 — OPTIMIZATION &amp; INITIALIZATION</h2>
+<div class="proof">
+<p><strong>First- and second-order methods:</strong> First-order methods use the grad or its history: GD/SGD, Momentum, AdaGrad, RMSprop, and Adam. Second-order methods also use the Hessian to describe local curvature: Newton's method. Adam's moving average of squared grads is not a Hessian. Weight decay, grad clipping, and learning-rate schedules are training techniques, not part of this first-/second-order classification.</p>
+</div>
+<h3>Newton's Method — 二阶推导</h3>
+<div class="proof splittable">
+<p><span class="step-label">1. 二阶 Taylor 近似：</span>令 <span class="math">g=∇J(θ), H=∇²J(θ)</span>。在当前位置附近，<span class="math">J(θ+Δ)≈J(θ)+gᵀΔ+½ΔᵀHΔ.</span></p>
+<p><span class="step-label">2. 对更新量求导并找局部极小点：</span><span class="math">∂J_approx/∂Δ=g+HΔ=0.</span> 所以 <span class="math">HΔ=−g.</span></p>
+<p><span class="step-label">3. 解出 Newton 方向：</span>若 <span class="math">H</span> 可逆，则 <strong><span class="math">Δ=−H⁻¹g,　θ_{t+1}=θ_t+Δ=θ_t−H⁻¹∇J(θ_t).</span></strong> 带阻尼或学习率时可写作 <span class="math">θ_{t+1}=θ_t−ηH⁻¹∇J(θ_t).</span></p>
+<p><span class="step-label">为什么神经网络少用完整 Newton：</span>Hessian 利用曲率调整方向和尺度，但 <span class="math">P</span> 个参数需存储 <span class="math">P×P</span> 矩阵（<span class="math">O(P²)</span>），还要解线性系统；Hessian 也可能不可逆或非正定，因此大型网络上代价高且不保证稳定下降。</p>
+</div>
+<p><strong>GD / SGD:</strong> <span class="math">g_t=∇J(θ_t),　θ_{t+1}=θ_t−ηg_t.</span> Batch GD computes <span class="math">g_t</span> over the full training set; SGD uses one example; mini-batch GD estimates the grad from a small batch. Full-batch grads are stable but costly per update; single-example grads are cheap but noisy, while mini-batches trade off cost and variance. All update params along the negative grad. A first-order Taylor approximation for a small step gives <span class="math">J(θ_t−ηg_t)≈J(θ_t)−η||g_t||².</span> If <span class="math">η</span> is too large, updates may overshoot or diverge; if too small, convergence is slow.</p>
+<p><strong>Momentum:</strong> In a narrow ravine, grads often change direction in steep directions but remain more consistent in flatter directions. Using only the current grad can cause oscillation across the ravine and slow progress along it. Momentum smooths and accumulates past directions: <span class="math">v_t=βv_{t−1}+(1−β)g_t;　θ_{t+1}=θ_t−ηv_t.</span> If <span class="math">v_0=0</span>, then <span class="math">v_1=(1−β)g_1</span>, <span class="math">v_2=(1−β)(βg_1+g_2)</span>, and generally <span class="math">v_t=(1−β)Σ_{k=1}^tβ^{t−k}g_k.</span> Consistent directions accumulate, while components that keep changing direction are reduced. This helps optimization progress more steadily across directions with different curvature. Some texts absorb <span class="math">1−β</span> into the LR.</p>
+<p><strong>Weight decay:</strong> <span class="math">Jreg=J+(λ/2)||θ||&#178;.</span> <span class="math">∇Jreg=g+λθ; SGD θ&#39;=(1-ηλ)θ-ηg.</span> Decoupled WD shrinks weights separately from optimizer moments. Higher capacity fits more complex patterns and may reduce underfitting, but can overfit; weight decay and dropout regularize.</p>
+<p><strong>AdaGrad:</strong> AdaGrad assigns a different effective step size to each param by accumulating its past squared grads: <span class="math">G_{i,t}=Σ_{k=1}^t g_{i,k}².</span> Update: <strong><span class="math">θ_{i,t+1}=θ_{i,t}−ηg_{i,t}/√(G_{i,t}+ε).</span></strong> A param with larger past grads gets a larger denominator and a smaller step. However, the accumulator only grows, so the step size may become too small after long training.</p>
+<p><strong>RMSprop:</strong> Instead of accumulating the entire history permanently, RMSprop uses an exponential moving average (EMA) of squared grads: <span class="math">v_t=ρv_{t−1}+(1−ρ)g_t²;　θ_{t+1}=θ_t−ηg_t/√(v_t+ε).</span> Recent grad scales set the per-param step sizes, while the influence of older grads decays.</p>
+<p><strong>Adam:</strong> Adam combines direction smoothing with per-param step-size scaling. <span class="math">m_t=β₁m_{t−1}+(1−β₁)g_t</span> is an EMA of grads that provides a smoothed direction; <span class="math">v_t=β₂v_{t−1}+(1−β₂)g_t²</span> is an EMA of squared grads that adjusts each param's step size. <span class="math">v_t</span> is neither a Hessian nor a centered variance. Since <span class="math">m_0=v_0=0</span>, early estimates are bias-corrected: <span class="math">m̂_t=m_t/(1−β₁^t),　v̂_t=v_t/(1−β₂^t).</span> Update: <strong><span class="math">θ_{t+1}=θ_t−ηm̂_t/(√v̂_t+ε).</span></strong> AdamW decouples weight decay from the adaptive grad statistics: <span class="math">θ_{t+1}=(1−ηλ)θ_t−ηm̂_t/(√v̂_t+ε).</span></p>
+
+<p><strong>Grad clipping:</strong> Repeated Jacobian products may cause exploding/vanishing grads. Norm clipping: <span class="math">gclip=g&#183;min(1,c/||g||).</span> 例如：<span class="math">g=(3,4), c=2 ⇒ gclip=(6/5,8/5).</span></p>
+<h3>Xavier / Glorot — 方差保持推导</h3>
+<div class="proof">
+<p>令 <span class="math">d=fan_in, u=fan_out</span>，假设权重和输入独立、零均值。</p>
+<p><span class="step-label">前向：</span><span class="math">y_i=Σ_{j=1}^dW_{ij}x_j</span>，所以 <span class="math">Var(y_i)=dVar(W)Var(x).</span> 保持方差要求 <span class="math">dVar(W)=1</span>，即 <span class="math">Var(W)=1/d.</span></p>
+<p><span class="step-label">反向：</span><span class="math">dx=Wᵀdy</span>，相似地要求 <span class="math">uVar(W)=1</span>，即 <span class="math">Var(W)=1/u.</span> 前向与反向的 fan 数通常不同，不能同时满足两个条件。</p>
+<p><span class="step-label">折中：</span>对两个目标方差取调和平均：<span class="math">2/[1/(1/d)+1/(1/u)]=2/(d+u).</span> 因此 <strong><span class="math">Var(W)=2/(fan_in+fan_out).</span></strong> Xavier 常用于 sigmoid/tanh 一类激活，以平衡前向与反向方差。</p>
+<p>正态初始化 <span class="math">W∼N(0,2/(d+u))</span> 中第二个参数是<strong>方差</strong>，故标准差为 <span class="math">√(2/(d+u)).</span> 均匀初始化区间为 <span class="math">U(−√(6/(d+u)),+√(6/(d+u))).</span></p>
+</div>
+<h3>He / Kaiming — ReLU 方差推导</h3>
+<div class="proof">
+<p><span class="step-label">1. ReLU 对二阶矩的影响：</span>若预激活 <span class="math">a</span> 零均值且分布对称，ReLU 截去负半轴，所以 <span class="math">E[ReLU(a)²]=½E[a²].</span> 这里减半的是二阶矩。</p>
+<p><span class="step-label">2. 前向方差传播：</span>设 <span class="math">fan_in=d</span>，则近似有 <span class="math">Var(y_l)≈(d/2)Var(W_l)Var(y_{l−1}).</span></p>
+<p><span class="step-label">3. 令相邻层信号尺度稳定：</span><span class="math">(d/2)Var(W)=1</span>，因此 <strong><span class="math">Var(W)=2/fan_in,　Std(W)=√(2/fan_in).</span></strong> He/Kaiming 初始化由此补偿 ReLU 造成的二阶矩衰减。</p>
+</div>
+
+<p><strong>LR schedule:</strong> Warmup gradually raises initial LR; decay lowers later LR for stability. Cosine: η<span class="math">t=ηmin+(ηmax-ηmin)(1+cos(πt/T))/2.</span> Data augmentation: label-preserving crop, flip, jitter; improves generalization.</p>
+<h2>L6 — SEQUENCE MODELING, RNN &amp; BPTT</h2>
+<p><strong>Sequential modeling:</strong> Ordered observations may be statistically dependent, so independent predictions discard context. Probability chain rule: P(x1:<span class="math">T)=P(x1)Π(t=2..T)P(xt|x1:t-1).</span> First-order Markov assumption: P(xt|x1:<span class="math">t-1)=P(xt|x(t-1)).</span> HMM: hidden state ht follows transition P(ht|h(t-1)); observation xt follows emission P(xt|ht). P(x1:T,h1:<span class="math">T)=P(h1)Π(t=2..T)P(ht|h(t-1))Π(t=1..T)P(xt|ht).</span> HMM explicitly models probabilistic transitions and emissions; vanilla RNN computes a deterministic hidden state recursively and typically predicts labels/probabilities.</p>
+<p><strong>Linear State-Space:</strong> <span class="math">ht=A h(t-1)+Bxt; zt=Cht.</span> Expand: <span class="math">ht=A^t h0+Σ(k=0..t-1)A^k B x(t-k).</span> <span class="math">zt=CA^t h0+Σ(k=0..t-1)CA^kB x(t-k).</span> Older inputs influence current state through increasing matrix powers. Useful intuition only; not necessary to study SSM/FFT extensions.</p>
+<p><strong>General recurrent definition:</strong> <span class="math">h_t=F_θ(h_{t-1},x_t)</span>, with an initial state <span class="math">h_0</span>. At every time step, the same transition function and params <span class="math">θ</span> combine the previous state with the current input to produce the new state.</p>
+<p><strong>Vanilla RNN Forward:</strong> <span class="math">at=Wx xt+Wh h(t-1)+bh;</span> <span class="math">ht=tanh(at);</span> <span class="math">ut=Wy ht+by; <strong>pt=softmax(ut)</strong>.</span> <span class="math">L=Σt CE(pt,yt).</span> A fixed-dimensional hidden state summarizes the past (lossy summary); params are SHARED across time, enabling variable-length sequences without separate weights for each time step.</p>
+
+<p><strong>BPTT:</strong> <span class="math">et=pt-yt (softmax+CE).</span> Define <span class="math">δt=dL/dat.</span> <strong><span class="math">δt=(Wyᵀet+Whᵀδ(t+1))⊙(1-ht&#178;)</strong>;</span> δ(T+1)=0. <strong><span class="math">dWy=Σt et htᵀ; dby=Σt et; dWh=Σt δt h(t-1)ᵀ; dWx=Σt δt xtᵀ; dbh=Σt δt.</strong></span> A hidden state receives grad from current output AND future states. Every shared param's total grad is the sum of its local contributions over time.</p>
+<p><strong>Why unroll?</strong> Writing the same state update once for each time step creates a time-expanded computation graph. The copies all use the same params, and the expanded graph can be differentiated with ordinary backpropagation from later to earlier steps; grad contributions from every use of a shared param are added.</p>
+
+<p><strong>两步演算例：</strong> <span class="math">ht=w h(t-1)+xt;</span> <span class="math">h0=1,w=2,x1=x2=1; L=&#189;(h2-5)&#178;.</span> <span class="math">h1=3,h2=7; dh1/dw=1;</span> <span class="math">dh2/dw=h1+w(dh1/dw)=3+2=5;</span> <span class="math">dL/dh2=2 ⇒ <strong>dL/dw=10</strong>.</span>直接路径和间接路径的梯度都要计入。</p>
+<p><strong>Long-term grad:</strong> <span class="math">∂hT/∂ht is an ordered product of temporal Jacobians. For tanh RNN, Jk=diag(1-hk&#178;)Wh.</span> Repeated multiplication may vanish or explode. Scalar <span class="math">ht=a h(t-1) ⇒ ∂hT/∂ht=a^(T-t). |a|&lt;1 decays, |a|&gt;1 grows.</span></p>
+<p><strong>Why gating?</strong> A plain tanh RNN transforms its whole hidden state at every step; it has no explicit control for keeping one feature while replacing another. LSTM/GRU gates make this choice input-dependent: they select old information to retain, new information to write, past information to reset, and state to expose. This gives long-range information a controlled path, though gates do not guarantee perfect grad flow.</p>
+<p><strong>LSTM — COMPLETE GATES (compact)</strong> Let <span class="math">ut=[h(t-1),xt].</span> <span class="math">ft=σ(Wf ut+bf): forget gate, retain/discard old cell information.</span> <span class="math">it=σ(Wi ut+bi): input gate, select new information.</span> <span class="math">gt=tanh(Wg ut+bg): candidate cell content.</span> <strong><span class="math">Ct=ft⊙C(t-1)+it⊙gt.</strong></span> <span class="math">ot=σ(Wo ut+bo): output gate, control exposed state.</span> <strong><span class="math">ht=ot⊙tanh(Ct).</strong></span> The cell state has an additive path; along its direct path, <span class="math">∂C<sub>t</sub>/∂C<sub>t−1</sub>=f<sub>t</sub></span>, so the path gradient multiplies forget gates across time. If <span class="math">f<sub>t</sub>≈1</span>, information and grads can persist; if <span class="math">f<sub>t</sub>≈0</span>, old memory is intentionally erased. This helps long-term dependencies but does not guarantee perfect grads.</p>
+<p><strong>GRU — COMPLETE GATES (course convention)</strong> <span class="math">zt=σ(Wz xt+Uz h(t-1)): update gate, retain fraction of old state.</span> <span class="math">rt=σ(Wr xt+Ur h(t-1)): reset gate, filter old state in candidate.</span> <span class="math">h&#39;t=tanh(Wxt+rt⊙U h(t-1)).</span> <strong><span class="math">ht=zt⊙h(t-1)+(1-zt)⊙h&#39;t.</strong></span> <span class="math">zt≈1 keeps old state; zt≈0 favors new candidate.</span> GRU has reset/update gates and NO separate cell state; LSTM has forget/input/output gates plus cell state.</p>
+
+  </main>
+</section>
+</body>
+</html>
+
+
+
+
+
+

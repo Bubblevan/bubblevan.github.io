@@ -1,0 +1,9 @@
+<div class="es-lab" data-es-widget="storage">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> LUCENE · ACCESS PATTERNS</div><h3>行式取文档，列式扫字段</h3><p>选择任务，观察同一批商品数据适合走哪种访问路径。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-storage__switch" role="group" aria-label="选择读取任务"><button type="button" data-es-storage="document" aria-pressed="true">读取一条完整文档</button><button type="button" data-es-storage="aggregate" aria-pressed="false">统计所有商品的库存</button></div>
+    <div class="es-storage__layout"><div class="es-storage__table" aria-label="商品数据示意"><div class="es-storage__row es-storage__row--head"><span>_id</span><span>商品名</span><span>类别</span><span>库存</span><span>价格</span></div><div class="es-storage__row" data-es-storage-row="1"><span>01</span><span>无线耳机</span><span>音频</span><span>42</span><span>¥799</span></div><div class="es-storage__row" data-es-storage-row="2"><span>02</span><span>手机保护壳</span><span>配件</span><span>18</span><span>¥89</span></div><div class="es-storage__row" data-es-storage-row="3"><span>03</span><span>有线耳机</span><span>音频</span><span>63</span><span>¥199</span></div></div>
+      <article class="es-storage__readout"><span class="es-lab__mini-label" data-es-storage-label>ROW ORIENTED</span><h4 data-es-storage-title>从文档 ID 读取一行</h4><p data-es-storage-copy>命中文档后取回该文档的字段内容，适合返回完整记录。</p><div class="es-storage__scan" data-es-storage-scan aria-live="polite"></div><strong data-es-storage-result>返回：无线耳机 · 音频 · 42 · ¥799</strong></article></div>
+    <p class="es-lab__footnote">Doc Values 按字段提供面向排序、聚合和脚本的列式访问；`_source` 用于返回文档内容。这里是访问模式示意，不代表 Lucene 内部只有两份简单表格。</p>
+  </section>
+</div>

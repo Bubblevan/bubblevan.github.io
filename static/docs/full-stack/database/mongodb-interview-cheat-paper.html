@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MongoDB 面试速查｜一页双栏</title>
+<style>
+@page{size:A4 portrait;margin:3mm}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef5;color:#213a32;font-family:"Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}
+.sheet{width:204mm;min-height:291mm;margin:12px auto;padding:5mm;background:#fff;box-shadow:0 3px 18px #172b4520}
+header{border-bottom:2px solid #27815d;padding:0 0 2.5mm;margin-bottom:2.5mm}
+.eyebrow{font-size:7pt;letter-spacing:.12em;color:#617b70;font-weight:700}
+h1{font-size:19pt;line-height:1.08;margin:1mm 0;color:#185b40}
+.sub{font-size:8pt;color:#53685e}
+.toolbar{float:right;border:0;border-radius:4px;background:#27815d;color:white;padding:5px 9px;font-size:8pt;cursor:pointer}
+.thesis{background:#edf8f2;border-left:3px solid #27815d;padding:2mm 2.5mm;margin:0 0 2.5mm;font-size:8pt;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.col{min-width:0}
+section{margin:0 0 2.1mm;break-inside:avoid}
+h2{font-size:9pt;margin:0 0 1mm;padding:1mm 1.4mm;background:#edf7f1;border-left:2px solid #27815d;color:#185b40}
+h3{display:inline;font-size:7.7pt;color:#277451}
+p,li{font-size:8pt;line-height:1.3;margin:.5mm 0}ul,ol{margin:.5mm 0 .7mm;padding-left:4mm}
+strong{color:#185b40}code{font-family:Consolas,"Courier New",monospace;color:#176144;font-size:.96em}
+.box{border:1px solid #d8e9df;border-radius:3px;padding:1.3mm 1.6mm;margin:1mm 0;background:#fbfefc}
+.call{background:#fff8e8;border-left:2px solid #d99a27;padding:1.2mm 1.6mm;margin:1mm 0}
+table{border-collapse:collapse;width:100%;font-size:7.1pt;line-height:1.2;margin:.7mm 0}th,td{border:1px solid #d9e5de;padding:.7mm 1mm;vertical-align:top}th{background:#f0f7f3;text-align:left}
+.flow{font-size:7pt;line-height:1.35;padding:1mm 1.3mm;background:#f4faf6;border-radius:3px}
+.tag{display:inline-block;padding:.3mm 1mm;border-radius:8px;background:#e7f4ec;color:#1c6849;font-size:6.5pt;font-weight:700}
+footer{border-top:1px solid #d9e5de;margin-top:1.5mm;padding-top:1mm;font-size:6.5pt;color:#60736a;display:flex;justify-content:space-between}
+@media print{body{background:#fff}.sheet{width:auto;min-height:0;height:291mm;margin:0;padding:0;box-shadow:none}.toolbar{display:none}}
+@media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:16px}.grid{grid-template-columns:1fr}p,li{font-size:13px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<header><button class="toolbar" onclick="window.print()">打印 / 导出 PDF</button><div class="eyebrow">DATABASE INTERVIEW · 03 / 04</div><h1>MongoDB｜围绕文档建模</h1><div class="sub">BSON · Embed / Reference · 索引与聚合 · WiredTiger · 副本集 · 分片</div></header>
+<div class="thesis"><strong>30 秒回答：</strong>MongoDB 用 BSON 文档保存数据，按访问模式决定嵌入还是引用；索引与聚合支持查询分析。单文档写入具有原子性，多文档事务可用于跨文档一致性。副本集提供复制与自动故障转移，分片把数据水平拆分。写关注、读关注、读偏好分别控制确认强度、可见性和读节点选择，不能混成一个“一致性开关”。</div>
+<div class="grid">
+<div class="col">
+<section><h2>01｜从关系表到 BSON 文档</h2>
+<p>层级：<strong>Database → Collection → Document → Field</strong>。文档是 BSON（二进制 JSON 表示），除常见 JSON 类型外还支持日期、二进制等类型。Collection 通常不要求每条文档完全同构，但可用 Schema Validation 约束字段类型与范围。单文档上限为 16 MiB，超大对象应拆分或使用 GridFS 等方案。</p>
+<p>关系型数据库常先设计规范化表，再通过 JOIN 组合；MongoDB 更常围绕应用读取路径组织文档。灵活 Schema 不是“不要设计”：字段命名、版本迁移、必填约束、索引与数据生命周期仍需要治理。</p>
+</section>
+<section><h2>02｜Embed 还是 Reference？</h2>
+<table><tr><th>选择</th><th>适合情形</th><th>代价 / 风险</th></tr>
+<tr><td>嵌入 Embed</td><td>从属对象常一起读取；父子生命周期相近；数组有界</td><td>文档膨胀、重复字段更新、接近 16 MiB 上限</td></tr>
+<tr><td>引用 Reference</td><td>实体独立、关系多对多、子项无界或频繁独立更新</td><td>需要额外查询或应用侧关联，读取链变长</td></tr></table>
+<p>判断顺序：①通常一起读吗？②子项数量是否有界？③是否需要独立更新与复用？④是否要求一次原子更新？⑤是否会造成文档过大？常见折中是<strong>有界子集嵌入 + 完整记录单独存</strong>。不要机械照搬“一个关系一张表”，也不要把所有关联塞进一个巨型数组。</p>
+<div class="box"><h3>建模例子：订单与商品</h3><p>订单内嵌购买时的商品名称、单价和数量快照，保证历史订单展示不随商品改名而变化；商品主数据单独存储以供复用。订单行通常数量有限，适合嵌入；用户历史订单很多，则用独立订单集合按用户与时间查询。</p></div>
+<p>设计时区分<strong>当前状态</strong>与<strong>历史快照</strong>，明确数据归属、更新频率、生命周期和一致性需求。嵌入适合一个文档内原子更新；引用适合独立实体与大规模关系。反规范化时要明确冗余字段由谁更新、失败如何补偿。</p>
+</section>
+<section><h2>03｜查询、索引与聚合</h2>
+<p>用 <code>find()</code> 做过滤和投影，<code>updateOne()</code> / <code>deleteOne()</code> 定点修改；更新常用 <code>$set</code>、<code>$inc</code>、<code>$push</code> 等操作符。查询设计要同时说明过滤条件、排序、分页、返回字段和数据规模。</p>
+<p>索引可支持过滤、排序和唯一性约束，也带来写入维护与存储成本。复合索引顺序需匹配过滤与排序前缀。用 <code>explain()</code> 检查是否走预期索引、扫描文档数与返回数是否悬殊。对高基数字段、长数组、多键索引和索引爆炸要特别评估。</p>
+<div class="box"><h3>聚合流水线</h3><p><code>$match → $project / $set → $unwind → $group → $sort → $limit</code></p><p>阶段逐步变换文档集合。尽量让选择性高的过滤靠前，减少后续处理量；必要时检查执行计划和内存 / 磁盘开销。<code>$lookup</code> 可做关联，但频繁跨集合关联要重新审视文档建模。</p></div>
+<table><tr><th>索引类型</th><th>用途 / 限制提醒</th></tr><tr><td>单字段、复合</td><td>过滤、排序；复合键要匹配查询前缀</td></tr><tr><td>唯一索引</td><td>约束唯一性；建索引前清理重复数据</td></tr><tr><td>Multikey</td><td>数组字段；索引项会扩张，复合数组约束要检查</td></tr><tr><td>TTL</td><td>按时间清理文档；后台异步清除，不是精确计时器</td></tr></table>
+<p>索引应覆盖高频读路径，同时控制数量与宽度；每次写入都要维护相关索引。Compound index 的字段顺序可考虑 Equality / Sort / Range（ESR）经验，但最终看真实查询与 explain，不把 ESR 当固定定律。</p>
+</section>
+<section><h2>04｜原子性与事务边界</h2>
+<p>单文档写入是原子的，因此能把同一业务实体的关键字段放在一个文档里并一次更新。需要修改多个文档或集合的一致性时，可使用多文档 ACID 事务，但有协调、延迟和运维成本。先考虑是否能通过合理建模把原子边界收回单文档，再决定要不要跨文档事务。</p>
+<p>事务不替代业务幂等和校验；要处理重试、唯一键冲突、事务超时与读写冲突。若事件流、账务或复杂关系需要强约束，选型不能只看“文档灵活”。</p>
+<p>多文档事务一般要在副本集或分片集群中按支持条件使用，并管理 session、提交 / 中止和重试。长事务会增加资源占用与冲突概率。可通过唯一索引避免重复写，通过条件更新检查版本或库存，通过幂等键处理客户端重试；不要把数据库事务当作跨外部 API 的分布式事务。</p>
+</section>
+</div>
+<div class="col">
+<section><h2>05｜单机：Server、WiredTiger 与 MVCC</h2>
+<p>MongoDB Server 处理连接、命令、查询规划与协调；WiredTiger 是常见存储引擎，管理集合和索引的数据文件、缓存、并发控制与恢复。可以把它理解成“Server 决定如何执行，存储引擎落实如何读写”。</p>
+<p>WiredTiger 使用内存缓存与磁盘数据结构；索引通常使用 B 树族结构。并发控制和多版本能力让读取与写入可以在适当条件下并行。应用看到的行为仍取决于读写关注、事务边界和副本状态，不能从“用了 MVCC”直接推出强一致。</p>
+<table><tr><th>机制</th><th>主要职责</th><th>别混为</th></tr><tr><td>Journal</td><td>记录待恢复的写入信息，支持崩溃恢复</td><td>副本集 oplog</td></tr><tr><td>Checkpoint</td><td>周期性把一致状态写入数据文件，缩短恢复工作</td><td>每次提交都完整刷数据文件</td></tr><tr><td>oplog</td><td>副本集成员间复制操作的滚动日志</td><td>单机 Journal</td></tr></table>
+</section>
+<section><h2>06｜Replica Set：复制与故障转移</h2>
+<div class="flow">Primary 接受写入 → 记录 oplog → Secondary 拉取并应用 → 故障时成员选举新 Primary</div>
+<p>副本集一般由多个成员组成；Primary 处理写入，Secondary 复制操作并可按读偏好承接读取。多数派投票参与选举；网络分区或多数派不可达时，节点可能无法继续作为 Primary 服务写入，以避免多个主节点同时接受写入。副本复制常有延迟，不能默认读到最新写。</p>
+<p>Oplog 是有限大小的滚动日志；Secondary 落后超出可用历史窗口，可能需要重新同步。副本集保护节点故障，不等于备份：逻辑误删也会复制，仍需快照与恢复演练。部署时关注多数派、复制延迟、磁盘容量与故障恢复时间。</p>
+<p><strong>选举与可用性：</strong>Primary 不可用时，具备投票资格的成员根据最新复制状态和多数派条件参与选举；选举期间写入可能短暂不可用。投票成员数量、优先级、网络连通、复制延迟都会影响切主。应用端要容忍重连、重试与短暂写失败，不能依赖固定 Primary 地址。</p>
+</section>
+<section><h2>07｜Sharding：扩展容量与吞吐</h2>
+<p>分片把集合数据按 <strong>Shard Key</strong> 分布到多个 shard。<strong>mongos</strong> 作为路由层读取元数据并把请求发往相关分片；Config Server 保存集群元数据。若查询包含 shard key 范围，可路由到少数分片；缺少 shard key 的查询可能广播到多个分片再合并。</p>
+<p>Shard Key 影响分布均匀性、热点、范围查询和扩容：单调递增键可能让写入集中到一端；低基数或倾斜键也会造成热点。键选定后更改代价较高，要根据主要查询模式、写入分布与数据增长提前评估。分片增加容量，但也增加跨片查询、事务、运维和再平衡成本。</p>
+<p>配置元数据由 Config Server 保存；<code>mongos</code> 根据路由元数据将请求发往目标 shard。Chunk 会随着数据增长分裂或迁移，平衡器控制分布。分片键应兼顾基数、写入分布和查询路由；热点分片会拖慢整体吞吐。跨分片聚合或排序可能要传输并合并多路结果，成本高于单分片查询。</p>
+</section>
+<section><h2>08｜三个一致性旋钮</h2>
+<table><tr><th>选项</th><th>它回答的问题</th><th>直观含义</th></tr>
+<tr><td>Write Concern</td><td>写入要等到什么确认才算成功？</td><td><code>w:1</code> 等 Primary；<code>w:"majority"</code> 等多数成员确认；<code>j:true</code> 要求 Journal 确认</td></tr>
+<tr><td>Read Concern</td><td>读取允许看到什么级别的数据？</td><td>例如 local / majority / snapshot，对可见性和一致性语义作约束</td></tr>
+<tr><td>Read Preference</td><td>去哪个成员读取？</td><td>primary、secondary 或按策略选择；读副本可能读到旧数据</td></tr></table>
+<p>三者解决不同维度，不存在脱离拓扑与事务语境的“最强配置”。例如读副本提升读扩展，但可能牺牲新鲜度；多数写关注提高确认保障，也会受多数派可用性影响。还要区分写成功、复制确认、Journal 持久性和读可见的时间点。</p>
+<p>需要读己之写时，可选择 Primary 读取、合适的 read concern，或用因果一致性 session 维护操作因果；具体保证需与拓扑及驱动配置对应。Write Concern 是“写操作等待哪些确认”，Read Concern 是“读结果满足什么一致性级别”，Read Preference 是“请求发给哪类节点”，答题时逐个说清。</p>
+</section>
+<section><h2>09｜回答选型与场景题</h2>
+<div class="box"><h3>面试回答顺序</h3><p>①访问模式和数据关系；②文档边界与 Embed / Reference；③索引和查询计划；④单文档原子性或多文档事务；⑤副本集 / 分片拓扑；⑥一致性、备份与失败恢复。</p></div>
+<p><span class="tag">易混点</span>Schema 灵活 ≠ 无 Schema；单文档原子性 ≠ 所有跨文档操作原子；oplog ≠ Journal；Replica Set ≠ Sharding；Read Preference ≠ Read Concern；副本 ≠ 备份。</p>
+<p><strong>常见追问：</strong>数组越大越好吗？不是，无界数组会导致文档膨胀和索引扩大。分片键能随意改吗？不能，应先验证未来查询与热点分布。Secondary 能读最新数据吗？不保证，复制存在延迟。事务是否总比嵌入好？不是，单文档原子更新更简单，事务只在跨文档约束确有必要时引入。</p>
+<p><strong>选型收尾：</strong>把主要访问路径和原子边界讲清楚，再论证文档结构、索引、复制和分片。若关系约束、复杂联表和跨实体事务占主导，应认真比较关系型方案。</p>
+<p>用 MongoDB 的理由应落到文档聚合与迭代灵活性；若事务关系、复杂 JOIN、约束或分析查询占主导，关系型数据库可能更合适。不要为了“无模式”而牺牲可校验的数据契约。</p>
+</section>
+</div>
+</div>
+<footer><span>完整讲解与随堂小测：同目录 mongodb.md</span><span>复习主线：文档边界 → 查询 → 原子性 → 拓扑 / 一致性</span></footer>
+</main>
+</body>
+</html>

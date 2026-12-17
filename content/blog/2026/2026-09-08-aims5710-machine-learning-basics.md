@@ -4,10 +4,10 @@ id: blog-20260908-aims5710-machine-learning-basics
 content_kind: blog
 title: "AIMS5710：机器学习基础、回归与分类"
 date: 2026-09-08
-updated: 2026-09-10
+updated: 2026-10-25
 status: draft
 visibility: public
-summary: "记录 AIMS5710 第一讲对机器学习基础、线性回归、逻辑回归、softmax 分类和 Homework 1 要求的整理。"
+summary: "记录 AIMS5710 的机器学习基础、线性回归与分类，并补入 HW3 对 Smooth L1 回归梯度的推导。"
 topics: [AIMS5710, Machine Learning, Deep Learning, CUHK]
 projects: []
 aliases: []
@@ -63,6 +63,36 @@ J(\theta)=\frac{1}{2}\sum_{i=1}^{m}\left(h_\theta(x^{(i)})-y^{(i)}\right)^2
 \]
 
 讲义还比较了三种更新粒度：每轮使用全部训练样本的 batch gradient descent、每轮只使用一个样本的 stochastic gradient descent，以及取两者之间的 mini-batch gradient descent。SGD 单次更新通常更快，但参数可能在最小值附近振荡；mini-batch 是实际训练中常见的折中。
+
+### HW3 的 Smooth L1：小误差用平方，大误差用线性尾部
+
+HW3 对回归损失的推导把这里的平方误差再往前推进了一步。按题目给出的阈值为 1、对 $N$ 个残差取平均的定义，令 $r_i=\hat y^{(i)}-y^{(i)}$，则
+
+$$
+J=\frac{1}{N}\sum_{i=1}^{N}\operatorname{SmoothL1}(r_i),\qquad
+\operatorname{SmoothL1}(r)=
+\begin{cases}
+\frac{1}{2}r^2,&|r|<1,\\
+|r|-\frac{1}{2},&|r|\geq1.
+\end{cases}
+$$
+
+求 $\partial J/\partial\hat y^{(i)}$ 时，求和里其他 $N-1$ 项都不含这个预测值，导数为 0；而 $\partial r_i/\partial\hat y^{(i)}=1$。因此
+
+$$
+\frac{\partial J}{\partial\hat y^{(i)}}
+=\frac{1}{N}
+\begin{cases}
+r_i,&|r_i|<1,\\
+\operatorname{sign}(r_i),&|r_i|\geq1.
+\end{cases}
+$$
+
+小残差处的梯度随误差线性变化；大残差处的单个坐标梯度被限制在 $-1$ 或 $1$，不再随残差绝对值继续增大。比如 $r=0.5$ 时未计平均因子的梯度是 $0.5$，$r=3$ 时是 $1$。这限制了单个大残差对梯度尺度的影响，但不保证整个网络的梯度范数永远不会变大；batch 求和/平均和网络中的链式乘积仍会影响总梯度。
+
+在 $r=1$ 处，二次段和线性段的导数都为 $1$；在 $r=-1$ 处，两侧导数都为 $-1$，所以函数在分段边界处仍可导。
+
+这个推导和注意力中的矩阵求导使用同一条记账方式：选定一个要微分的量，找出它影响哪些中间结果，再把每条路径的贡献相加。矩阵版见 [AIMS5710 Self-Attention 的 Q、K 梯度推导](/blog/2026/2026-10-20-aims5710-attention-transformer/)。这里的 $1/N$ 来自题目定义的 mean reduction；若实现改成 sum，梯度也会相应去掉该因子。
 
 ## 逻辑回归用 sigmoid 表示二分类概率
 

@@ -1,0 +1,6 @@
+<figure class="go-viz go-step-lab" data-go-gc-tuning aria-labelledby="go-gc-tuning-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · GOGC trade-off</p><h3 class="go-viz__title" id="go-gc-tuning-title">调高 GOGC：GC 少一些，内存可能多一些</h3><p class="go-viz__desc">切换三组模拟负载数据，比较 GC 次数、峰值 RSS 与 P99 延迟。</p></div></div>
+  <div class="go-viz__body"><div class="go-viz__toolbar"><button data-go-gc-tuning="50">GOGC = 50</button><button data-go-gc-tuning="100">GOGC = 100</button><button data-go-gc-tuning="200">GOGC = 200</button></div><div class="go-step-lab__metrics"><span>GC / 分钟 <b data-go-gc-freq>95</b></span><span>峰值 RSS <b data-go-gc-rss>580 MB</b></span><span>P99 <b data-go-gc-p99>125 ms</b></span></div><p class="go-step-lab__status" data-go-gc-tuning-status>GOGC=100 是示意基线。任何调优都要同时满足内存预算、延迟和正确性要求。</p></div>
+  <figcaption class="go-viz__footer">图中使用模拟数据。比较延迟时也看峰值内存离容器上限还有多远。</figcaption>
+</figure>
+

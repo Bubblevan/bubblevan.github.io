@@ -1,0 +1,3 @@
+{{- $path := printf "docs/full-stack/languages/golang/%s-a4.html" .Page.File.ContentBaseName -}}
+{{- $paper := resources.FromString $path (partial "go-paper.html" .Page) -}}
+<div class="go-sheet-link"><a href="{{ $paper.RelPermalink }}" target="_blank" rel="noopener">打开本章 Cheat Paper ↗</a><small>A4 · 双栏 · 7.5 pt　打印用 Ctrl / ⌘ + P</small></div>

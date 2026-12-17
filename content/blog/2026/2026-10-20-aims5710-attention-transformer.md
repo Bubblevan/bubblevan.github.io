@@ -4,10 +4,10 @@ id: blog-20261020-aims5710-attention-transformer
 content_kind: blog
 title: "AIMS5710 Lecture 6：Attention、线性记忆与 Quiz 1 复习"
 date: 2026-10-20
-updated: 2026-10-20
+updated: 2026-11-03
 status: draft
 visibility: public
-summary: "串起 10 月 20 日前后两段课堂转写：从 Seq2Seq、Self-Attention 和 causal mask，继续到线性注意力的递归状态、DeltaNet 的记忆更新，以及 Quiz 1 对 softmax、反向传播、CNN、RNN 和优化的复习。"
+summary: "串起 10 月 20 日前后两段课堂转写与 Quiz 1 复习，并补入 HW3 中 QK 矩阵求导的元素级推导。"
 topics: [AIMS5710, Attention, Transformer, Self-Attention, Linear Attention, DeltaNet, Quiz 1]
 projects: []
 aliases: []
@@ -80,6 +80,35 @@ $$
 
 为什么除以 $\sqrt{d_k}$？若 query 和 key 的各维分量尺度相近，点积的方差会随维度增大；logit 过大时 softmax 容易集中到少数位置，梯度也会变得不理想。按维度平方根缩放，能让分数尺度更稳定。这不是把相似度“变正确”，而是避免维度变大时数值尺度跟着失控。
 
+### 从一个矩阵元素看 Q、K 的梯度
+
+HW3 的矩阵求导题可以从单个元素开始。先用 row-major 记号令 $Q,K\in\mathbb{R}^{N\times d_k}$，分数矩阵 $S=QK^T\in\mathbb{R}^{N\times N}$。其中
+
+$$
+S_{ab}=\sum_{c=1}^{d_k}Q_{ac}K_{bc}.
+$$
+
+设 $G=\partial J/\partial S$。固定一个 $Q_{ij}$ 后，它只会影响 $S$ 的第 $i$ 行；对该行每个位置 $b$ 的影响量是 $K_{bj}$。链式法则把这些路径加起来：
+
+$$
+\frac{\partial J}{\partial Q_{ij}}
+=\sum_{b=1}^{N}G_{ib}K_{bj},
+\qquad
+\frac{\partial J}{\partial Q}=GK.
+$$
+
+例如 $N=2$ 时，$\partial J/\partial Q_{11}=G_{11}K_{11}+G_{12}K_{21}$：$Q_{11}$ 同时进入 $S_{11}$ 和 $S_{12}$，所以两条贡献相加。对 $K$ 做同样的元素级追踪可得
+
+$$
+\frac{\partial J}{\partial K}=G^TQ.
+$$
+
+形状也吻合：$G$ 是 $(N,N)$，所以 $GK$ 和 $G^TQ$ 都是 $(N,d_k)$，与 $Q$、$K$ 本身一致。这里出现求和不是额外规则：一个矩阵元素可能通过多个 score 位置影响最终目标，链式法则要求把这些路径的贡献相加。
+
+注意力 logits 实际使用 $S=QK^T/\sqrt{d_k}$，因此这两个梯度还要各乘 $1/\sqrt{d_k}$。若因果遮罩把某个 score 固定为 $-\infty$，对应位置不会向未遮罩的分数传梯度；这里的 $G$ 应理解为梯度已经从 softmax、遮罩后的注意力权重等后续计算传回 score 矩阵之后的结果。
+
+本文前面采用课堂板书的 column-major 约定 $Q,K\in\mathbb{R}^{d_k\times T}$、$S=K^TQ$。同一结果在该约定下写作 $\partial J/\partial Q=KG$、$\partial J/\partial K=QG^T$（含 scaled dot product 时同样再乘 $1/\sqrt{d_k}$）。写矩阵梯度时先固定向量方向，再核对结果形状，能避免把 row-major 和 column-major 的公式混在一起。回归损失的分段梯度是 HW3 的另一类练习，见[机器学习基础中的线性回归与 Smooth L1 补充](/blog/2026/2026-09-08-aims5710-machine-learning-basics/)。
+
 ![10 月 20 日板书：Q/K/V 投影、自注意力矩阵与线性注意力补充](/blog/2026/10-20/aims5710-attention-and-linear-attention-board.jpg)
 
 ## 5. 因果遮罩：让注意力符合自回归生成
@@ -100,11 +129,9 @@ softmax 后未来位置的权重就是 0。这样各位置可以在训练时并�
 
 ## 6. 课件延伸：Transformer block、Multi-Head 与 ViT
 
-下面这些内容在 `attention_transformer.pdf` 与 `ViT.pptx` 中有明确材料，但当前转写没有覆盖到全部讲解顺序，故作为课件阅读提纲，而不是逐字确认的课堂进度。
-
 Transformer block 把 Self-Attention 和 position-wise feed-forward network（FFN）组合起来，并通过 residual connection 与 layer normalization 稳定深层计算。LayerNorm 按单个样本的特征维归一化；BatchNorm 则依赖 batch 维统计量。Multi-Head Attention 用多组不同的 $W_Q,W_K,W_V$ 并行计算，让各头从不同表示子空间学习关系，最后拼接并投影。位置编码则补上注意力运算本身不包含的顺序信息。
 
-在 encoder–decoder Transformer 里，decoder 的 masked self-attention 只能读取已生成前缀；cross-attention 再用 decoder 表示作 query，读取 encoder 输出的 keys 和 values。ViT 把图像切成固定大小 patch，将每个 patch 展平并映射成 token，加入位置表示和 class token 后交给 Transformer encoder 做分类。老师在录音中说本次只会引入 ViT 基本概念，细节和应用留到 Quiz 后的下次课；`ViT.pptx` 中更广的 DeiT、Swin、PVT、MLP-Mixer、DETR、SETR 等属于课件延伸，不能据此写成今天已经讲完。
+在 encoder–decoder Transformer 里，decoder 的 masked self-attention 只能读取已生成前缀；cross-attention 再用 decoder 表示作 query，读取 encoder 输出的 keys 和 values。ViT 把图像切成固定大小 patch，将每个 patch 展平并映射成 token，加入位置表示和 class token 后交给 Transformer encoder 做分类。老师在录音中说本次只会引入 ViT 基本概念，细节和应用留到 Quiz 后的下次课；11 月 3 日的 [AIMS5710 Lecture 7 笔记](/blog/2026/2026-11-03-aims5710-vit-object-detection/)继续整理了 ViT 结构、视觉 Transformer 变体与目标检测。`ViT.pptx` 中更广的 DeiT、Swin、PVT、MLP-Mixer、DETR、SETR 等仍需区分为课件材料与转写可确认的课堂讲解。
 
 ## 7. 线性注意力：把前缀读取改写成递归状态
 
@@ -209,4 +236,4 @@ Quiz 范围写到 recurrent neural network。复习时要会写递归状态的�
 
 Newton's method 属于二阶方法，利用 Hessian 描述局部曲率，因此需要比一阶梯度更多的计算和矩阵运算。初始化方面，课堂点名 Xavier 与 Kaiming/He：它们按层的 fan-in/fan-out 设定权重尺度，目标是让前向激活和反向梯度的方差在层间不要迅速放大或缩小。Xavier 常配合 sigmoid 或 tanh 一类激活；He 初始化则考虑了 ReLU 会截断一部分激活。老师要求理解为什么要这样设定，并能说明公式如何由方差保持条件得到。
 
-复习 RNN 时可与 [10 月 13 日的 RNN 与 BPTT 笔记](/blog/2026/2026-10-13-aims5710-rnn/) 对读。10 月 20 日这两段课堂内容现在连成一条完整路线：先从序列对齐推到按内容读取，再把线性注意力重写为递归记忆；随后回顾 Quiz 1 需要掌握的分类损失、反向传播、CNN、RNN 和优化基础。Transformer block、Multi-Head 及 ViT 的详细结构仍按课件阅读范围处理，不把课件中的全部内容误写成今天课堂逐项讲完。
+复习 RNN 时可与 [10 月 13 日的 RNN 与 BPTT 笔记](/blog/2026/2026-10-13-aims5710-rnn/) 对读。10 月 20 日这两段课堂内容现在连成一条完整路线：先从序列对齐推到按内容读取，再把线性注意力重写为递归记忆；随后回顾 Quiz 1 需要掌握的分类损失、反向传播、CNN、RNN 和优化基础。

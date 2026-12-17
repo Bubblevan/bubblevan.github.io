@@ -1,0 +1,10 @@
+<div class="es-lab" data-es-widget="rrf">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> HYBRID SEARCH · RRF</div><h3>RRF 排名融合演示</h3><p>切换查询语境，比较 BM25 与向量召回名次，再查看 RRF 如何合并排序。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-lab__hybrid-query"><span class="es-lab__query-icon" aria-hidden="true">⌕</span><div><small>AGENT MEMORY · QUERY</small><strong data-es-hybrid-query>“SIGN_VERIFY_FAILED 怎么处理？”</strong></div><div class="es-lab__scenario-switch"><button type="button" data-es-case="error" aria-pressed="true">错误码</button><button type="button" data-es-case="semantic" aria-pressed="false">语义描述</button></div></div>
+    <div class="es-lab__retrieval-lanes"><article class="es-lab__retrieval-card es-lab__retrieval-card--lexical"><div><span class="es-lab__lane-icon">BM</span><div><strong>BM25 · 稀疏检索</strong><small>词项重合与相关性</small></div></div><p data-es-bm25-preview>精确错误码通常能快速定位包含同一词项的记忆。</p></article><article class="es-lab__retrieval-card es-lab__retrieval-card--semantic"><div><span class="es-lab__lane-icon">∿</span><div><strong>向量 · 稠密检索</strong><small>Embedding 相似度</small></div></div><p data-es-dense-preview>语义相似的记忆也可能被召回。</p></article></div>
+    <div class="es-lab__rrf-controls"><div><span class="es-lab__mini-label">RECIPROCAL RANK FUSION</span><p>平滑常数 <b>k = <span data-es-rrf-k-value>60</span></b>；只比较排名，不直接相加两种原始分数。</p></div><label>k <input type="range" min="20" max="100" step="10" value="60" data-es-rrf-k aria-label="RRF 平滑常数 k"></label></div>
+    <div class="es-lab__table-wrap"><table class="es-lab__rrf-table"><thead><tr><th>记忆</th><th>BM25 名次</th><th>向量名次</th><th>融合分</th><th>RRF</th></tr></thead><tbody data-es-rrf-rows></tbody></table></div>
+    <p class="es-lab__footnote">公式：RRF(d) = Σ 1 / (k + rankᵢ(d))。更靠前的名次贡献更大；真实系统还要权衡候选数、过滤、模型成本与重排延迟。</p>
+  </section>
+</div>

@@ -3,152 +3,57 @@ title: "OpenClaw：从 Gateway 到 Agent Runtime 的 Harness 架构"
 weight: 1
 ---
 
-## 这组笔记要回答什么
+## OpenClaw 的研究问题
 
-OpenClaw 不应被理解成另一个简单的 `LLM → Tool → LLM` 示例。它更接近一个长期在线的 Agent System：把外部消息、Gateway、Session、Agent Runtime、Tools、Memory、Security、Plugins、Multi-Agent 和 Automation 接到同一条运行链上。
+OpenClaw 不只是 LLM → Tool → LLM 的 coding demo，而是一个长驻的 Agent Platform：它连接消息渠道、设备节点与 Web/CLI 客户端，按规则路由到 Agent Session，再准备 Context、调用可替换 Runtime，最后把运行结果持久化并送回来源渠道。
 
-这也是它和 Codex 最重要的差异：
+~~~
+Channel / Client / Node
+        ↓
+Gateway：Auth · Pairing · Routing · Session · Scheduler
+        ↓
+Prepared Turn：Workspace · Skills · Context · Policy
+        ↓
+Agent Runtime：OpenClaw / Codex / ACP / plugin harness
+        ↓
+Model ↔ Tools / Nodes / External effects
+        ↓
+Transcript · Events · Delivery · Automation history
+~~~
 
-```text
-Codex：一个 agent turn 如何运行？
+| 层 | 核心问题 |
+| --- | --- |
+| Gateway | 哪个入口发来消息？它是否获准？应该路由到哪个 Session？ |
+| Agent / Session | 哪些工作空间、记忆和历史属于这一身份？ |
+| Runtime / Harness | 谁拥有模型—工具循环、重试、取消和完成判定？ |
+| Tool / Plugin | 能力怎样注册、过滤、授权、执行和清理？ |
+| Automation | 用户没有实时发消息时，什么事件能再次唤醒 Agent？ |
 
-OpenClaw：一个长期在线的 Agent System，如何把外部世界、Agent Runtime
-          和持久状态接起来？
-```
+Provider、Model、Runtime、Harness 和 Channel 是不同层；不要把 OpenAI provider、Codex runtime 和 Telegram channel 混成“Agent 类型”。
 
-本目录借用 Codex 的研究方法，但不机械复制 Codex 的文件名：每篇专题都沿着“官方设计描述 → 当前源码入口 → struct/function/event 执行链 → 最小实验 → 面试问题”向下钻。
+## 文章导航
 
-## OpenClaw 的层次边界
+| 页面 | 要回答的问题 |
+| --- | --- |
+| [gateway](gateway/) | 外部消息如何鉴权、路由、关联 Session 并返回？ |
+| [runtime](runtime/) | 一个 Prepared Turn 怎样走过队列、模型、工具与持久化？ |
+| [runtimes](runtimes/) | 哪个 Runtime 真正拥有 Agent Loop？ |
+| [session-context](session-context/) | Session、Workspace、Prompt、Context Engine 如何分工？ |
+| [tools](tools/) | Tool schema 如何变成受 policy 管控的实际能力？ |
+| [skills-plugins](skills-plugins/) | Instruction、Tool、Hook 与 Plugin 各是什么？ |
+| [memory](memory/) | Session 历史与长期 Markdown Memory 如何共同提供召回？ |
+| [multi-agent](multi-agent/) | Agent 路由、Child Agent 和 External Runtime 有何区别？ |
+| [security](security/) | Gateway 的信任边界、工具策略和 Sandbox 分别保护什么？ |
+| [automation](automation/) | Scheduler 如何运行 Cron、Event-triggered jobs 和监控？ |
 
-最重要的第一张图不是功能列表，而是 Provider、Model、Runtime、Harness 和 Channel 的边界：
+建议先读 gateway → runtime → runtimes → session-context → tools → security，再扩展到 Memory、多 Agent 与 Automation。
 
-```text
-Provider
-    ↓
-认证、模型发现、请求准备
+## 源码快照与导读
 
-Model
-    ↓
-本轮真正选择的模型
+本组按 OpenClaw main commit [a6ee6a1](https://github.com/openclaw/openclaw/commit/a6ee6a18a5d748a8ed8e395b63c4a5d2a6e02982)（2026-11-07）固定源码。官方文档仍会滚动更新；重要结论尽量链接到 commit 下的代码，文档 URL 留作概念与运维入口。
 
-Agent Runtime
-    ↓
-执行 prepared turn 的低层 agent loop / backend
+官方总览：[Architecture](https://docs.openclaw.ai/concepts/architecture)、[Agent Loop](https://docs.openclaw.ai/concepts/agent-loop)、[Agent Runtimes](https://docs.openclaw.ai/concepts/agent-runtimes)、[Security](https://docs.openclaw.ai/gateway/security)。独立长文导读：[OpenClaw Architecture Deep Dive: How Automation Actually Works](https://www.heyuan110.com/posts/ai/2026-02-14-openclaw-architecture-deep-dive/) 对 Gateway、Skills、Nodes、Memory、Automation 给出了易读路线；它发表于更早版本，heartbeat 等具体机制需以当前官方文档为准。
 
-Harness
-    ↓
-Agent Runtime 的具体实现
+## 版本提示
 
-Channel
-    ↓
-消息从哪里进入、从哪里送出
-```
-
-OpenClaw 的核心系统图可以压缩成：
-
-```text
-External World
-      │
-      ▼
-   Channel
-      │
-      ▼
-   Gateway
-      │
-      ├── routing / binding
-      ├── session / persistence
-      ├── memory / context
-      └── policy / security
-      │
-      ▼
- Prepared Turn
-      │
-      ▼
- Agent Runtime
-      │
-      ▼
- Model ↔ Tools
-      │
-      ▼
- events / transcript / delivery
-```
-
-因此，“Provider 和 Agent Runtime 有什么区别”不能只回答成“OpenAI / Anthropic 是 Provider，OpenClaw 是 Agent”。更精确的拆法是：Provider 负责认证与模型目录，Model 是本轮模型，Runtime 决定谁拥有 agent loop，Harness 是 Runtime 的实现，Channel 负责通信表面。
-
-## 一条消息怎样穿过系统
-
-本目录的主线是从一条 WhatsApp、Telegram、Discord、Slack、WebChat 或 CLI 消息开始：
-
-```text
-Channel ingress
-      ↓
-Gateway
-      ↓
-authentication / pairing
-      ↓
-normalize inbound message
-      ↓
-binding / routing
-      ↓
-sessionKey
-      ↓
-agent RPC
-      ↓
-prepared turn
-      ↓
-Agent Runtime
-      ↓
-Model / Tool loop
-      ↓
-streaming events + persistence
-      ↓
-Gateway
-      ↓
-Channel delivery
-```
-
-Gateway 是长期运行的 daemon，而不是一次性 API wrapper。它统一持有 messaging surfaces，客户端和 device nodes 通过 WebSocket 接入，同时处理协议、鉴权、pairing、routing、agent event、heartbeat 和 cron。
-
-## 专题导航
-
-| 页面 | 主要问题 | 研究重点 |
-| --- | --- | --- |
-| [gateway](gateway/) | 外部消息怎样进入某个 Agent？ | channel、Gateway、WS、binding、sessionKey、delivery |
-| [runtime](runtime/) | 一次 prepared turn 如何真正执行？ | embedded runner、Agent、agent loop、queue、stream、persistence |
-| [runtimes](runtimes/) | 到底谁拥有 Agent Loop？ | OpenClaw、Codex、Pi 等 Runtime ownership |
-| [session-context](session-context/) | 状态和上下文怎样维持？ | transcript、workspace、skills、context engine、compaction |
-| [tools](tools/) | Tool 如何进入本轮可见能力？ | candidate、policy、sandbox、loop detection、result sanitize |
-| [skills-plugins](skills-plugins/) | Skill、Tool、Hook、Plugin 如何区分？ | instruction、capability、lifecycle、typed extension contract |
-| [memory](memory/) | 什么被写进长期记忆？ | Markdown memory、retrieval、flush、dreaming、provenance |
-| [security](security/) | LLM 的真实安全边界在哪里？ | auth、pairing、policy、approval、sandbox、plugin trust |
-| [multi-agent](multi-agent/) | 多 Agent 的不同层次是什么？ | routing isolation、child agent、external runtime |
-| [automation](automation/) | 没有用户消息时如何继续工作？ | heartbeat、cron、standing intent、retry、delivery |
-
-建议优先完成：`gateway.md → runtime.md → runtimes.md → session-context.md → tools.md → security.md`。之后再扩展 Memory、Extensibility、Multi-Agent 和 Persistent Autonomy。
-
-## 研究与证据边界
-
-每篇成熟文章至少留下四个工件：
-
-```text
-① 一张系统图
-② 一条源码调用链
-③ 一个可复现实验 / log
-④ 3～8 个逆向面试问题
-```
-
-源码和实验应以固定版本为基线。当前规划暂以 OpenClaw `2026.9.2` 作为待核实的版本线索；正式正文需要补充 commit SHA、检查日期和实际源码路径。官方文档与 pinned source 是主证据，自己的测试和日志用于验证，git history / PR / issue 用于解释演化，第三方博客只用来寻找入口。
-
-需要特别区分事实和推断：源码能证明 Runtime primitive、状态字段或事件链，但不能仅凭目录名推断完整产品架构。Plugin SDK 处于快速变化的边界时，应 pin host version 并记录兼容性。
-
-## 与其他 Agent 知识的边界
-
-OpenClaw 适合 Agent Engineering、Agent Infra、Harness 和 Applied Agent 面试；它回答的是：
-
-```text
-训练好的模型
-      ↓
-怎样被放进一个长期运行的 Agent System
-```
-
-它不替代 Search-R1、Agentic RL 或 GRPO 这类模型策略与训练主题。相关内容继续放在 `agent`、`eval`、`orchestration` 和 `self-evolve` 体系中，不在这里重复。
+OpenClaw 的 Runtime、Plugin 与 Automation 面快速演进。读旧博客时先核对功能是否迁移：截至本快照，旧式 heartbeat monitoring 已转成普通 Automation Job；Gateway WebSocket 的 health/presence keepalive 则是另一回事。Provider 文档中的 Runtime 名称和配置形状也可能随 release 改动。

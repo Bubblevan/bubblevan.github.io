@@ -1,0 +1,9 @@
+<div class="es-lab" data-es-widget="segment">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> LUCENE · SEGMENT LIFECYCLE</div><h3>Segment 生命周期演示</h3><p>依次写入、refresh、更新并 merge，观察“可搜索”与“已提交”不是同一件事。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-segment__actions"><button type="button" data-es-segment-action="write">写入文档</button><button type="button" data-es-segment-action="refresh">Refresh</button><button type="button" data-es-segment-action="update">更新文档</button><button type="button" data-es-segment-action="merge">Merge</button><button type="button" data-es-segment-action="commit">Flush / commit</button><button type="button" data-es-segment-action="reset" class="es-segment__reset">重置</button></div>
+    <div class="es-segment__status" aria-live="polite"><span class="es-segment__pulse"></span><strong data-es-segment-status>已有 1 个可搜索 Segment</strong><small data-es-segment-commit>最近一次 Lucene commit：初始状态</small></div>
+    <div class="es-segment__lanes"><article class="es-segment__lane"><span class="es-lab__mini-label">INDEXING BUFFER</span><strong data-es-segment-buffer>0 篇待 refresh</strong><div class="es-segment__buffer" data-es-segment-buffer-dots></div><small>新操作先进入内存缓冲，并记录在 Translog。</small></article><div class="es-segment__arrow">refresh →</div><article class="es-segment__lane es-segment__lane--segments"><span class="es-lab__mini-label">SEARCHABLE SEGMENTS</span><div class="es-segment__blocks" data-es-segment-blocks></div><small data-es-segment-visible>搜索可见文档：3</small></article></div>
+    <p class="es-segment__message" data-es-segment-message>Refresh 会打开新的可搜索 Segment；它不等于执行 Lucene commit 或强制 fsync。</p>
+  </section>
+</div>

@@ -1,0 +1,29 @@
+<figure class="go-viz go-reflection-lab" data-go-reflection-lab data-mode="value" data-value="100" aria-labelledby="go-reflection-lab-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · reflect.Value</p>
+      <h3 class="go-viz__title" id="go-reflection-lab-title">为什么传值不能改原变量？</h3>
+      <p class="go-viz__desc">在 Go 里函数参数是值传递。反射要修改原变量，需要先拿到它的地址，再通过 <code>Elem</code> 取得可设置的值。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-viz__toolbar" role="group" aria-label="选择反射访问方式">
+      <button type="button" data-go-reflect-mode="value" aria-pressed="true"><code>ValueOf(x)</code></button>
+      <button type="button" data-go-reflect-mode="pointer" aria-pressed="false"><code>ValueOf(&amp;x).Elem()</code></button>
+    </div>
+    <div class="go-reflection-lab__state" aria-live="polite">
+      <div class="go-viz__card"><span class="go-viz__label">原变量 x</span><strong data-go-reflect-value>100</strong><small>int</small></div>
+      <span class="go-context-chain__arrow" aria-hidden="true">→</span>
+      <div class="go-viz__card"><span class="go-viz__label">reflect.Value</span><strong data-go-reflect-can-set>CanSet = false</strong><small data-go-reflect-addressable>不可寻址</small></div>
+    </div>
+    <div class="go-reflection-lab__controls">
+      <label>通过反射设置为
+        <input type="number" value="200" data-go-reflect-input inputmode="numeric">
+      </label>
+      <button type="button" data-go-reflect-set disabled>执行 SetInt</button>
+      <button type="button" data-go-reflect-reset>重置 x</button>
+    </div>
+    <p class="go-reflection-lab__status" data-go-reflect-status>ValueOf(x) 拿到的是副本对应的反射值，CanSet 为 false。</p>
+  </div>
+  <figcaption class="go-viz__footer">沿着指针走到原变量，再看 <code>CanSet</code> 的结果。</figcaption>
+</figure>

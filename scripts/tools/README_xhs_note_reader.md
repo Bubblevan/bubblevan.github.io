@@ -1,5 +1,7 @@
 # Xiaohongshu reader architecture
 
+> **Workflow priority:** For requests to preserve posts with images and comments, follow the repository XHS archival skill and use the existing Chrome session. Keep a readable Markdown master with local image files; create a PDF with embedded images when a single-file deliverable is requested. The reader utilities documented below are optional and should be used only for explicitly requested structured JSON or offline parsing.
+
 The reader separates parsing from acquisition:
 
 - `xhs_note_parser.py` is pure Python. It accepts saved HTML, a Python runtime-state dict, serialized runtime-state JSON, or a sanitized rendered-page snapshot. It does not access the network, filesystem, subprocesses, or browser.
@@ -7,7 +9,7 @@ The reader separates parsing from acquisition:
 - `xhs_chrome_use.py` connects to the user's already-running Chrome through the installed `chrome-use` CLI. It never starts Chrome or a new profile and never reads cookies or browser storage.
 - `xhs_note_reader.py` chooses the requested input and applies the parser.
 
-## Static public HTML (default)
+## Static public HTML (reader utility)
 
 ```powershell
 python scripts/tools/xhs_note_reader.py `
@@ -118,6 +120,6 @@ The JSON `retrieval` object uses these modes:
 
 Real Chrome results set `used_user_profile: true` and `browser_automation: "chrome-use"`. `logged_in` follows the explicit `--browser-login-state` value and is never inferred by reading authentication material. Share URL query values such as `xsec_token` are redacted in JSON and cached snapshots.
 
-The note result includes title, description, author, tags, engagement counts, timestamp, location, image variants, comments already rendered in the supplied snapshot, gallery counts, warnings, and errors. Image paths are present only when `--download-images` is used. Summarize image content with the agent's multimodal vision; this workflow runs no OCR model.
+The note result includes title, description, author, tags, engagement counts, timestamp, location, image variants, comments already rendered in the supplied snapshot, gallery counts, warnings, and errors. Image paths are present only when `--download-images` is used. For faithful archival, preserve local image files and original text/comments; do not summarize image content unless asked.
 
 The comment compatibility wrapper is `scripts/tools/xhs_comment_reader.py`. The legacy `scripts/tools/profile_capture.py` entry point delegates to the current profile reader.

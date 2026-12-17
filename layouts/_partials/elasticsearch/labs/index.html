@@ -1,0 +1,13 @@
+<div class="es-lab" data-es-widget="index">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> INTERACTIVE · INVERTED INDEX</div><h3>倒排索引交互演示</h3><p>选择词项，看 Posting List 如何通过集合运算得到命中文档。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-lab__querybar"><span class="es-lab__query-icon" aria-hidden="true">⌕</span><div class="es-lab__query-content"><span>正在查询</span><strong data-es-query>苹果 AND 耳机</strong></div><div class="es-lab__mode-switch" aria-label="布尔查询方式"><button type="button" data-es-mode="AND" aria-pressed="true">AND · 全部匹配</button><button type="button" data-es-mode="OR" aria-pressed="false">OR · 任意匹配</button></div></div>
+    <div class="es-lab__term-picks" aria-label="选择搜索词项"><span class="es-lab__mini-label">TERM</span><button type="button" data-es-term="苹果" aria-pressed="true">苹果</button><button type="button" data-es-term="小米" aria-pressed="false">小米</button><button type="button" data-es-term="索尼" aria-pressed="false">索尼</button><button type="button" data-es-term="无线" aria-pressed="false">无线</button><button type="button" data-es-term="有线" aria-pressed="false">有线</button><button type="button" data-es-term="耳机" aria-pressed="true">耳机</button><button type="button" data-es-term="手机" aria-pressed="false">手机</button></div>
+    <div class="es-lab__index-grid">
+      <article class="es-lab__card es-lab__documents"><div class="es-lab__card-head"><span>原始文档</span><small>DOCUMENTS · 04</small></div><div class="es-lab__doc-list" data-es-documents></div></article>
+      <article class="es-lab__card es-lab__dictionary"><div class="es-lab__card-head"><span>Term Dictionary</span><small>TERM → POSTINGS</small></div><div class="es-lab__posting-list" data-es-postings></div></article>
+      <article class="es-lab__card es-lab__results"><div class="es-lab__card-head"><span>命中结果</span><small data-es-hit-count>01 MATCH</small></div><div class="es-lab__equation" data-es-equation aria-live="polite"></div><div class="es-lab__result-list" data-es-results></div><p class="es-lab__empty" data-es-empty hidden>当前组合没有匹配文档；试试 OR 或换一个词项。</p></article>
+    </div>
+    <div class="es-lab__insight"><span>WHY IT WORKS</span><p>查询沿着 <b>词项 → Posting List → 文档 ID</b> 前进，不必逐篇扫描原始文本。这个演示省略了实际索引中的词频、位置等信息。</p></div>
+  </section>
+</div>

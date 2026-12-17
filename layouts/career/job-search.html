@@ -1,0 +1,20 @@
+{{ define "main" }}
+  <div class="hx:mx-auto hx:flex hextra-max-page-width">
+    <article class="hx:w-full hx:break-words hx:min-w-0 hx:pb-12">
+      <main class="bv-shell">
+        <div class="bv-dashboard bv-job-hunt">
+          {{ partial "career/job-search-app.html" . }}
+        </div>
+      </main>
+    </article>
+  </div>
+  {{- $script := resources.Get "js/job-search.js" -}}
+  {{- if $script -}}
+    {{- if hugo.IsProduction -}}
+      {{- $script = $script | minify | fingerprint -}}
+      <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+    {{- else -}}
+      <script defer src="{{ $script.RelPermalink }}"></script>
+    {{- end -}}
+  {{- end -}}
+{{ end }}

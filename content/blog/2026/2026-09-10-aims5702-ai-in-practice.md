@@ -4,7 +4,7 @@ id: blog-20260910-aims5702-ai-in-practice
 content_kind: blog
 title: "AIMS5702：从张量、训练到部署的 AI 工程实践"
 date: 2026-09-10
-updated: 2026-09-10
+updated: 2026-10-29
 status: draft
 visibility: public
 summary: "整理 AIMS5702 Artificial Intelligence in Practice 的课程主线、教学安排、考核组成，以及第一讲从数据表示到 AI 系统部署的工程视角。"
@@ -41,8 +41,8 @@ AIMS5702《Artificial Intelligence in Practice》是一门 3 学分的工程实�
 | 10 月 8 日 | Deep Learning Practice 1：Python 基础与 toy learning task |
 | 10 月 15 日 | Loss function、训练设置、训练数据创建 |
 | 10 月 22 日 | 卷积、Transformer 等网络结构 |
-| 10 月 29 日 | 设备端部署、模型优化 |
-| 11 月 5 日 | Deep Learning Practice 2：网络训练与部署 |
+| 10 月 29 日 | Transformer 收尾、模型推理与部署、数据集、AI ethics |
+| 11 月 5 日 | Deep Learning Practice 2：网络训练与部署；课堂 Lab + Q&A |
 | 11 月 12 日 | GPU、CUDA、Triton、自定义算子；Coding Quiz 1 |
 | 11 月 19 日 | Deep Learning Practice 3：简单 Triton 算子 |
 | 11 月 26 日 | Advanced Topics |
@@ -77,11 +77,15 @@ AIMS5702《Artificial Intelligence in Practice》是一门 3 学分的工程实�
 
 从两次课的口头说明看，Assignment 1 和 Assignment 3 更接近在线提交；Assignment 2、4、5 对应三次课内 lab。老师会在上课前约 1–2 小时发布当次 in-class lab，要求学生带电脑到现场完成，课程团队计划尽量在课堂内完成 grading。第一次 lab 会先验证这个流程是否可行，如果时间不够，后续的完成或批改方式可能调整；最终仍以 Blackboard 的作业页面和 rubric 为准。
 
-课内 lab 的实际准备有一个容易被忽略的工程问题：教室充电插座很少。10 月 8 日、11 月 5 日、11 月 19 日这几次预计进行 lab 的课，应该在出门前把 laptop 充满，并确认 Google Colab、浏览器和账号已经可以使用。把它记成绑定课程事件的课前 reminder 比单独建立一个长期 TODO 更合适：前一天晚上提醒一次，当天出门前再检查一次。
+课内 lab 的实际准备有一个容易被忽略的工程问题：教室充电插座很少。10 月 8 日、11 月 5 日、11 月 19 日这几次预计进行 lab 的课，应该在出门前把 laptop 充满，并确认 Google Colab、浏览器和账号已经可以使用。10 月 29 日老师又确认，11 月 5 日会有课堂 lab 和 Q&A；两者是独立活动，可以自行决定先做哪一个。把它记成绑定课程事件的课前 reminder 比单独建立一个长期 TODO 更合适：前一天晚上提醒一次，当天出门前再检查一次。
 
 Attendance 使用 uReply。普通课程在第二次休息时完成 uReply 参与；两次 quiz 课程则通过提交 quiz 试卷确认出席。老师特别提醒，uReply 需要 CWEM 登录，并可能使用 GPS 判断是否在教室或校园附近，不能只拿到二维码后在远处提交。
 
 两次 coding quiz 都在课堂内进行：Quiz 1 在 11 月 12 日的课程后段，Quiz 2 在 12 月 3 日课程开头，随后是 Individual Project Q&A。老师明确说明 quiz 是纸笔手写、不能使用电脑；目前设想的题型包括概念选择题、填空题（参数、函数名、数据类型等），以及阅读 Python 代码、指出错误或解释某一行，预计选择和填空占多数。课程没有现成 sample paper，之后的 assignments 和 uReply 练习题会提供更接近 quiz 的练习。
+
+10 月 29 日老师进一步澄清了两次 quiz 的范围：**Quiz 1 截止到 AI ethics 之前，不考 AI ethics；Quiz 2 会覆盖 AI ethics 和 Advanced Topics，并且更侧重课程后半段。**老师把 Quiz 1 与 Practice 2 联系起来，同时提醒还会覆盖课程前面的一些基础内容。因此，练习题适合用来熟悉题型和知识点，但不能把某一套练习当作完整的考试范围。下周课堂 Q&A 也不是 Quiz 1：主线从 CNN 到 ONNX/模型部署，排除 AI ethics，且不与 Lab 题目绑定；老师还提到会补入课程前面内容和 Lab Part A，但没有逐项说明具体考点。老师说明这次 Q&A 占总成绩 2%，缺席不安排补做；Quiz 同样要求到场，缺席后的补考安排并未承诺，口头提到的期末后补做只是遇到严重疾病时的可能处理方式。
+
+老师在 10 月 29 日开场还提醒，接下来几周课堂出勤会“几乎强制”，连续提到下次 Lab、Quiz 1、再下一次 Lab。结合课程表，对应 11 月 5 日、11 月 12 日和 11 月 19 日；Quiz 和 Q&A 则明确需要到场。这里记录老师的课堂提醒，不延伸推断缺席的额外处分。
 
 非医疗原因缺席需要提前至少一周申请并提供证明；医疗原因需要按照课程大纲，在考试后两天内提交香港注册医生出具的有效证明。老师口头上还强调医疗证明的开具日期最好与 quiz 当天一致，遇到冲突时应以 Blackboard 和任课老师的最终通知为准。
 

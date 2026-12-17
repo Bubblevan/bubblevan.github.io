@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySQL 面试速查｜一页双栏</title>
+<style>
+@page{size:A4 portrait;margin:3mm}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef5;color:#172b45;font-family:"Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}
+.sheet{width:204mm;min-height:291mm;margin:12px auto;padding:5mm;background:#fff;box-shadow:0 3px 18px #172b4520}
+header{border-bottom:2px solid #1e5b91;padding:0 0 2.5mm;margin-bottom:2.5mm}
+.eyebrow{font-size:7pt;letter-spacing:.12em;color:#58728d;font-weight:700}
+h1{font-size:19pt;line-height:1.08;margin:1mm 0;color:#163c63}
+.sub{font-size:8pt;color:#4c6077}
+.toolbar{float:right;border:0;border-radius:4px;background:#1e5b91;color:white;padding:5px 9px;font-size:8pt;cursor:pointer}
+.thesis{background:#edf5fc;border-left:3px solid #2878b8;padding:2mm 2.5mm;margin:0 0 2.5mm;font-size:8pt;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.col{min-width:0}
+section{margin:0 0 2.1mm;break-inside:avoid}
+h2{font-size:9pt;margin:0 0 1mm;padding:1mm 1.4mm;background:#eaf2f9;border-left:2px solid #2878b8;color:#16476f}
+h3{display:inline;font-size:7.7pt;color:#1e5b91}
+p,li{font-size:8pt;line-height:1.3;margin:.5mm 0}
+ul,ol{margin:.5mm 0 .7mm;padding-left:4mm}
+strong{color:#173f63}
+code{font-family:Consolas,"Courier New",monospace;color:#084b78;font-size:.96em}
+.box{border:1px solid #d7e3ee;border-radius:3px;padding:1.3mm 1.6mm;margin:1mm 0;background:#fbfdff}
+.call{background:#fff8e8;border-left:2px solid #d99a27;padding:1.2mm 1.6mm;margin:1mm 0}
+table{border-collapse:collapse;width:100%;font-size:7.1pt;line-height:1.2;margin:.7mm 0}
+th,td{border:1px solid #d9e2ea;padding:.7mm 1mm;vertical-align:top}
+th{background:#f0f5f9;text-align:left}
+.flow{font-size:7pt;line-height:1.35;padding:1mm 1.3mm;background:#f4f8fb;border-radius:3px}
+.tag{display:inline-block;padding:.3mm 1mm;border-radius:8px;background:#e7f1f9;color:#1e5b91;font-size:6.5pt;font-weight:700}
+footer{border-top:1px solid #d9e2ea;margin-top:1.5mm;padding-top:1mm;font-size:6.5pt;color:#60748a;display:flex;justify-content:space-between}
+@media print{body{background:#fff}.sheet{width:auto;min-height:0;height:291mm;margin:0;padding:0;box-shadow:none}.toolbar{display:none}}
+@media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:16px}.grid{grid-template-columns:1fr}p,li{font-size:13px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<header>
+<button class="toolbar" onclick="window.print()">打印 / 导出 PDF</button>
+<div class="eyebrow">DATABASE INTERVIEW · 01 / 04</div>
+<h1>MySQL｜从索引到事务</h1>
+<div class="sub">InnoDB · 查询路径 · B+ 树 · MVCC · 锁 · 日志 · 复制</div>
+</header>
+<div class="thesis"><strong>30 秒回答：</strong>MySQL 的 Server 层解析并优化 SQL，InnoDB 通过索引和 Buffer Pool 读写数据页；B+ 树负责定位，MVCC 与锁协调并发，Undo / Redo / Binlog 分别承担回滚版本、崩溃恢复和复制恢复。回答题目时，先说“查什么、走什么索引”，再说“读哪个版本、锁住什么”，最后补恢复或一致性边界。</div>
+<div class="grid">
+<div class="col">
+<section><h2>01｜一条 SQL 的执行链</h2>
+<div class="flow">客户端 → 连接 / 权限 → 解析与预处理 → 优化器选计划 → 执行器 → InnoDB → 索引页 / 数据页 → 返回结果</div>
+<p>Server 层负责连接、权限、解析、优化和执行调度；InnoDB 负责数据与索引的存储访问、事务、锁和恢复。优化器可以重排操作，只要结果符合 SQL 语义。MySQL 8.0 已移除查询缓存；InnoDB 的 <strong>Buffer Pool 缓存数据页和索引页</strong>，不是缓存 SQL 查询结果。</p>
+<p>InnoDB 常以 16 KiB 页组织数据。命中 Buffer Pool 可直接读内存；未命中时从表空间读页。更新先修改内存中的页并生成日志，脏页之后再刷盘，所以“事务提交”不等于每个数据页立刻写回数据文件。</p>
+</section>
+<section><h2>02｜B+ 树、聚簇索引与回表</h2>
+<p>B+ 树是多叉、有序结构：根页和中间页导航，叶子页保存有序索引记录并相连。树通常较矮，适合等值查找和范围扫描；范围查询定位起点后，可沿叶子页顺序读取。</p>
+<table><tr><th>索引</th><th>叶子节点里有什么</th><th>影响</th></tr>
+<tr><td>聚簇 / 主键</td><td>整行记录</td><td>一张 InnoDB 表只有一种聚簇组织顺序</td></tr>
+<tr><td>二级索引</td><td>索引列 + 主键值</td><td>若还要其他列，按主键回主键树取行，即回表</td></tr></table>
+<p>查询只需要二级索引已有列时可成为<strong>覆盖索引</strong>，避免回表。主键过宽会让每个二级索引都更大。索引减少扫描成本，但占空间，并增加写入维护成本；设计目标是服务高频查询，而非无条件堆索引。</p>
+</section>
+<section><h2>03｜联合索引与查询调优</h2>
+<p>联合索引 <code>(user_id, status, created_at)</code> 按这个顺序排序。常规经验是<strong>最左前缀</strong>：从最左列起连续匹配，可用来定位；只查 <code>status</code> 通常不能像以 <code>user_id</code> 开头那样定位连续范围。列顺序要结合等值过滤、范围、排序和选择性设计。</p>
+<p><strong>索引下推（ICP）</strong>：存储引擎在扫描二级索引时先检查可由索引判断的条件，减少回表。<strong>覆盖索引</strong>是查询列都由索引提供；二者相关但不是一回事。</p>
+<div class="box"><h3>EXPLAIN 快速看</h3><p><code>type</code> 看访问方式；<code>key</code> 看实际选用索引；<code>rows</code> 是估算扫描行数；<code>filtered</code> 是过滤比例估计；<code>Extra</code> 留意 Using index（覆盖）、Using index condition（ICP）、Using filesort、Using temporary。执行计划是估算，最终还需结合数据分布与实际耗时。</p></div>
+<p>常见失效诱因：对索引列套函数、隐式类型转换、前导通配符、联合索引跳过左侧列、范围条件后续列利用受限。不要凭口诀断言，先看字段类型、SQL、统计信息和执行计划。</p>
+</section>
+<section><h2>04｜常用 SQL 与业务约束</h2>
+<div class="box"><p><code>UPDATE product SET stock=stock-1 WHERE id=? AND stock&gt;0;</code></p><p>检查影响行数：1 行表示扣减成功，0 行表示不存在或库存不足。把条件与更新放在同一条 SQL，避免“先查库存、应用计算、再无条件写回”的竞态。</p></div>
+<p>索引列通常不应频繁修改；分页深时避免大偏移量，可用“上一页最后一个排序键”做 seek pagination。批量写入控制事务规模；慢查询从慢日志、EXPLAIN、扫描行数、回表和锁等待逐层排查。</p>
+<table><tr><th>查询目标</th><th>索引设计思路</th></tr>
+<tr><td>等值筛选 + 范围</td><td>把稳定等值列放前，范围列放后；需结合选择性与其他查询复用情况</td></tr>
+<tr><td>过滤 + 排序 + LIMIT</td><td>尝试让联合索引同时支持过滤和排序，减少 filesort 与扫描候选数</td></tr>
+<tr><td>频繁回表</td><td>评估增加少量返回列形成覆盖索引，权衡索引变宽和写放大</td></tr></table>
+<p><strong>不要盲目按“区分度最高列在最前”套公式：</strong>联合索引要匹配真实 SQL 的最左前缀、等值 / 范围条件、排序和更新成本。<code>SELECT *</code> 往往扩大回表与网络开销；应只取需要的列。分页要有稳定排序键，否则翻页期间数据变化会导致重复或漏项。</p>
+<p><strong>范式与反范式：</strong>拆表减少冗余和更新异常，关联查询会增加 JOIN 成本；适度冗余可换取读取效率，但要明确谁是事实源，以及更新如何保持一致。高频读写路径先用真实数据验证，再决定是否加缓存、汇总表或分库分表。</p>
+</section>
+</div>
+<div class="col">
+<section><h2>05｜事务、隔离级别与 MVCC</h2>
+<p>ACID：原子性（全成或回滚）、一致性（业务约束仍成立）、隔离性（并发影响受控）、持久性（提交后按故障模型可恢复）。数据库不会替应用纠正错误规则；例如余额不许为负，需由条件、约束和事务共同落实。</p>
+<table><tr><th>级别</th><th>简记</th><th>注意</th></tr>
+<tr><td>RU</td><td>可能读未提交数据</td><td>可能脏读</td></tr><tr><td>RC</td><td>每次一致性读建新视图</td><td>同事务前后可见已提交变化</td></tr><tr><td>RR</td><td>默认；普通快照读通常复用视图</td><td>锁定读 / 当前读另看锁规则</td></tr><tr><td>Serializable</td><td>更强串行化</td><td>并发度可能下降</td></tr></table>
+<p><strong>MVCC</strong>不靠复制整张表：当前行带事务信息，Undo Log 保留旧版本链，Read View 决定哪些版本可见。RC 通常每次普通读建新 Read View；RR 通常由第一次一致性读建立并复用。不可见时沿 Undo 链找更早版本。</p>
+<p>普通 <code>SELECT</code> 通常是<strong>快照读</strong>；<code>UPDATE</code>、<code>DELETE</code>、<code>SELECT ... FOR UPDATE</code> 等是<strong>当前读</strong>。不要把“可重复读完全没有幻读”当绝对结论：范围当前读还涉及索引与间隙锁。</p>
+</section>
+<section><h2>06｜锁：先看访问路径，再谈范围</h2>
+<table><tr><th>锁</th><th>保护对象 / 用途</th></tr>
+<tr><td>Record</td><td>索引记录</td></tr><tr><td>Gap</td><td>记录之间的间隙，阻止范围内插入</td></tr><tr><td>Next-Key</td><td>记录锁 + 前方间隙锁，常用于 RR 范围保护</td></tr></table>
+<p>InnoDB 行锁锁在<strong>索引记录</strong>上；SQL 使用的索引会影响扫描与锁范围。唯一索引等值命中通常范围较小；缺索引可能扩大扫描和锁竞争，不宜简单说“自动升级表锁”。精确范围需结合隔离级别、索引、EXPLAIN、条件和事务时序判断。</p>
+<p><strong>死锁</strong>是循环等待。InnoDB 会选一个事务回滚；应用应安全重试整个事务。降低概率：多行按固定顺序访问、事务尽量短、过滤字段有合适索引、外部调用不放在持锁事务里。重试还要考虑幂等。</p>
+<div class="box"><h3>死锁小图</h3><p>T1 持有 A、等待 B；T2 持有 B、等待 A → 循环等待。修复重点不是“永不发生”，而是统一加锁顺序、缩小扫描范围、捕获死锁错误并重试完整事务。</p></div>
+<p><strong>排查锁等待：</strong>先找阻塞 SQL 与持锁事务，再看事务是否长时间未提交、是否缺索引、是否先后以不同顺序更新多行。DDL 还可能等待元数据锁；排查改表卡住时检查长事务。只看 SQL 文本不足以准确判断锁范围。</p>
+</section>
+<section><h2>07｜Undo、Redo、Binlog 不要混</h2>
+<table><tr><th>日志</th><th>归属</th><th>主要职责</th></tr>
+<tr><td>Undo</td><td>InnoDB</td><td>回滚、MVCC 旧版本</td></tr><tr><td>Redo</td><td>InnoDB</td><td>崩溃恢复已记录的页修改</td></tr><tr><td>Binlog</td><td>Server</td><td>逻辑变更历史、主从复制、时间点恢复</td></tr></table>
+<p>Redo 采用 WAL 思路：先记录日志，数据页稍后写回。提交时 InnoDB 与 Binlog 通过<strong>两阶段提交</strong>协调，降低两份日志状态不一致的风险。持久性还受刷盘策略、操作系统和存储设备影响。</p>
+<p>一个简化提交链：准备 Undo / Redo 信息 → Redo 进入 prepare 状态 → Server 写 Binlog → InnoDB 将 Redo 标为 commit → 向客户端确认。崩溃恢复时可依据 Redo / Binlog 状态协调事务。Checkpoint 推进可安全复用的 Redo 空间；刷脏页节奏与提交日志不是同一件事。</p>
+<p><strong>提交成功仍有配置边界：</strong><code>innodb_flush_log_at_trx_commit</code> 与 <code>sync_binlog</code> 影响日志刷盘频率。高可靠配置需结合磁盘缓存是否有掉电保护及实际吞吐，不能只背参数名。</p>
+<div class="call"><strong>口诀：</strong>Undo 能撤回 / 看旧版；Redo 能重放 / 修数据页；Binlog 可传播 / 做时间点恢复。</div>
+</section>
+<section><h2>08｜复制与面试复述</h2>
+<p>主库记录 Binlog，副库接收并回放事件；GTID 用事务标识帮助复制定位与故障切换。读写分离可扩读，但会有复制延迟：刚写后立刻读副库可能读到旧值。需要读己之写时可短暂读主库或等待副库追平。复制不是分片，副本也不是备份。</p>
+<p>故障切换要考虑谁有最新日志、是否存在未复制事务、客户端如何重连，以及切主后旧主如何避免重新接受写入。GTID 简化事务定位，但不会自动消除网络分区或数据冲突。跨库扩展时，先比较垂直扩容、读副本、分区表、缓存与业务拆分的复杂度，再决定分库分表。</p>
+<div class="box"><h3>分库分表的信号</h3><p>单机容量 / 写吞吐已成为瓶颈，索引和缓存优化也不够；能够选出稳定分片键；应用可以承担跨分片查询、全局唯一 ID、事务边界、扩容迁移和热点治理。不要只因表行数大就立刻分片。</p></div>
+<div class="box"><h3>场景题四步答</h3><p>① SQL 要返回什么、过滤哪些行？② 是否有匹配索引，扫描 / 回表 / 排序成本如何？③ 并发下是快照读还是当前读，锁范围多大？④ 崩溃恢复与复制延迟是否影响业务承诺？</p></div>
+<p><span class="tag">易混点</span> Buffer Pool ≠ 查询缓存；二级索引 ≠ 整行；快照读 ≠ 加锁读；Redo ≠ Binlog；主从复制 ≠ 分库分表；“用了索引”也不等于计划一定高效。</p>
+<p><strong>常见追问：</strong>为什么主键建议短且稳定？因为主键会进入二级索引。为什么长事务危险？它可能保留旧版本、延迟 Undo 清理并长时间持锁。为什么索引不一定被用？优化器会估算成本，低选择性或回表代价高时，全表扫描可能更便宜。为什么 RR 仍会阻塞插入？范围当前读可能用 Next-Key 锁保护间隙。</p>
+<p><strong>一句话收尾：</strong>先用执行计划确认“怎么找”，再用事务时序确认“看到什么、锁住什么”，最后看日志与复制保证“故障后恢复到哪里”。</p>
+</section>
+</div>
+</div>
+<footer><span>完整讲解：同目录 mysql.md</span><span>复习主线：SQL → 索引 → 版本 / 锁 → 日志 / 复制</span></footer>
+</main>
+</body>
+</html>

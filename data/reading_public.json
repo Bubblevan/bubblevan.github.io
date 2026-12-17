@@ -1,0 +1,141 @@
+{
+  "generation_id": "7723e1f33424ed25",
+  "sources": [
+    {
+      "source_id": "src-d02716eb92434a436d720361",
+      "name": "Hacker News 精选",
+      "homepage_url": "https://news.ycombinator.com/",
+      "feed_url": "https://hnrss.org/frontpage?points=100",
+      "tier": "curator",
+      "topics": [
+        "技术发现"
+      ],
+      "reason": "从高分讨论发现新工具、技术实践与原始文章。",
+      "feed_kind": "community",
+      "verified_at": "2026-11-25T16:27:26.809006+00:00"
+    },
+    {
+      "source_id": "src-e7b9cca481d1f7069f171d7e",
+      "name": "Simon Willison",
+      "homepage_url": "https://simonwillison.net/",
+      "feed_url": "https://simonwillison.net/atom/everything/",
+      "tier": "curator",
+      "topics": [
+        "AI 工程",
+        "Agent"
+      ],
+      "reason": "跟进模型、工具和实际使用中的工程细节。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:27:27.806716+00:00"
+    },
+    {
+      "source_id": "src-74d6a6418ec8044df3bcb76d",
+      "name": "OpenAI News",
+      "homepage_url": "https://openai.com/news/",
+      "feed_url": "https://openai.com/news/rss.xml",
+      "tier": "lab",
+      "topics": [
+        "模型发布"
+      ],
+      "reason": "直接查看官方产品与研究发布，区分产品描述和实测。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:27:28.544315+00:00"
+    },
+    {
+      "source_id": "src-a6d450c5bb73b668e3466e5e",
+      "name": "Addy Osmani",
+      "homepage_url": "https://addyosmani.com/",
+      "feed_url": "https://addyosmani.com/rss.xml",
+      "tier": "practitioner",
+      "topics": [
+        "软件工程",
+        "AI 工程"
+      ],
+      "reason": "关注 AI 辅助开发、工程习惯和团队实践。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:27:30.367513+00:00"
+    },
+    {
+      "source_id": "src-1f8f084f3e6b3d18c5252a65",
+      "name": "Import AI · Jack Clark",
+      "homepage_url": "https://importai.substack.com/",
+      "feed_url": "https://importai.substack.com/feed",
+      "tier": "curator",
+      "topics": [
+        "研究观察"
+      ],
+      "reason": "每周回看研究与产业变化，沿引用找到原始材料。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:31:13.781824+00:00"
+    },
+    {
+      "source_id": "src-7fcdc9a71dccd073a6895564",
+      "name": "Interconnects · Nathan Lambert",
+      "homepage_url": "https://www.interconnects.ai/",
+      "feed_url": "https://www.interconnects.ai/feed",
+      "tier": "practitioner",
+      "topics": [
+        "后训练",
+        "RL"
+      ],
+      "reason": "理解后训练、强化学习与开放模型的工程取舍。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:27:41.752238+00:00"
+    },
+    {
+      "source_id": "src-fb572ac06a8d49a3254eeb67",
+      "name": "Ahead of AI · Sebastian Raschka",
+      "homepage_url": "https://magazine.sebastianraschka.com/",
+      "feed_url": "https://magazine.sebastianraschka.com/feed",
+      "tier": "practitioner",
+      "topics": [
+        "模型学习",
+        "论文"
+      ],
+      "reason": "从技术解释和论文导读进入模型学习。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:27:42.463542+00:00"
+    },
+    {
+      "source_id": "src-fa489ed682fb72cb28ec7f43",
+      "name": "Julia Evans",
+      "homepage_url": "https://jvns.ca/",
+      "feed_url": "https://jvns.ca/atom.xml",
+      "tier": "practitioner",
+      "topics": [
+        "计算机系统"
+      ],
+      "reason": "补足系统、网络和命令行的基础理解。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:27:43.291385+00:00"
+    },
+    {
+      "source_id": "src-967980510ffe7b2003b96be0",
+      "name": "Hugging Face Blog",
+      "homepage_url": "https://huggingface.co/blog",
+      "feed_url": "https://huggingface.co/blog/feed.xml",
+      "tier": "lab",
+      "topics": [
+        "开放模型",
+        "AI 工程"
+      ],
+      "reason": "直接查看开放模型、工具和训练实践的技术文章。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:31:15.880947+00:00"
+    },
+    {
+      "source_id": "src-4f27a161f08eba35107c8c33",
+      "name": "Armin Ronacher",
+      "homepage_url": "https://lucumr.pocoo.org/",
+      "feed_url": "https://lucumr.pocoo.org/feed.atom",
+      "tier": "practitioner",
+      "topics": [
+        "软件工程",
+        "Agent"
+      ],
+      "reason": "关注工具设计、Python 与 AI 辅助工程的实践取舍。",
+      "feed_kind": "official",
+      "verified_at": "2026-11-25T16:28:52.980815+00:00"
+    }
+  ]
+}

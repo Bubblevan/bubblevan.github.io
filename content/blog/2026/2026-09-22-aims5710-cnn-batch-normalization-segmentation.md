@@ -4,7 +4,7 @@ id: blog-20260922-aims5710-cnn-batch-normalization-segmentation
 content_kind: blog
 title: "AIMS5710：Batch Normalization、CNN 反向传播与 Semantic Segmentation"
 date: 2026-09-22
-updated: 2026-09-22
+updated: 2026-10-21
 status: draft
 visibility: public
 summary: "依据 2026 年 9 月 22 日课堂录音，逐步整理 Batch Normalization、Dropout、残差连接、卷积前向与反向传播、感受野、Pooling，以及语义分割的多尺度网络。"
@@ -90,7 +90,7 @@ J=-\sum_{i=1}^{K}\hat y_i\log p_i.
 
 ### 2.1 Batch Normalization 在做什么
 
-如果每层的激活值尺度越来越大或越来越小，梯度传播就会变得不稳定。Batch Normalization 的想法是在网络内部对一个 mini-batch 的特征做标准化，而不是只在输入端做一次预处理。
+如果各层的激活尺度逐渐失衡，优化与梯度传播都可能变得更难。Batch Normalization (BN) 的做法是在网络内部按特征维标准化激活，再用可学习参数恢复模型所需的尺度和偏移。对常见的 2D CNN 实现，每个 channel 单独计算均值和方差，统计时聚合 batch 及空间位置；课件则把每个像素位置的 \(C\)-维特征向量视为一个样本。它与原始输入只做一次 z-score 预处理不同。
 
 对某个特征，在一个 batch 中先计算均值和方差：
 
@@ -113,7 +113,11 @@ J=-\sum_{i=1}^{K}\hat y_i\log p_i.
 y^{(r)}=\gamma\hat x^{(r)}+\beta.
 \]
 
-这里 \(\gamma\) 和 \(\beta\) 分别可以重新调整尺度和偏移。老师强调，BN 的价值主要是经验性的：它通常能让优化更容易、允许更大的学习率、缓解训练过程中的尺度问题，但不能把它理解成一个对所有网络都严格成立的理论保证。
+这里 \(\gamma\) 和 \(\beta\) 分别重新调整尺度和偏移。训练时用当前 mini-batch 的统计量，并累积 running mean/variance；推理时通常使用这些运行均值，而不是用当前测试 batch 重新求统计量。老师强调，BN 的收益主要是经验性的：它常能让优化更容易、容许较大学习率，但不是对所有网络都成立的理论保证。
+
+![AIMS5710 课件：二维 Dropout 按 feature-map channel 置零，Batch Normalization 对二维特征做标准化](/blog/2026/9-22/aims5710-cnn-slide-p23-bn-dropout.png)
+
+*图源：AIMS5710 CNN 课件第 23 页。课件把 2D Dropout 描述为随机置零整个 channel，并把 feature map 的空间位置作为样本来说明 BN。实际框架中常见的 BatchNorm2d 是逐 channel 统计 batch 与空间维度；读公式时应先辨明张量轴和具体实现。*
 
 BN 每次要额外计算 batch 的统计量，单个操作不一定更快；但如果它让训练更稳定、收敛更快，整体训练时间反而可能下降。除了 batch normalization，也可以沿特征或 channel 方向做其他 normalization，具体选择取决于数据形状和任务。
 
@@ -122,12 +126,15 @@ BN 每次要额外计算 batch 的统计量，单个操作不一定更快；但�
 Dropout 可以写成在网络中插入一个随机 mask。训练时，一些神经元被暂时去掉；推理时则使用完整网络。抽象地写：
 
 \[
-\tilde h=M\odot h,
+M_j\sim\operatorname{Bernoulli}(q),\qquad
+\tilde h_j=\frac{M_j}{q}h_j,\qquad q=1-p,
 \]
 
-其中 \(M\) 是随机生成的 0/1 mask，\(\odot\) 表示逐元素乘法。
+\(p\) 是丢弃概率，\(q\) 是保留概率；常见的 inverted dropout 在训练时以 \(1/q\) 缩放被保留的激活，使其期望值不变，推理时关闭 mask 且不再缩放。\(\odot\) 表示逐元素乘法。
 
 直觉上，网络不能一直依赖某几个固定神经元，因而会学到更分散的表示。老师展示的曲线也说明了一个容易混淆的现象：没有 dropout 时，训练集 loss 可能更低，但测试集 loss 反而更高，因为模型过拟合；加入 dropout 后，测试误差下降得更好。
+
+卷积特征图上还可以用 channel-wise dropout：一次随机丢弃一整张 feature map，而不是让同一张特征图里每个像素独立开关。这是图像任务里“按特征”与“按空间位置”的一个区别。
 
 现代网络往往把多个模块堆起来，例如：
 
@@ -159,7 +166,7 @@ z=x+F(x),
 =I+\frac{\partial F(x)}{\partial x}.
 \]
 
-即使 \(F\) 的导数很小，旁边的恒等映射仍然留下了 \(I\)。所以残差连接给梯度提供了一条更直接的路径，能够缓解深层网络中梯度过小的问题。它不是保证梯度永远不会爆炸的魔法，而是让信息和梯度更容易沿 identity path 传播。
+即使 \(F\) 的导数很小，旁边的恒等映射仍然留下了 \(I\)。所以残差连接给梯度提供了一条更直接的路径，能够缓解深层网络中梯度过小的问题。它不是保证梯度永远不会爆炸的魔法，而是让信息和梯度更容易沿 identity path 传播。若块的输入输出形状不同，直接相加不成立；此时可用可学习的投影（通常是 \(1\times1\) 卷积）对齐维度，但这条 shortcut 就不再是严格的恒等映射。
 
 ### 2.4 Autoencoder：用瓶颈逼模型学表示
 
@@ -191,6 +198,10 @@ CNN 做两件事：
 
 因此，一个 filter 可以学成检测边缘、纹理或其他局部模式的模板。输入平移时，特征图中的响应也会相应平移，这就是共享权重带来的平移等变结构。
 
+![AIMS5710 课件：不同空间位置共享同一组卷积权重](/blog/2026/9-22/aims5710-cnn-slide-p6-shared-weights.png)
+
+*图源：AIMS5710 CNN 课件第 6 页。课件用“translation invariance”作口语标注；严格区分时，卷积特征图的输出是平移等变，平移不变性通常还要结合池化或全局聚合等设计来讨论。*
+
 从矩阵角度看，全连接层是稠密矩阵；卷积可以写成一个稀疏、带有 Toeplitz 结构的矩阵。卷积的参数更少，不是因为它“不做计算”，而是因为它把局部性和共享权重作为模型结构的一部分。
 
 ## 4. 卷积的前向计算
@@ -217,6 +228,14 @@ K\times K\times C.
 - output channel 的数量由 filter 的数量决定，不直接改变空间尺寸。
 
 所以卷积层既是特征提取器，也是一个可以控制空间分辨率的模块。
+
+对每个空间轴，若输入长度为 \(H\)、kernel 宽度为 \(K\)、padding 为 \(P\)、stride 为 \(S\)、dilation 为 \(D\)，则有效 kernel 宽度是 \(K_{\mathrm{eff}}=D(K-1)+1\)，输出尺寸为
+
+\[
+H_{\mathrm{out}}=\left\lfloor\frac{H+2P-D(K-1)-1}{S}\right\rfloor+1.
+\]
+
+宽度轴用同样公式。这里假设两侧对称 padding；实际框架也可以单独设定左右边界。只有 kernel 大小会改变参数数量，stride/padding/dilation 主要改变输出的空间取样与视野。
 
 ## 5. 一维卷积的反向传播：一步一步推
 
@@ -275,6 +294,10 @@ y_i=\sum_k w_kx_{i+k},
 这个结果看起来和原来的滑动计算很像，但 kernel 的索引方向反过来了。也就是说，在二维情形里，对输入的梯度可以看成把 upstream gradient 与旋转 180° 的 kernel 做卷积（具体写成 convolution 还是 cross-correlation，取决于教材采用的索引约定）。
 
 板书里老师特意纠正了一个索引方向：如果前向写成 \(x_{i+k}\)，就不能在后面突然写成 \(x_{i-k}\) 而不同时调整 kernel 的定义。真正不变的结论是：反向传播要把所有使用了 \(x_j\) 的输出贡献加起来，索引对应自然会产生 kernel 的翻转。
+
+![AIMS5710 课件：一维卷积的前向与反向计算，以及对输入梯度的核翻转](/blog/2026/9-22/aims5710-cnn-slide-p19-conv-backprop.png)
+
+*图源：AIMS5710 CNN 课件第 19 页。图中的共享连接显示，一个输入元素的梯度要把所有相关输出位置的贡献求和；核翻转来自索引重排，不是额外定义。*
 
 ### 5.3 对共享 kernel w_k 求导
 
@@ -335,6 +358,19 @@ y=Ax,
 
 CNN 的一个张力是：局部信息适合识别边缘和细节，但分类或分割又需要更大的全局语义。增大 kernel、堆更多层、使用 dilation 或下采样，都可以扩大 receptive field，但它们的计算量、分辨率和信息损失不同。
 
+计算感受野时可递推“相邻特征点在原图上隔几格”。令 \(r_l\) 是第 \(l\) 层的感受野宽度，\(j_l\) 是该层相邻位置对应原图的间距，则
+
+\[
+j_l=j_{l-1}s_l,\qquad
+r_l=r_{l-1}+\bigl(d_l(k_l-1)\bigr)j_{l-1},
+\]
+
+初始值为 \(r_0=j_0=1\)。不带 dilation 时 \(d_l=1\)；池化层同样要以其 kernel 与 stride 更新。这个递推把“层数多了就看得远”变成可算的量，也能看出 dilation 和下采样扩大视野的方式不同。
+
+![AIMS5710 课件：用 kernel、stride 和相邻位置间距递推 CNN 感受野](/blog/2026/9-22/aims5710-cnn-slide-p22-receptive-field.png)
+
+*图源：AIMS5710 CNN 课件第 22 页。课件给出 \(j_{\mathrm{out}}=j_{\mathrm{in}}s\) 和 \(r_{\mathrm{out}}=r_{\mathrm{in}}+(k-1)j_{\mathrm{in}}\)；上面用含 dilation 的等价有效 kernel 写成一般形式。*
+
 ### 6.2 Max pooling 的前向与反向
 
 Max pooling 在一个窗口内只保留最大值。例如一个 2×2 窗口为：
@@ -353,6 +389,10 @@ Max pooling 在一个窗口内只保留最大值。例如一个 2×2 窗口为�
 \[
 \nabla_xJ=M\odot\nabla_yJ.
 \]
+
+![AIMS5710 课件：2×2 Max Pooling 的前向最大值选择与反向梯度路由](/blog/2026/9-22/aims5710-cnn-slide-p25-pooling.png)
+
+*图源：AIMS5710 CNN 课件第 25 页。前向每个通道独立池化；反向梯度回到前向选中的元素。重叠窗口会让同一输入元素收到多个输出的贡献并相加；并列最大值时梯度分配取决于实现采用的子梯度约定。*
 
 Pooling 的好处是降低分辨率并扩大后续层的有效 receptive field，代价是丢失精细的空间信息，甚至可能产生 aliasing。Global Average Pooling 更极端：每个 channel 直接对整张 feature map 求平均，得到长度等于 channel 数的向量，常用于替代分类末端的大型全连接层。
 

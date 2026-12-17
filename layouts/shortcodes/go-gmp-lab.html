@@ -1,0 +1,42 @@
+<figure class="go-viz go-gmp-lab" data-go-gmp-lab data-mode="run" aria-labelledby="go-gmp-lab-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Scheduler / Netpoll</p>
+      <h3 class="go-viz__title" id="go-gmp-lab-title">G、P、M 怎样在阻塞前后接力？</h3>
+      <p class="go-viz__desc">选择普通运行、阻塞系统调用或网络 I/O，观察 Goroutine、处理器和线程之间的任务转移。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-viz__toolbar go-gmp-lab__toolbar" role="group" aria-label="调度场景">
+      <button type="button" data-go-gmp-mode="run" aria-pressed="true">普通调度</button>
+      <button type="button" data-go-gmp-mode="syscall" aria-pressed="false">阻塞系统调用</button>
+      <button type="button" data-go-gmp-mode="netpoll" aria-pressed="false">网络 I/O 等待</button>
+    </div>
+    <div class="go-gmp-lab__diagram" aria-label="Goroutine、P 与 M 的关系图">
+      <section class="go-gmp-lab__column">
+        <h4>G · Goroutine</h4>
+        <div class="go-gmp-lab__node" data-go-gmp-node="g1"><strong>G1</strong><span data-go-gmp-label="g1">运行中</span></div>
+        <div class="go-gmp-lab__node" data-go-gmp-node="g2"><strong>G2</strong><span data-go-gmp-label="g2">P0 本地队列</span></div>
+        <div class="go-gmp-lab__node" data-go-gmp-node="g3"><strong>G3</strong><span data-go-gmp-label="g3">全局队列</span></div>
+        <div class="go-gmp-lab__node" data-go-gmp-node="g4"><strong>G4</strong><span data-go-gmp-label="g4">等待网络 I/O</span></div>
+      </section>
+      <span class="go-gmp-lab__arrow" aria-hidden="true">→</span>
+      <section class="go-gmp-lab__column">
+        <h4>P · 调度资源</h4>
+        <div class="go-gmp-lab__node" data-go-gmp-node="p0"><strong>P0</strong><span data-go-gmp-label="p0">绑定 M0</span></div>
+        <div class="go-gmp-lab__node" data-go-gmp-node="p1"><strong>P1</strong><span data-go-gmp-label="p1">空闲</span></div>
+        <div class="go-gmp-lab__queue"><strong>本地运行队列</strong><span data-go-gmp-local>G2</span></div>
+        <div class="go-gmp-lab__queue"><strong>全局运行队列</strong><span data-go-gmp-global>G3</span></div>
+      </section>
+      <span class="go-gmp-lab__arrow" aria-hidden="true">→</span>
+      <section class="go-gmp-lab__column">
+        <h4>M · OS 线程</h4>
+        <div class="go-gmp-lab__node" data-go-gmp-node="m0"><strong>M0</strong><span data-go-gmp-label="m0">执行 G1</span></div>
+        <div class="go-gmp-lab__node" data-go-gmp-node="m1"><strong>M1</strong><span data-go-gmp-label="m1">空闲</span></div>
+        <div class="go-gmp-lab__queue"><strong>Netpoll</strong><span data-go-gmp-netpoll>G4 等待就绪</span></div>
+      </section>
+    </div>
+    <p class="go-gmp-lab__status" data-go-gmp-status aria-live="polite"></p>
+  </div>
+  <figcaption class="go-viz__footer">切换场景时盯住同一条线程，看看它能否接手下一件工作。</figcaption>
+</figure>

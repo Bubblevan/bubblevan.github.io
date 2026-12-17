@@ -1,0 +1,20 @@
+<figure class="go-viz go-map" aria-labelledby="go-map-architecture-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Modern Go Map · Swiss Table</p>
+      <h3 class="go-viz__title" id="go-map-architecture-title">现代 Map 的组织层级</h3>
+      <p class="go-viz__desc">先按哈希选择 Table，再在 Table 的 Group 中筛选 Slot。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-map__architecture" aria-label="Map 包含 Directory，Directory 指向多个 Table，每个 Table 包含 Groups，每个 Group 有 8 个 Slot">
+      <div class="go-map__architecture-root">Map</div>
+      <div class="go-map__directory">
+        <div class="go-map__table"><strong>Directory entry 0 → Table A</strong><div class="go-map__groups"><div class="go-map__group">Group 0<div class="go-map__slots"><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i></div></div><div class="go-map__group">Group 1<div class="go-map__slots"><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i></div></div></div></div>
+        <div class="go-map__table"><strong>Directory entry 1 → Table B</strong><div class="go-map__groups"><div class="go-map__group">Group 0<div class="go-map__slots"><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i></div></div><div class="go-map__group">Group 1<div class="go-map__slots"><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i><i class="go-map__slot"></i></div></div></div></div>
+      </div>
+      <div class="go-map__mini-group">很小的 Map 可以直接从 Map 使用单个 Group，省去 Directory 与 Table 的额外层级。</div>
+    </div>
+  </div>
+  <figcaption class="go-viz__footer">这里有两张表，每张表里画了两组，每组有 8 个槽。小到只有一组的 map 可以直接用这一组。</figcaption>
+</figure>

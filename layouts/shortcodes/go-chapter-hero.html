@@ -1,0 +1,9 @@
+{{- $topics := split (.Get "topics") "|" -}}
+<header class="go-chapter-hero">
+  <p class="go-chapter-hero__eyebrow">Go 学习笔记 · Chapter {{ .Get "number" }}</p>
+  <h2 class="go-chapter-hero__title">{{ .Get "title" }}</h2>
+  <p class="go-chapter-hero__subtitle">{{ .Get "subtitle" }}</p>
+  <div class="go-chapter-hero__topics" aria-label="本章重点">
+    {{- range $topics }}<span class="go-chapter-hero__topic">{{ . }}</span>{{ end -}}
+  </div>
+</header>

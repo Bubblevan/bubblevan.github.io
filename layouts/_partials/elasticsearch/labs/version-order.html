@@ -1,0 +1,9 @@
+<div class="es-lab" data-es-widget="version-order">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> MYSQL → ELASTICSEARCH · EVENT ORDER</div><h3>消息乱序与版本控制模拟</h3><p>假设新价格 v2 先到，旧价格 v1 后到；切换保护策略看索引最终保留哪个值。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-lab__sync-flow" aria-label="MySQL 到 Elasticsearch 的同步链路"><div><small>SOURCE OF TRUTH</small><strong>MySQL</strong><span>事务 + Outbox</span></div><i>→</i><div><small>RELAY</small><strong>MQ / CDC</strong><span>至少一次传递</span></div><i>→</i><div><small>PROJECTION</small><strong>索引消费者</strong><span>幂等 + 版本比较</span></div><i>→</i><div class="es-lab__sync-es"><small>SEARCH VIEW</small><strong>Elasticsearch</strong><span>最终一致的查询索引</span></div></div>
+    <div class="es-lab__version-lab"><div class="es-lab__version-heading"><div><span class="es-lab__mini-label">OUT-OF-ORDER DELIVERY</span><h4>新价格先到，旧事件后到</h4></div><div class="es-lab__version-switch"><button type="button" data-es-version="off" aria-pressed="false">无版本保护</button><button type="button" data-es-version="on" aria-pressed="true">按版本保护</button></div></div>
+      <div class="es-lab__event-row"><div class="es-lab__event-card is-applied" data-es-event="v2"><span>先到 · v2</span><strong>¥799</strong><small data-es-event-v2>先写入 ES</small></div><div class="es-lab__event-arrow">之后</div><div class="es-lab__event-card is-rejected" data-es-event="v1"><span>后到 · v1</span><strong>¥899</strong><small data-es-event-v1>旧版本被拒绝</small></div><div class="es-lab__current-price is-safe" data-es-current><small>ES 当前索引价格</small><strong data-es-current-price>¥799</strong><span data-es-current-version>version 2 · 与 MySQL 一致</span></div></div>
+      <p class="es-lab__version-note" data-es-version-note>比较单调递增的业务版本，拒绝晚到的旧事件。消费者还要处理重复事件、删除标记和重试。</p></div>
+  </section>
+</div>

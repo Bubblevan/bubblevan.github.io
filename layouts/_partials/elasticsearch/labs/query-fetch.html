@@ -1,0 +1,9 @@
+<div class="es-lab" data-es-widget="query-fetch">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> DISTRIBUTED SEARCH · QUERY / FETCH</div><h3>Query Then Fetch 分布式搜索</h3><p>观察候选分片结果如何归并，以及 Fetch 为什么只读取最终命中文档。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-query__controls"><button type="button" data-es-query-prev disabled>← 上一步</button><button type="button" data-es-query-next>下一步 →</button><span data-es-query-step>步骤 1 / 5</span></div>
+    <div class="es-query__flow" data-es-query-flow aria-live="polite"></div>
+    <div class="es-query__explain"><strong data-es-query-title>请求到达协调节点</strong><p data-es-query-copy>协调节点根据目标索引和路由信息确定要访问的分片。</p></div>
+    <p class="es-lab__footnote">这是 Query Then Fetch 的概念模型：协调节点并行查询相关分片、归并候选，再对最终选中的文档执行 Fetch。</p>
+  </section>
+</div>

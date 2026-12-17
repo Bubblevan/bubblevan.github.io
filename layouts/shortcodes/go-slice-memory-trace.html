@@ -1,0 +1,38 @@
+<figure class="go-viz go-slice-trace" data-go-slice-trace data-step="0" aria-labelledby="go-slice-trace-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · 教材原题追踪</p>
+      <h3 class="go-viz__title" id="go-slice-trace-title">两次 append，Slice 何时分家？</h3>
+      <p class="go-viz__desc">从数组 A、切片 s1 和 s2 的共享关系开始，一步一步看写入与扩容的先后。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-slice-trace__step">
+      <strong data-go-trace-title>1 / 4 · 建立 s1 与 s2</strong>
+      <div class="go-viz__toolbar">
+        <button type="button" data-go-trace-action="prev" data-go-trace-prev disabled>上一步</button>
+        <button type="button" data-go-trace-action="next" data-go-trace-next>下一步</button>
+        <button type="button" data-go-trace-step="0" aria-current="step">重置</button>
+      </div>
+    </div>
+    <div class="go-slice-trace__layout" aria-live="polite">
+      <div>
+        <div class="go-slice-trace__array">
+          <span class="go-viz__label" data-go-trace-a-caption>数组 A · 原始数据</span>
+          <div class="go-array" style="--go-cols:10;--go-cols-mobile:5" data-go-trace-array="a"><span class="go-array__cell">0</span><span class="go-array__cell">1</span><span class="go-array__cell">2</span><span class="go-array__cell">3</span><span class="go-array__cell">4</span><span class="go-array__cell">5</span><span class="go-array__cell">6</span><span class="go-array__cell">7</span><span class="go-array__cell">8</span><span class="go-array__cell">9</span></div>
+        </div>
+        <div class="go-slice-trace__array">
+          <span class="go-viz__label" data-go-trace-b-caption>s2 视图 · 共享 A[4:8]</span>
+          <div class="go-array" style="--go-cols:6;--go-cols-mobile:5" data-go-trace-array="b"><span class="go-array__cell is-slice">4</span><span class="go-array__cell is-slice">5</span><span class="go-array__cell is-slice">6</span><span class="go-array__cell is-slice">7</span></div>
+        </div>
+      </div>
+      <div class="go-slice-trace__state" data-go-trace-state>
+        <div class="go-slice-trace__state-item"><span>s1</span><code>[2 3 4] · len 3 · cap 8</code></div>
+        <div class="go-slice-trace__state-item"><span>s2</span><code>[4 5 6 7]</code></div>
+        <div class="go-slice-trace__state-item"><span>底层数组</span><code>共享 A</code></div>
+      </div>
+    </div>
+    <p class="go-viz__note" data-go-trace-explanation>先建立 s1=a[2:5] 和 s2=s1[2:6:7]；两者仍指向数组 A。</p>
+  </div>
+  <figcaption class="go-viz__footer">黄色描边标记刚修改的位置。扩容后的实际 cap 由 Runtime 与内存分配器决定，图中只标出至少需要的长度。</figcaption>
+</figure>

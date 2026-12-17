@@ -1,0 +1,57 @@
+<figure class="go-viz go-sync-lab" data-go-sync-lab data-mode="mutex" aria-labelledby="go-sync-lab-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Mutex / Once / WaitGroup</p>
+      <h3 class="go-viz__title" id="go-sync-lab-title">同步原语分别在等什么？</h3>
+      <p class="go-viz__desc">切换 Mutex、Once 和 WaitGroup，沿着 Goroutine 状态看锁竞争、一次性初始化和计数归零。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-viz__toolbar go-sync-lab__tabs" role="group" aria-label="选择同步原语">
+      <button type="button" data-go-sync-mode="mutex" aria-pressed="true">Mutex</button>
+      <button type="button" data-go-sync-mode="once" aria-pressed="false">Once</button>
+      <button type="button" data-go-sync-mode="waitgroup" aria-pressed="false">WaitGroup</button>
+    </div>
+    <section class="go-sync-lab__view" data-go-sync-view="mutex">
+      <div class="go-sync-lab__toolbar-row">
+        <div class="go-viz__toolbar" role="group" aria-label="Mutex 模式">
+          <button type="button" data-go-sync-mutex-mode="normal" aria-pressed="true">正常竞争</button>
+          <button type="button" data-go-sync-mutex-mode="starvation" aria-pressed="false">饥饿模式移交</button>
+        </div>
+        <div class="go-viz__toolbar">
+          <button type="button" data-go-sync-mutex-action="next">下一步</button>
+          <button type="button" data-go-sync-mutex-action="reset">重置</button>
+        </div>
+      </div>
+      <div class="go-sync-lab__timeline" data-go-sync-mutex-timeline aria-live="polite"></div>
+      <p class="go-sync-lab__status" data-go-sync-mutex-status></p>
+    </section>
+    <section class="go-sync-lab__view" data-go-sync-view="once" hidden>
+      <div class="go-sync-lab__counter-grid">
+        <div><span>调用次数</span><strong data-go-sync-once-calls>0</strong></div>
+        <div><span>函数执行次数</span><strong data-go-sync-once-runs>0</strong></div>
+        <div><span>Once 状态</span><strong data-go-sync-once-state>未执行</strong></div>
+      </div>
+      <div class="go-viz__toolbar go-sync-lab__toolbar-row">
+        <button type="button" data-go-sync-once-action="call">让 5 个 Goroutine 并发调用 Do</button>
+        <button type="button" data-go-sync-once-action="reset">重置 Once</button>
+      </div>
+      <p class="go-sync-lab__status" data-go-sync-once-status>还没有调用 Do。</p>
+    </section>
+    <section class="go-sync-lab__view" data-go-sync-view="waitgroup" hidden>
+      <div class="go-sync-lab__counter-grid">
+        <div><span>未完成任务 counter</span><strong data-go-sync-wg-count>0</strong></div>
+        <div><span>Wait 状态</span><strong data-go-sync-wg-state>未等待</strong></div>
+        <div><span>任务 Goroutine</span><strong data-go-sync-wg-tasks>无</strong></div>
+      </div>
+      <div class="go-viz__toolbar go-sync-lab__toolbar-row">
+        <button type="button" data-go-sync-wg-action="add">Add(3)</button>
+        <button type="button" data-go-sync-wg-action="wait">调用 Wait()</button>
+        <button type="button" data-go-sync-wg-action="done">完成一个任务 · Done()</button>
+        <button type="button" data-go-sync-wg-action="reset">重置</button>
+      </div>
+      <p class="go-sync-lab__status" data-go-sync-wg-status>先 Add(3)，再调用 Wait，最后逐个 Done。</p>
+    </section>
+  </div>
+  <figcaption class="go-viz__footer">Mutex 保护临界区；Once 保证同一个实例的函数最多执行一次；WaitGroup 只等待计数归零，不负责取消任务，也不限制并发数。</figcaption>
+</figure>

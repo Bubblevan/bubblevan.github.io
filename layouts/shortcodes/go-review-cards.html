@@ -1,0 +1,26 @@
+<section class="go-viz go-review-cards" data-go-review-cards aria-labelledby="go-review-cards-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">反射 · 八个面试检查点</p>
+      <h3 class="go-viz__title" id="go-review-cards-title">反射面试记忆卡</h3>
+      <p class="go-viz__desc">先试着自己回答，再展开核对。掌握状态只记在当前页面。</p>
+    </div>
+    <strong class="go-review-cards__progress" data-go-review-progress>已掌握 0/8</strong>
+  </div>
+  <div class="go-viz__body">
+    <ol class="go-review-cards__list">
+      <li><details><summary>什么是反射？</summary><p>反射让程序在运行时检查类型信息、读取值，并在满足可寻址和可设置条件时修改值或调用方法。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+      <li><details><summary>反射为什么与 Interface 有关？</summary><p>接口值携带动态类型和值；<code>TypeOf</code>、<code>ValueOf</code> 从接口中的动态类型和值进入反射表示。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+      <li><details><summary><code>TypeOf</code> 与 <code>ValueOf</code> 的区别？</summary><p><code>TypeOf</code> 读取类型元数据；<code>ValueOf</code> 取得反射值，用来读取或在允许时修改数据。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+      <li><details><summary><code>Type</code> 与 <code>Kind</code> 的区别？</summary><p><code>Type</code> 是具体类型身份，例如 <code>main.Money</code>；<code>Kind</code> 是底层类别，例如 <code>int64</code>。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+      <li><details><summary>反射如何修改变量？</summary><p>传入变量地址，再用 <code>Elem()</code> 取出原变量；写入前检查 <code>IsValid()</code>、<code>CanSet()</code> 和目标 Kind。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+      <li><details><summary>为什么 <code>json.Unmarshal</code> 需要指针？</summary><p>反序列化需要把解析结果写回调用方的目标变量。传指针后，反射才能通过地址定位并修改该变量。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+      <li><details><summary>反射有什么应用？</summary><p>JSON 编解码、ORM 字段映射、Struct Tag 读取，以及依据工具参数结构生成 Schema 等通用基础设施。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+      <li><details><summary><code>DeepEqual</code> 有什么作用和局限？</summary><p>它能递归比较切片、映射和结构体，但机械地比较全部字段，nil 与空值也可能不同；业务相等规则最好用类型明确的自定义方法。</p></details><label><input type="checkbox" data-go-review-check> 已掌握</label></li>
+    </ol>
+    <div class="go-viz__toolbar">
+      <button type="button" data-go-review-toggle>展开全部答案</button>
+      <button type="button" data-go-review-reset>重置掌握状态</button>
+    </div>
+  </div>
+</section>

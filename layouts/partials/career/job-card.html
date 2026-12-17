@@ -1,0 +1,25 @@
+<article class="bv-card bv-job-card" data-job-id="{{ .id }}">
+  <div class="bv-job-card__top">
+    <div class="bv-job-card__identity">
+      <span class="bv-job-card__logo" aria-hidden="true">{{ substr .company 0 1 }}</span>
+      <div><p class="bv-job-card__company">{{ .company }}</p><h3 class="bv-job-card__title">{{ .title }}</h3><span class="bv-job-card__priority" data-job-priority>{{ .search_priority }} · {{ .job_category }}</span></div>
+    </div>
+    <div class="bv-job-card__match"><strong data-job-score>--</strong><span data-score-label>待画像</span></div>
+  </div>
+  <div class="bv-job-card__meta"><span>{{ .city }}</span><span>{{ .work_type }}</span><span>{{ .official_update }}</span></div>
+  <p class="bv-job-card__summary">{{ .summary }}</p>
+  <div class="bv-job-card__skills">
+    {{- range .skills -}}<span class="bv-tag">{{ . }}</span>{{- end -}}
+  </div>
+  <div class="bv-job-card__why"><span aria-hidden="true">✦</span><span data-job-fit>{{ .fit }}</span></div>
+  <div class="bv-job-card__footer">
+    <span class="bv-job-card__source">{{ .source }}</span>
+    <div class="bv-job-card__actions">
+      <label class="bv-sr-only" for="status-{{ .id }}">{{ .company }} {{ .title }}的跟踪状态</label>
+      <select class="bv-job-card__status" id="status-{{ .id }}" data-job-status="{{ .id }}" aria-label="跟踪状态">
+        <option value="discovered">待核实</option><option value="saved">已收藏</option><option value="applied">已投递</option><option value="interview">面试中</option><option value="offer">Offer</option><option value="paused">暂缓</option>
+      </select>
+      <button class="bv-job-card__detail-button" type="button" data-open-job="{{ .id }}">查看详情 <span aria-hidden="true">↗</span></button>
+    </div>
+  </div>
+</article>

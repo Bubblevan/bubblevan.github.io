@@ -1,0 +1,73 @@
+jobs:
+  - id: demo-01
+    company: 栖云智能
+    title: 机器学习算法实习生
+    city: 杭州 · 滨江
+    work_type: 实习
+    salary: 200–300 元/天
+    published: 2026-10-21
+    source: 企业招聘页 · 演示数据
+    source_url: ""
+    summary: 参与排序与召回实验，整理离线评估结果，并与工程团队共同推进模型上线。
+    skills: [Python, PyTorch, 推荐系统, 实验分析]
+    fit: 岗位职责覆盖模型实验和评估，适合算法与应用并重的方向。
+  - id: demo-02
+    company: 星图语言
+    title: LLM 应用算法实习生
+    city: 上海 · 徐汇
+    work_type: 实习
+    salary: 220–320 元/天
+    published: 2026-10-20
+    source: 企业招聘页 · 演示数据
+    source_url: ""
+    summary: 构建检索增强生成评测集，分析回答质量与检索失败案例，协助改进应用链路。
+    skills: [Python, LLM, RAG, 评测]
+    fit: 偏应用算法，可用项目中的检索和评测经历形成清晰的岗位叙事。
+  - id: demo-03
+    company: 云岚机器人
+    title: 多模态算法实习生
+    city: 杭州 · 余杭
+    work_type: 实习
+    salary: 250–350 元/天
+    published: 2026-10-18
+    source: 校园招聘 · 演示数据
+    source_url: ""
+    summary: 参与视觉语言模型数据分析与基线复现，维护训练实验记录和模型评测报告。
+    skills: [Python, PyTorch, 多模态, 模型评测]
+    fit: 适合希望从视觉语言模型实验切入的候选人，需核对具体模型和数据要求。
+  - id: demo-04
+    company: 绿洲数据
+    title: 推荐算法工程师（实习）
+    city: 北京 · 海淀
+    work_type: 实习
+    salary: 200–300 元/天
+    published: 2026-10-17
+    source: 招聘平台 · 演示数据
+    source_url: ""
+    summary: 协助推荐模型训练和特征实验，分析线上离线指标差异并沉淀可复用实验流程。
+    skills: [Python, 推荐系统, 特征工程, SQL]
+    fit: 推荐算法方向较明确，建议重点确认数据规模、实验资源和实习周期。
+  - id: demo-05
+    company: 朔野智算
+    title: AI 工程平台实习生
+    city: 深圳 · 南山
+    work_type: 实习
+    salary: 220–320 元/天
+    published: 2026-10-15
+    source: 企业招聘页 · 演示数据
+    source_url: ""
+    summary: 开发训练与评测工具，完善数据集版本管理、实验追踪和模型服务流程。
+    skills: [Python, Linux, 模型服务, 工程平台]
+    fit: 算法工程和平台工程交叉岗位，适合同时希望积累模型与后端经验的求职者。
+  - id: demo-06
+    company: 涌泉科技
+    title: 算法工程师（校招）
+    city: 上海 · 浦东
+    work_type: 校招
+    salary: 面议
+    published: 2026-10-12
+    source: 企业招聘页 · 演示数据
+    source_url: ""
+    summary: 参与搜索与推荐算法优化，负责问题拆解、离线实验和线上效果复盘。
+    skills: [Python, 搜索, 推荐系统, A/B 测试]
+    fit: 校招岗位覆盖搜索与推荐，可作为算法岗位的广义探索样本。

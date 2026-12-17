@@ -1,0 +1,20 @@
+{{- $mode := .Get "mode" -}}
+<figure class="go-viz go-step-lab go-sync-detail" data-go-sync-detail="{{ $mode }}" aria-labelledby="go-sync-detail-{{ $mode }}-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · Sync internals</p>
+  {{ if eq $mode "cas" }}<h3 class="go-viz__title" id="go-sync-detail-{{ $mode }}-title">CAS 竞争：同一个旧值只能被一个人改写</h3>{{ end }}
+  {{ if eq $mode "mutex" }}<h3 class="go-viz__title" id="go-sync-detail-{{ $mode }}-title">Mutex 解锁：唤醒与直接移交的区别</h3>{{ end }}
+  {{ if eq $mode "promotion" }}<h3 class="go-viz__title" id="go-sync-detail-{{ $mode }}-title">传统 sync.Map：misses 累积到阈值后晋升</h3>{{ end }}
+  {{ if eq $mode "delete" }}<h3 class="go-viz__title" id="go-sync-detail-{{ $mode }}-title">传统 sync.Map：nil、expunged 与重新写入</h3>{{ end }}
+  {{ if eq $mode "trie" }}<h3 class="go-viz__title" id="go-sync-detail-{{ $mode }}-title">Hash Trie：沿哈希分支定位，再比较完整 Key</h3>{{ end }}
+  {{ if eq $mode "trie-insert" }}<h3 class="go-viz__title" id="go-sync-detail-{{ $mode }}-title">Hash Trie 插入：冲突时只向下扩展分支</h3>{{ end }}
+  <p class="go-viz__desc">{{ if eq $mode "cas" }}点击不同 Goroutine，观察期望值 0 被修改后，后续 CAS 为什么失败。{{ else if eq $mode "mutex" }}逐步推进同一场竞争，区分正常模式下的唤醒竞争和饥饿模式下的所有权移交。{{ else if eq $mode "promotion" }}Load 命中 read 不增加 miss；访问 dirty 慢路径会累计 miss，达到 len(dirty) 后刷新 read。{{ else if eq $mode "delete" }}沿着 entry 状态变化，观察被删除的条目怎样重新进入 dirty。{{ else if eq $mode "trie-insert" }}按 A、B、C 的教学哈希值插入，观察相同首位如何继续分叉。{{ else }}Hash 的分支路径只缩小候选范围，最终仍要比较完整 Key。{{ end }}</p></div></div>
+  <div class="go-viz__body">
+  {{ if eq $mode "cas" }}<div class="go-viz__toolbar"><button data-go-cas-race="g1">G1 执行 CAS(0, 1)</button><button data-go-cas-race="g2">G2 执行 CAS(0, 2)</button><button data-go-cas-race="reset">重置</button></div><div class="go-step-lab__metrics"><span>共享 state = <b data-go-cas-state>0</b></span><span>G1 = <b data-go-cas-g1>待执行</b></span><span>G2 = <b data-go-cas-g2>待执行</b></span></div><p class="go-step-lab__status" data-go-cas-status aria-live="polite">CAS 只有在当前值仍等于期望值时才会写入新值。</p>
+  {{ else if eq $mode "mutex" }}<div class="go-viz__toolbar"><button data-go-mutex-detail-mode="normal">正常模式</button><button data-go-mutex-detail-mode="starvation">饥饿模式</button><button data-go-mutex-detail="next">下一步</button><button data-go-mutex-detail="reset">重置</button></div><div class="go-step-lab__timeline" data-go-mutex-detail-timeline aria-live="polite"></div><p class="go-step-lab__status" data-go-mutex-detail-status></p>
+  {{ else if eq $mode "promotion" }}<div class="go-viz__toolbar"><button data-go-promotion="A">Load("A")</button><button data-go-promotion="C">Load("C")</button><button data-go-promotion="Z">Load("Z")</button><button data-go-promotion="reset">重置</button></div><div class="go-step-lab__metrics"><span>read <b data-go-promotion-read>A · B</b></span><span>dirty <b data-go-promotion-dirty>A · B · C</b></span><span>misses <b data-go-promotion-misses>0 / 3</b></span><span>amended <b data-go-promotion-amended>true</b></span></div><p class="go-step-lab__status" data-go-promotion-status aria-live="polite">C 只在 dirty 中；访问它需要走慢路径并计入 misses。</p>
+  {{ else if eq $mode "delete" }}<div class="go-viz__toolbar"><button data-go-delete-step="next">下一步</button><button data-go-delete-step="reset">重置</button></div><div class="go-step-lab__timeline" data-go-delete-timeline aria-live="polite"></div><p class="go-step-lab__status" data-go-delete-status></p>
+  {{ else if eq $mode "trie" }}<div class="go-viz__toolbar"><button data-go-trie="next">沿路径向下</button><button data-go-trie="reset">重置</button></div><div class="go-step-lab__row" data-go-trie-path></div><p class="go-step-lab__status" data-go-trie-status aria-live="polite">目标哈希前缀示意为 2F31…；每一步取一段哈希选择子节点。</p>
+  {{ else }}<div class="go-viz__toolbar"><button data-go-trie-insert="next">插入下一个 Key</button><button data-go-trie-insert="reset">重置</button></div><div class="go-step-lab__trie" data-go-trie-insert-view aria-live="polite"></div><p class="go-step-lab__status" data-go-trie-insert-status>教学哈希：A=2A15…，B=2F31…，C=71B2…；每一位十六进制数代表 4 bit。</p>{{ end }}
+  </div>
+  
+</figure>

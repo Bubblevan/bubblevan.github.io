@@ -1,0 +1,5 @@
+<figure class="go-viz go-step-lab" data-go-gc-hiding aria-labelledby="go-gc-hiding-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · Object hiding / write barrier</p><h3 class="go-viz__title" id="go-gc-hiding-title">对象消失：并发修改怎样让白对象漏标？</h3><p class="go-viz__desc">对比无写屏障和写屏障保护。关键是黑对象新增对白对象的引用，同时灰对象的保护路径被切断。</p></div></div>
+  <div class="go-viz__body"><div class="go-viz__toolbar"><button data-go-gc-hiding-mode="none">无写屏障</button><button data-go-gc-hiding-mode="barrier">写屏障保护</button><button data-go-gc-hiding="next">下一步</button><button data-go-gc-hiding="reset">重置</button></div><div class="go-step-lab__metrics"><span>步骤 <b data-go-gc-hiding-step>0 / 3</b></span><span>引用图 <b data-go-gc-hiding-edges>Root → C → A → B</b></span></div><div class="go-step-lab__gc-nodes" data-go-gc-hiding-nodes></div><p class="go-step-lab__status" data-go-gc-hiding-status aria-live="polite">初始状态：C 黑、A 灰、B 白；扫描 A 可以发现 B。</p></div>
+  <figcaption class="go-viz__footer">用来解释经典对象消失问题及写屏障的保护目标，不模拟 Go 当前混合写屏障的所有实现细节。</figcaption>
+</figure>

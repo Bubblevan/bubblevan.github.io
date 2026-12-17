@@ -29,13 +29,24 @@ theme = 'hextra-0.11.1'
 enableInlineShortcodes = true
 enableRobotsTXT = true
 buildFuture = true
-ignoreFiles = ['AGENTS.md', 'agents.md']
+ignoreFiles = [
+  'AGENTS.md',
+  'agents.md',
+]
 
 [module]
   [[module.mounts]]
     source = 'data'
     target = 'data'
-    excludeFiles = ['captures/**']
+    files = [
+      '! captures/**',
+      '! intelligence/README.md',
+      '! intelligence/events/**',
+        '! intelligence/runtime/**',
+        '! intelligence/private/**',
+      '! intelligence/eval/retrieval/dev-v1/dev-v1-label-pack.md',
+      '! intelligence/eval/retrieval/judges/gpt-6-luna-v1.md',
+    ]
 
 # 菜单配置
 [menu]

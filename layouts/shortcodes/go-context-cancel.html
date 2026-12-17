@@ -1,0 +1,22 @@
+<figure class="go-viz go-context-cancel" data-go-context-cancel data-mode="deadlock" aria-labelledby="go-context-cancel-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Context + WaitGroup</p>
+      <h3 class="go-viz__title" id="go-context-cancel-title">先发撤退信号，再等 Worker 收尾</h3>
+      <p class="go-viz__desc">切换时序，观察 <code>cancel</code>、<code>Done</code> 和 <code>Wait</code> 各自负责什么。</p>
+    </div>
+    <div class="go-viz__toolbar" role="group" aria-label="选择关闭时序">
+      <button type="button" data-go-ctx-cancel-mode="deadlock" aria-pressed="true">错误：先 Wait</button>
+      <button type="button" data-go-ctx-cancel-mode="ordered" aria-pressed="false">正确：先 cancel</button>
+      <button type="button" data-go-ctx-cancel-mode="notify" aria-pressed="false">cancel 不会等人</button>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-context-cancel__timeline" data-go-ctx-cancel-timeline aria-live="polite"></div>
+    <p class="go-context-cancel__status" data-go-ctx-cancel-status></p>
+    <pre><code>cancel()  // 关闭 Done，通知协作者
+wg.Wait() // 等所有 Worker 完成清理并 Done
+closeResources()</code></pre>
+  </div>
+  <figcaption class="go-viz__footer">调用 cancel 后，任务要自己检查取消信号并收尾。等所有任务都调用 Done，Wait 才能返回。</figcaption>
+</figure>

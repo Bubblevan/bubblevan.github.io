@@ -1,0 +1,6 @@
+<figure class="go-viz">
+<div class="go-viz__head"><strong>一笔交易的三个断点 · 展开检查下一步</strong></div>
+<div class="go-viz__body">
+{{ range slice (slice "01　报价 8 → 9 元" "核对报价版本与授权范围。展示变更，等用户重新确认，保留意图号。") (slice "02　调用支付 → 响应丢失" "标记结果未知。按原交易或意图查支付记录和结算状态，禁止直接创建另一笔。") (slice "03　结算成功 → 权益缺失" "比对交易、事件与购买记录。补事件或修复权益，重复执行不应重复发放。") }}
+<details class="go-recall"><summary>{{ index . 0 }}</summary><p>{{ index . 1 }}</p></details>
+{{ end }}</div></figure>

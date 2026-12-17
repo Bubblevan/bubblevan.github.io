@@ -1,0 +1,65 @@
+{{- $kind := .Get "type" | default "stack" -}}
+<section class="lc-cheat" data-lc-cheat>
+  <div class="lc-cheat__head">
+    <div><p class="lc-eyebrow">算法速记卡</p><h3>{{ if eq $kind "queue" }}Monotonic Queue · 02 / 27{{ else }}Monotonic Stack · 01 / 27{{ end }}</h3></div>
+    <button type="button" class="lc-button" data-lc-copy-card>复制速记卡</button>
+  </div>
+  <div class="lc-cheat__body">
+    {{- if eq $kind "queue" -}}
+    <p><strong>① 题型识别</strong>　滑动区间 + 最大值 / 最小值；窗口最大最小差、最近 k 个 DP 状态、动态候选范围。</p>
+    <p><strong>② 数据结构</strong>　默认存下标，而不是数值。</p>
+    <pre><code>from collections import deque
+q = deque()</code></pre>
+    <p><strong>③ 固定窗口最大值标准模板</strong></p>
+    <pre><code>ans = []
+q = deque()
+
+for i, x in enumerate(nums):
+    # 队头过期
+    while q and q[0] &lt;= i - k:
+        q.popleft()
+
+    # 队尾淘汰
+    while q and nums[q[-1]] &lt;= x:
+        q.pop()
+
+    # 当前元素入队
+    q.append(i)
+
+    # 记录答案
+    if i &gt;= k - 1:
+        ans.append(nums[q[0]])
+
+return ans</code></pre>
+    <p><strong>④ 比较条件</strong>　求最大值：<code>nums[q[-1]] &lt;= x</code>；求最小值：<code>nums[q[-1]] &gt;= x</code>。</p>
+    <p><strong>⑤ 边界公式</strong>　<code>left = i - k + 1</code>，<code>expired = q[0] &lt; left</code>，<code>ready = i &gt;= k - 1</code>。</p>
+    <p><strong>⑥ 不定长窗口</strong></p>
+    <pre><code>for right, x in enumerate(nums):
+    # 加入新元素
+
+    while 窗口不合法:
+        # 移动 left 并清理过期元素
+
+    ans = max(ans, right - left + 1)</code></pre>
+    <p><strong>⑦ 进阶迁移</strong></p>
+    <table><thead><tr><th>题型</th><th>队列维护对象</th></tr></thead><tbody><tr><td>普通滑动窗口</td><td><code>nums[i]</code></td></tr><tr><td>前缀和优化</td><td><code>pre[i]</code></td></tr><tr><td>数学公式优化</td><td><code>score(i)</code></td></tr><tr><td>动态规划优化</td><td><code>dp[i]</code></td></tr></tbody></table>
+    <p><strong>⑧ 复杂度</strong>　时间 O(n)，固定窗口辅助空间 O(k)。</p>
+    <p class="lc-cheat__mnemonic">队头管时效，队尾管竞争力。<br>先过期，再淘汰；新元素入队，最后取答案。<br>求最大，队列递减；求最小，队列递增。</p>
+    {{- else -}}
+    <p><strong>① 题型识别</strong>　寻找右侧第一个更大 / 更小元素，或寻找某个元素左侧最近的更大 / 更小元素。</p>
+    <p><strong>② 数据结构</strong>　Python list 实现栈，默认保存下标。</p>
+    <pre><code>stack = []
+ans = [0] * len(nums)
+
+for i, x in enumerate(nums):
+    while stack and nums[stack[-1]] &lt; x:
+        j = stack.pop()
+        ans[j] = i - j
+    stack.append(i)</code></pre>
+    <p><strong>③ 操作顺序</strong>　先弹出已解决的旧元素并写答案，再将当前下标入栈。</p>
+    <p><strong>④ 单调性</strong>　通过弹出条件维护栈内元素的单调性；是否使用严格比较，取决于题目如何处理相等元素。</p>
+    <p><strong>⑤ 复杂度</strong>　每个元素最多入栈、出栈各一次，时间 O(n)，空间 O(n)。</p>
+    <p class="lc-cheat__mnemonic">先初始化，再遍历；先弹旧，再压新。<br>栈空停止，不满足停止。<br>出栈解决旧问题，入栈等待新答案。</p>
+    {{- end -}}
+  </div>
+</section>

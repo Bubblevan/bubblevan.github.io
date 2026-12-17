@@ -1,0 +1,7 @@
+{{- $name := .Page.File.ContentBaseName -}}
+{{- $path := printf "assets/go-source/%s.md" $name -}}
+{{- $raw := printf "assets/go-source/raw-chat/%s.md" $name -}}
+{{- if fileExists $raw }}{{ $path = $raw }}{{ end -}}
+<details class="go-recall"><summary>对照当时的题目、回答与批改 · 原始记录</summary>
+<p>当时的笔记含口误、旧版本细节和未提交的题目。这里按原文查阅，网页控件及部分题面可能缺失。</p>
+<div class="go-transcript" tabindex="0">{{ readFile $path | replaceRE "(?s)^---.*?---" "" | replaceRE "(?m)^.*\\{\\{[<%].*$" "" | replaceRE "\\n[ \\t\\n]*\\n" "\n\n" }}</div></details>

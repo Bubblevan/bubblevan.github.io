@@ -22,7 +22,7 @@
 {{- end -}}
 
 {{- /* Dashboard/project UI kit styles */ -}}
-{{- if or (eq .Section "index") (eq .Section "projects") (eq .Layout "styleguide") -}}
+{{- if or (eq .Section "index") (eq .Section "projects") (eq .Section "reading") (eq .Layout "styleguide") (eq .Layout "job-search") -}}
   {{- $componentsCss := resources.Get "css/components.css" -}}
   {{- $dashboardCss := resources.Get "css/dashboard.css" -}}
 
@@ -34,6 +34,53 @@
       <link rel="stylesheet" href="{{ $componentsCss.RelPermalink }}">
       <link rel="stylesheet" href="{{ $dashboardCss.RelPermalink }}">
     {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if eq .Section "reading" -}}
+  {{- with resources.Get "css/reading.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end -}}
+{{- end -}}
+
+{{- /* LeetCode notes: algorithm traces, progress cards, and learning visuals */ -}}
+{{- if eq .Section "leetcode" -}}
+  {{- $lcCss := resources.Get "css/leetcode-learning.css" -}}
+  {{- $lcJs := resources.Get "js/leetcode-learning.js" -}}
+  {{- if hugo.IsProduction -}}
+    {{- with $lcCss | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+    {{- end -}}
+    {{- with $lcJs | minify | fingerprint -}}
+    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    {{- end -}}
+  {{- else -}}
+    {{- with $lcCss -}}<link rel="stylesheet" href="{{ .RelPermalink }}">{{- end -}}
+    {{- with $lcJs -}}<script src="{{ .RelPermalink }}" defer></script>{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Lacan sexuation diagram used by selected blog articles */ -}}
+{{- if eq .Section "blog" -}}
+  {{- with resources.Get "css/sexuation-map.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end -}}
+{{- end -}}
+
+{{- /* Go learning diagrams and small interactive demonstrations */ -}}
+{{- if and (eq .Section "docs") (hasPrefix .RelPermalink "/docs/full-stack/languages/golang/") -}}
+  {{- $goCss := resources.Get "css/go-learning.css" -}}
+  {{- $goJs := resources.Get "js/go-learning.js" -}}
+  {{- if hugo.IsProduction -}}
+    {{- with $goCss | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+    {{- end -}}
+    {{- with $goJs | minify | fingerprint -}}
+    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    {{- end -}}
+  {{- else -}}
+    {{- with $goCss -}}<link rel="stylesheet" href="{{ .RelPermalink }}">{{- end -}}
+    {{- with $goJs -}}<script src="{{ .RelPermalink }}" defer></script>{{- end -}}
   {{- end -}}
 {{- end -}}
 

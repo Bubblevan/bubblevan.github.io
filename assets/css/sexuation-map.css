@@ -1,0 +1,135 @@
+.sexuation-map {
+  --sex-map-border: rgba(100, 116, 139, 0.32);
+  --sex-map-muted: #536174;
+  --sex-map-left: rgba(219, 234, 254, 0.62);
+  --sex-map-right: rgba(252, 231, 243, 0.62);
+  margin: 1.5rem 0 1.8rem;
+  color: inherit;
+}
+
+.sexuation-map__caption {
+  margin-bottom: 0.65rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.sexuation-map__rows {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.sexuation-map__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.sexuation-map__cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border: 1px solid var(--sex-map-border);
+  border-radius: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  background: var(--sex-map-left);
+}
+
+.sexuation-map__cell--right {
+  background: var(--sex-map-right);
+}
+
+.sexuation-map__cell--heading {
+  display: block;
+  min-height: 5.25rem;
+  padding-top: 0.8rem;
+}
+
+.sexuation-map__cell--heading h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.sexuation-map__cell--heading p {
+  margin: 0;
+  color: var(--sex-map-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.sexuation-map__item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(5.4rem, 0.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65rem;
+}
+
+.sexuation-map__formula {
+  align-self: start;
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  font-weight: 750;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.sexuation-map__item p,
+.sexuation-map__note p,
+.sexuation-map__relations p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.sexuation-map__note {
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--sex-map-border);
+  border-radius: 0.8rem;
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.sexuation-map__relations {
+  margin-top: 0.7rem;
+  padding: 0.65rem 0.9rem;
+  border-left: 3px solid #6b8fc4;
+  background: rgba(148, 163, 184, 0.09);
+}
+
+.sexuation-map__note strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.dark .sexuation-map {
+  --sex-map-border: rgba(148, 163, 184, 0.3);
+  --sex-map-muted: #c0cad8;
+  --sex-map-left: rgba(30, 58, 138, 0.22);
+  --sex-map-right: rgba(131, 24, 67, 0.2);
+}
+
+@media (max-width: 700px) {
+  .sexuation-map__pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .sexuation-map__cell {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .sexuation-map__item {
+    grid-template-columns: minmax(5.2rem, 0.32fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sexuation-map {
+    --sex-map-border: rgba(148, 163, 184, 0.3);
+    --sex-map-muted: #c0cad8;
+    --sex-map-left: rgba(30, 58, 138, 0.22);
+    --sex-map-right: rgba(131, 24, 67, 0.2);
+  }
+}

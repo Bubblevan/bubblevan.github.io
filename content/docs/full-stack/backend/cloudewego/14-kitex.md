@@ -454,3 +454,55 @@ BaseReq 透传 request_id、trace_id、timestamp_ms、idempotency_key；
 BaseResp 统一 code、message、request_id、trace_id。
 这样 API Gateway、Payment、Verification、Query 等服务之间可以统一日志、错误码、幂等和链路追踪。
 ```
+
+{{< study-aside "延伸阅读 · 调用期限与重试" >}}
+
+**RPC 调用为什么必须设置超时？**
+
+因为远程调用不可靠。
+
+下游可能慢、挂、网络抖动、连接池满。
+如果没有超时，上游 goroutine 会一直等待，连接池和资源慢慢耗尽，最后引发雪崩。
+
+Go 里一般通过 context 控制超时：
+
+```go
+ctx, cancel := context.WithTimeout(ctx, 200*time.Millisecond)
+defer cancel()
+```
+
+然后把 ctx 传给 RPC client。
+
+面试里可以说：
+
+> 所有 RPC 调用都必须有 deadline。超时不是为了让请求失败，而是为了给系统设置资源边界，避免一个慢下游拖死整个上游。
+
+**RPC 重试有什么风险？**
+
+重试可以提高偶发失败下的成功率，但也会放大故障。
+
+风险包括：
+
+* 非幂等接口重复执行
+* 重复扣款
+* 重复下单
+* 重复发券
+* 下游已经很慢，重试进一步放大流量
+* 上游超时后重试，导致请求风暴
+* 多层服务都重试，形成指数级放大
+
+所以重试必须满足：
+
+* 接口幂等
+* 有最大次数
+* 有总超时预算
+* 有退避策略
+* 只对特定错误重试
+* 不跨越业务语义重试
+* 配合熔断和限流
+
+面试里可以说：
+
+> RPC 重试不是越多越好。读接口或天然幂等接口可以有限重试；写接口必须带幂等号，否则重试可能造成重复业务动作。
+
+{{< /study-aside >}}

@@ -1,0 +1,22 @@
+<figure class="go-viz go-map go-swiss" data-go-swiss data-step="0" aria-labelledby="go-swiss-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Group lookup</p>
+      <h3 class="go-viz__title" id="go-swiss-title">Swiss Table 怎样用 H2 快速筛 Key？</h3>
+      <p class="go-viz__desc">查找 <code>grape</code>：先匹配短指纹，再对候选做完整 Key 比较。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-map__formula"><span class="go-map__formula-step">H1 → 定位 Group</span><span class="go-map__arrow">→</span><span class="go-map__formula-step">H2 → 批量筛槽</span><span class="go-map__arrow">→</span><span class="go-map__formula-step">完整 Key 比较</span></div>
+    <span class="go-viz__label">一个 Group 的 8 个 Slot 与控制字节</span>
+    <div class="go-map__slots--interactive" data-go-swiss-slots>
+      <div class="go-map__slot">cherry<small>H2 12</small></div><div class="go-map__slot">banana<small>H2 42</small></div><div class="go-map__slot">orange<small>H2 05</small></div><div class="go-map__slot">grape<small>H2 42</small></div><div class="go-map__slot go-map__slot--empty">—<small>Empty</small></div><div class="go-map__slot">plum<small>H2 71</small></div><div class="go-map__slot go-map__slot--empty">—<small>Empty</small></div><div class="go-map__slot">pear<small>H2 19</small></div>
+    </div>
+    <div class="go-viz__toolbar" style="margin-top:.8rem">
+      <button type="button" data-go-swiss-action="next" data-go-swiss-next>批量匹配 H2</button>
+      <button type="button" data-go-swiss-action="reset" data-go-swiss-reset disabled>重置</button>
+    </div>
+    <p class="go-map__status" data-go-swiss-status aria-live="polite">目标 Key：grape；先读取其 H2 指纹，再并行筛选 Group 中的控制字节。</p>
+  </div>
+  <figcaption class="go-viz__footer">两个槽的短指纹都是 42。逐个比较它们的键，才能确定哪一个存的是 grape。</figcaption>
+</figure>

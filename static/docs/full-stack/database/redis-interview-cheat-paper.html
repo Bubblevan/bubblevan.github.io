@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redis 面试速查｜一页双栏</title>
+<style>
+@page{size:A4 portrait;margin:3mm}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef5;color:#243447;font-family:"Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}
+.sheet{width:204mm;min-height:291mm;margin:12px auto;padding:5mm;background:#fff;box-shadow:0 3px 18px #172b4520}
+header{border-bottom:2px solid #a94438;padding:0 0 2.5mm;margin-bottom:2.5mm}
+.eyebrow{font-size:7pt;letter-spacing:.12em;color:#6e777f;font-weight:700}
+h1{font-size:19pt;line-height:1.08;margin:1mm 0;color:#70332d}
+.sub{font-size:8pt;color:#5b6269}
+.toolbar{float:right;border:0;border-radius:4px;background:#a94438;color:white;padding:5px 9px;font-size:8pt;cursor:pointer}
+.thesis{background:#fff1ed;border-left:3px solid #c45849;padding:2mm 2.5mm;margin:0 0 2.5mm;font-size:8pt;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.col{min-width:0}
+section{margin:0 0 2.1mm;break-inside:avoid}
+h2{font-size:9pt;margin:0 0 1mm;padding:1mm 1.4mm;background:#fff0ec;border-left:2px solid #b74b3e;color:#723a34}
+h3{display:inline;font-size:7.7pt;color:#9a453a}
+p,li{font-size:8pt;line-height:1.3;margin:.5mm 0}ul,ol{margin:.5mm 0 .7mm;padding-left:4mm}
+strong{color:#713b34}code{font-family:Consolas,"Courier New",monospace;color:#914237;font-size:.96em}
+.box{border:1px solid #eadbd7;border-radius:3px;padding:1.3mm 1.6mm;margin:1mm 0;background:#fffdfc}
+.call{background:#fff8e8;border-left:2px solid #d99a27;padding:1.2mm 1.6mm;margin:1mm 0}
+table{border-collapse:collapse;width:100%;font-size:7.1pt;line-height:1.2;margin:.7mm 0}th,td{border:1px solid #e6deda;padding:.7mm 1mm;vertical-align:top}th{background:#faf2ef;text-align:left}
+.flow{font-size:7pt;line-height:1.35;padding:1mm 1.3mm;background:#fbf5f3;border-radius:3px}
+.tag{display:inline-block;padding:.3mm 1mm;border-radius:8px;background:#faeae6;color:#8a4037;font-size:6.5pt;font-weight:700}
+footer{border-top:1px solid #e6deda;margin-top:1.5mm;padding-top:1mm;font-size:6.5pt;color:#6c7278;display:flex;justify-content:space-between}
+@media print{body{background:#fff}.sheet{width:auto;min-height:0;height:291mm;margin:0;padding:0;box-shadow:none}.toolbar{display:none}}
+@media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:16px}.grid{grid-template-columns:1fr}p,li{font-size:13px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<header><button class="toolbar" onclick="window.print()">打印 / 导出 PDF</button><div class="eyebrow">DATABASE INTERVIEW · 02 / 04</div><h1>Redis｜快在哪里，边界在哪</h1><div class="sub">数据类型 · 内部结构 · 事件循环 · 缓存 · 持久化 · 高可用</div></header>
+<div class="thesis"><strong>30 秒回答：</strong>Redis 是以内存数据结构为核心的服务，单个命令通常由主线程顺序执行，网络 I/O 用事件循环与多路复用处理；速度来自内存访问、紧凑结构和低开销命令。真正的工程题要补上数据建模、热键 / 大键、缓存一致性、持久化策略、故障切换与锁的边界。</div>
+<div class="grid">
+<div class="col">
+<section><h2>01｜类型是抽象，结构由实现决定</h2>
+<table><tr><th>类型</th><th>典型用途</th><th>常用操作 / 注意</th></tr>
+<tr><td>String</td><td>缓存值、计数器、短期标记</td><td>GET/SET、INCR、SET EX；计数要留意范围</td></tr>
+<tr><td>Hash</td><td>对象字段、局部更新</td><td>HGET/HSET；减少拆成大量小 Key 的开销</td></tr>
+<tr><td>List</td><td>队列、最近记录</td><td>LPUSH/RPOP；要评估阻塞与长度边界</td></tr>
+<tr><td>Set</td><td>去重、交并差、标签集合</td><td>SADD/SISMEMBER；无序且不重复</td></tr>
+<tr><td>ZSet</td><td>排行榜、延时任务索引</td><td>ZADD/ZRANGE；成员唯一，按分数排序</td></tr></table>
+<p>类型是命令接口，不等于固定底层结构。String 常用 SDS；Hash / Set / List / ZSet 会根据元素数量与形态选紧凑编码或哈希表、跳表等结构。版本实现会演进，面试重点是“按访问模式选结构”，不必死背所有编码阈值。</p>
+<p><strong>Key 设计：</strong>用稳定命名空间区分业务，例如 <code>order:{id}:summary</code>；值尽量可控大小，设置合适 TTL，避免把整个关系数据库对象无差别序列化成一个超大 String。需要局部读写时考虑 Hash；需要原子计数时用 INCR；排行榜用 ZSet；去重判断用 Set。选类型时先写出必须支持的操作。</p>
+<table><tr><th>操作类型</th><th>复杂度直觉</th><th>工程注意</th></tr><tr><td>Key 查找 / 常见单元素读写</td><td>平均接近 O(1)</td><td>仍受网络、排队、对象分配影响</td></tr><tr><td>范围读取 / 排序结构</td><td>约 O(log N + M)</td><td>M 是返回元素数，控制分页与返回量</td></tr><tr><td>全量遍历 / 集合交并</td><td>随集合规模增长</td><td>大集合可能长时间占用命令执行资源</td></tr></table>
+</section>
+<section><h2>02｜常见内部结构与复杂度直觉</h2>
+<ul><li><strong>SDS</strong>保存长度、容量和字节数组，长度读取快，追加可减少频繁重分配，也能安全处理二进制内容。</li>
+<li><strong>字典</strong>支撑 Key 查找、Hash 等；扩容时渐进式 rehash，分多次搬迁桶，降低一次性长停顿。</li>
+<li><strong>List</strong>常由 Quicklist 组织多个紧凑节点；<strong>ZSet</strong>可用哈希表按成员定位、跳表按分数有序访问。</li>
+<li>紧凑结构节省空间，但极端大对象和复杂命令仍可能造成明显 CPU / 延迟成本；先按数据量评估复杂度与命令时延。</li></ul>
+<div class="call"><strong>关键面试句：</strong>Redis 命令通常不是“所有事情都 O(1)”。像遍历全集合、对大集合做交并、一次删除巨型 Key，都可能阻塞主线程。</div>
+</section>
+<section><h2>03｜线程模型：快，不代表不会卡</h2>
+<p>典型路径：连接到达 → I/O 多路复用器报告可读写事件 → 事件循环处理请求 → 执行命令 → 写回响应。单条命令通常由主线程执行，所以命令间避免数据竞争，常见小操作延迟低。</p>
+<p>网络 I/O、持久化、异步释放等工作可由其他线程或子进程协作，但不能据此说“Redis 所有命令都并行执行”。慢命令会挡住后续请求。避免对大 Key 执行全量返回、无界集合操作、长 Lua 脚本；使用渐进扫描、分批处理、合理拆分和超时监控。</p>
+</section>
+<section><h2>04｜过期与淘汰是两件事</h2>
+<p><strong>过期删除</strong>决定到期 Key 何时被清除：惰性检查加周期性抽样清理。<strong>内存淘汰</strong>是在达到内存上限时按策略腾出空间。过期时间不是精准闹钟；Key 过期后可能在访问或后台检查时才真正回收。</p>
+<p>淘汰策略可按是否仅处理设置过期时间的 Key，以及 LRU / LFU / 随机 / TTL 等选择。缓存实例常配置 maxmemory 与匹配业务的策略；若启用 noeviction，达到限制后的写请求可能失败。缓存、会话与持久状态要分别决定可否淘汰。</p>
+<p>过期时间应设置随机抖动，避免同批数据同时过期。数据回填要防止旧查询结果覆盖刚更新的缓存：可用版本号、短暂延时双删等策略降低风险，但延时双删不是严格一致性保证。监控 Key 数、内存使用、淘汰数、过期数、命令延迟和命中率，命中率高也不代表尾延迟健康。</p>
+</section>
+</div>
+<div class="col">
+<section><h2>05｜RDB、AOF 与恢复目标</h2>
+<table><tr><th>方式</th><th>记录什么</th><th>优势 / 代价</th></tr><tr><td>RDB</td><td>某个时间点的数据快照</td><td>文件紧凑、恢复快；两次快照间可能丢失更新</td></tr><tr><td>AOF</td><td>写命令日志，可按策略重写</td><td>恢复粒度细；日志更大，回放和重写有成本</td></tr></table>
+<p>RDB 常用 fork 子进程生成快照，写时复制会在父进程继续修改时增加内存压力。AOF 可配置同步频率，例如每秒同步在数据安全与吞吐间折中。部分版本支持混合持久化。选择前先说清楚 RPO（最多能丢多少数据）和恢复时间，再决定快照、日志、复制与备份组合。<strong>主从复制不能代替备份</strong>，误删通常也会复制过去。</p>
+<p>AOF 重写会把当前数据状态整理成更短的重建命令序列，不是简单删除日志头尾；重写期间的新写入仍需被妥善记录。恢复时，服务会按配置加载快照 / AOF 数据。持久化和复制解决不同问题：前者让本机重启后恢复，后者让其他节点持有数据副本。</p>
+</section>
+<section><h2>06｜Cache Aside 与缓存一致性</h2>
+<div class="flow">读：先查 Cache → 未命中查 DB → 回填 Cache<br>写：先提交 DB → 删除 Cache（失败需重试 / 补偿）</div>
+<p>常见 Cache Aside 写策略是<strong>更新数据库后删除缓存</strong>。直接双写缓存和数据库会引入更多顺序与失败组合。删除失败时可重试、写消息 / Outbox 补偿，或短 TTL 兜底；业务是否允许短暂旧值要明确。缓存不是权威事实源，关键写入仍由数据库约束保护。</p>
+<table><tr><th>问题</th><th>表现</th><th>常见缓解</th></tr><tr><td>穿透</td><td>查询不存在数据，缓存无效</td><td>参数校验、空值短缓存、Bloom Filter</td></tr><tr><td>击穿</td><td>单个热点 Key 失效，瞬时并发回源</td><td>互斥重建、逻辑过期、热点续期</td></tr><tr><td>雪崩</td><td>大量 Key 同时失效 / Redis 故障</td><td>TTL 加随机抖动、限流降级、多级缓存</td></tr></table>
+<p><strong>Big Key</strong>占空间或命令处理久；<strong>Hot Key</strong>请求集中造成单分片 / 节点压力。可拆分、局部缓存、读副本、限流与热点监控，但不能盲目拆 Key 而破坏原子语义。</p>
+<div class="box"><h3>回源并发控制</h3><p>互斥锁重建：只有一个请求回源，其余等待或返回旧值；逻辑过期：读请求先返回旧数据，由后台异步刷新。前者可能增加等待，后者容忍短暂过期。给数据库设置并发上限和超时，避免 Redis 故障把回源流量瞬间压垮。</p></div>
+<p><strong>穿透空值的注意：</strong>空结果也要设置较短 TTL，避免错误缓存长期存在。Bloom Filter 有误判但无假阴性（在正确维护前提下）；过滤器更新和数据同步也要设计。所有防护都需要监控和降级路径。</p>
+</section>
+<section><h2>07｜主从、Sentinel 与 Cluster</h2>
+<p><strong>主从复制</strong>把数据变更传播到副本，扩展读与故障恢复能力；复制通常是异步的，因此副本可能落后。<strong>Sentinel</strong>监控主从、执行故障判断和自动切主，不负责把单机内存拆成多片。<strong>Cluster</strong>使用哈希槽把 Key 分布到多个主节点，槽映射支持横向扩展；多 Key 命令受同槽要求影响，可用 Hash Tag 让相关 Key 落在相同槽。</p>
+<p>高可用要同时看故障检测、选主、客户端重定向、复制延迟和恢复时间。异步复制下已经确认的写仍可能在故障切换时丢失；“有副本”不等于强一致。</p>
+<p>Cluster 用哈希槽路由 Key；客户端可缓存槽位映射，遇到 MOVED / ASK 等重定向时更新路由。多 Key 事务或脚本通常要求相关 Key 位于同一槽，可以用 <code>{user42}</code> 这类 Hash Tag 固定共同槽位。哈希标签能保证同槽，但也可能把某些业务热点集中到单一槽，需控制粒度。</p>
+</section>
+<section><h2>08｜分布式锁：最小安全模式</h2>
+<div class="box"><p>获取：<code>SET lock:key token NX PX 30000</code><br>释放：仅当当前值仍等于 token 时删除。</p></div>
+<p>token 必须每次唯一，不能让过期的旧持有者删除新锁。比较并删除要原子执行，可用 Lua。锁过期后，长任务可能仍在运行；若系统需要严格保护共享资源，还需考虑续期、租约与<strong>fencing token</strong>（递增栅栏令牌），由资源端拒绝旧持有者的迟到操作。Redis 锁不能单独解决任意分布式故障。</p>
+<p><strong>锁的业务边界：</strong>设置的过期时间应覆盖正常任务时长并留余量；续期需要确认自己仍持锁。即使锁服务认为旧锁过期，旧进程仍可能继续运行，因此最可靠的保护是让下游资源校验递增 token。对于资金、库存等不可重复操作，还应以数据库唯一约束、条件更新或幂等键做最终兜底。</p>
+<p><strong>常见延伸：</strong>限流可用固定窗口计数、滑动窗口或令牌桶；排行榜用 ZSet；延迟任务可用 ZSet 分数存到期时间，但消费者要处理重复取出、宕机重试和任务幂等。Redis 提供原子数据操作，不会自动提供完整的业务工作流语义。</p>
+<div class="call"><strong>复述顺序：</strong>适用数据结构 → 命令复杂度与大 / 热 Key → 缓存一致性 → 持久化 RPO → 复制 / 集群故障边界。</div>
+<p><span class="tag">易混点</span>TTL 过期 ≠ 即时删除；持久化 ≠ 副本；Sentinel ≠ Cluster；单线程执行命令 ≠ 全系统单线程；缓存删除 ≠ 跨库原子一致。</p>
+<p><strong>面试完整答题链：</strong>需求的读写模式 → Redis 类型与命令复杂度 → Key / TTL / 内存策略 → 缓存一致性和并发回源 → RDB / AOF 的数据丢失窗口 → Sentinel / Cluster 的故障边界 → 幂等与业务数据库兜底。</p>
+</section>
+</div>
+</div>
+<footer><span>完整讲解：同目录 redis.md</span><span>复习主线：结构 → 延迟 → 缓存 → 恢复 / 高可用</span></footer>
+</main>
+</body>
+</html>

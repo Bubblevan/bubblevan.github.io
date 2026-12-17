@@ -28,6 +28,10 @@ npm run build
 
 ## 工具链
 
+### `scripts/reading_service` — RSS 阅读与论文发现
+
+[线上阅读站](https://bubblevan.de5.net/reading/) 提供 Blog、Research、Engineering 三个栏目、免费端侧中英对照、OPML/RSS，以及私有收藏和阅读卡。GitHub Pages 继续保留公开知识库；采集与私人状态运行在独立轻量服务中。操作与手动代理补抓见 [使用说明](scripts/reading_service/README.md)。
+
 ### `content/docs` — 长期知识库
 
 当前知识库的主轴是：

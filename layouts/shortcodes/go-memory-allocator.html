@@ -1,0 +1,6 @@
+<figure class="go-viz go-step-lab" data-go-memory-allocator aria-labelledby="go-memory-allocator-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · Go allocator</p><h3 class="go-viz__title" id="go-memory-allocator-title">对象分配：Size Class 到 mcache / mcentral / mheap</h3><p class="go-viz__desc">选一个对象大小，沿小对象或大对象路径追踪分配层级。</p></div></div>
+  <div class="go-viz__body"><div class="go-viz__toolbar"><button data-go-alloc-size="24">24 B</button><button data-go-alloc-size="35">35 B</button><button data-go-alloc-size="64">64 B</button><button data-go-alloc-size="32769">32 KiB + 1 B</button><button data-go-alloc-action="next">下一层</button><button data-go-alloc-action="reset">重置</button></div>
+    <div class="go-step-lab__metrics"><span>请求大小 <b data-go-alloc-request>35 B</b></span><span>分配路线 <b data-go-alloc-route>小对象</b></span><span>目标槽位 <b data-go-alloc-class>48 B class</b></span></div><div class="go-step-lab__timeline" data-go-alloc-timeline aria-live="polite"></div><p class="go-step-lab__status" data-go-alloc-status>小对象先从当前 P 的 mcache 查找可用 span；缺货时逐层补充。</p>
+  </div><figcaption class="go-viz__footer">教学模型沿用本章边界：大于 32 KiB 的对象不走小对象 Size Class 路径。实际分配还受对齐、Tiny 分配、运行时版本及缓存状态影响。</figcaption>
+</figure>

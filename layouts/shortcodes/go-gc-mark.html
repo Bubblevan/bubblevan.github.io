@@ -1,0 +1,5 @@
+<figure class="go-viz go-step-lab" data-go-gc-mark aria-labelledby="go-gc-mark-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · Tri-color marking</p><h3 class="go-viz__title" id="go-gc-mark-title">三色标记：从 Root 扫描可达对象</h3><p class="go-viz__desc">按步骤取出灰对象、发现白色引用并标灰；扫完后把当前仍为白色的对象视为不可达候选。</p></div></div>
+  <div class="go-viz__body"><div class="go-viz__toolbar"><button data-go-gc-mark="next">下一步</button><button data-go-gc-mark="reset">重置</button></div><div class="go-step-lab__metrics"><span>步骤 <b data-go-gc-mark-step>0 / 6</b></span><span>灰色待扫描 <b data-go-gc-gray>Root</b></span><span>标记结果 <b data-go-gc-mark-result>进行中</b></span></div><div class="go-step-lab__gc-nodes" data-go-gc-mark-nodes aria-live="polite"></div><p class="go-step-lab__edges" data-go-gc-mark-edges>Root → A · A → B, C · B → D</p><p class="go-step-lab__status" data-go-gc-mark-status>白色只表示“本轮还没标记”；标记结束时仍为白色才是可回收候选。</p></div>
+  <figcaption class="go-viz__footer">沿用教材简化图：Root → A，A → B、C，B → D；E 不可从 Root 到达。扫描顺序只是示例。</figcaption>
+</figure>

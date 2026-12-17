@@ -3,28 +3,45 @@ title: "Golang"
 weight: 2
 ---
 
-打开Docker Desktop，启动 JupyterLab容器
-```bash
-docker run -it --rm -p 8888:8888 janpfeifer/gonb_jupyterlab:latest
-```
-- `-it`：开启交互式终端，能看到Jupyter的输出日志
-- `--rm`：容器停止后自动删除，不会在你的电脑上残留垃圾文件
-- `-p 8888:8888`：把容器内部的8888端口映射到你电脑的8888端口
-- `janpfeifer/gonb_jupyterlab:latest`：官方提供的Go语言Jupyter内核镜像
+我学 Go 时最容易碰到的问题是，概念能背得挺熟，换成一段十几行的代码，输出反倒算错了。后来我做题就先把结果写下来，再改一行，看看自己刚才的解释还管不管用。
 
-第一次运行会自动下载镜像（约1GB左右），下载完成后，终端会输出：
-```
-To access the server, open this file in a browser:
-    file:///home/jovyan/.local/share/jupyter/runtime/jpserver-9-open.html
-Or copy and paste one of these URLs:
-    http://localhost:8888/lab?token=8035fd3ad9e802989ad3a8bcd4a265145d3d803d97681bc1
-    http://127.0.0.1:8888/lab?token=8035fd3ad9e802989ad3a8bcd4a265145d3d803d97681bc1
-```
-**复制完整的带token的链接**（`http://localhost:8888/lab?token=8035fd3ad9e802989ad3a8bcd4a265145d3d803d97681bc1`），这个是连接Jupyter服务器的凭证：
-1.  打开VS Code，新建一个后缀为`.ipynb`的笔记本文件
-2.  点击VS Code窗口**右上角的"选择内核"按钮**（通常显示"未选择内核"）
-3.  在弹出的菜单中选择 **"现有Jupyter服务器"**
-4.  粘贴刚才复制的完整带token的链接，按回车
-5.  选择 **"Python 3 (ipykernel)"** 作为内核，就可以开始写Go代码了
+有一整晚，我就从左边的例子开始，边读边改代码。只有一刻钟，直接跳到每章的费曼复盘，先自己讲，再对照。明天就面试，点右栏打开双栏速查纸，打印选 A4、100% 缩放，关闭页眉页脚。
 
-因为我们加了`--rm`参数，容器停止后会自动删除，下次使用时重新运行那条`docker run`命令即可。
+| 我想弄明白的事 | 双栏速查 |
+|---|---|
+| [01　Go 基础 · 我能解释指针，怎么还会把 100 读成 `*int`？](01-go-basics/) | [A4](01-go-basics-a4.html) |
+| [02　Slice · 第三个数明明写进去了，我怎么只看见两个？](02-slice/) | [A4](02-slice-a4.html) |
+| [03　Map · 查到 0，商品是免费还是根本没上架？](03-map/) | [A4](03-map-a4.html) |
+| [04　Channel · 我收到价格了，能说订单完成了吗？](04-channel/) | [A4](04-channel-a4.html) |
+| [05　Sync · 只剩一件，为什么两个人都买到了？](05-sync/) | [A4](05-sync-a4.html) |
+| [06　Context · 我不等了，下游知道吗？](06-context/) | [A4](06-context-a4.html) |
+| [07　Interface · 明明返回了 nil，为什么还进了错误分支？](07-interface/) | [A4](07-interface-a4.html) |
+| [08　反射 · JSON 怎么知道该把价格填到哪儿？](08-reflection/) | [A4](08-reflection-a4.html) |
+| [09　GMP · 四个 P 能挡住一百个查价请求吗？](09-gmp/) | [A4](09-gmp-a4.html) |
+| [10　内存管理 · 我只留了 100 字节，怎么还占着 100 MiB？](10-memory/) | [A4](10-memory-a4.html) |
+| [11　GC · 两个人互相记得，却没人找得到他们](11-gc/) | [A4](11-gc-a4.html) |
+| [12　StablePay · 钱付了，服务却没开通，我敢让 Agent 再试一次吗？](12-stablepay/) | [A4](12-stablepay-a4.html) |
+
+## 我会怎样用这组题
+
+| 今天有多少时间 | 我会从哪里开始 | 什么时候停 |
+| --- | --- | --- |
+| 40～90 分钟 | 从本章第一个例子读到工程场景 | 改一处代码，先说结果再验证 |
+| 15～30 分钟 | 跳到费曼复盘，读题后先口述 | 能解释当时漏掉的一步，也能回答变式 |
+| 3～8 分钟 | 只用双栏速查纸 | 挡住答案，从一个输入推出输出 |
+
+复盘里的题面做了压缩，原答只摘与问题直接相关的一段。分数属于当时整道题的批改。没有交过的题标为补答。想集中做一次综合练习，可以直接从 [GC 结课四题](11-gc/#gc-exam) 开始。
+
+## 按岗位选一场面试
+
+[并发查价与 Top K](12-stablepay/#mock-byte) · [交易与预算](12-stablepay/#mock-ali) · [服务延迟与泄漏](12-stablepay/#mock-tencent) · [商品检索与 Agent](12-stablepay/#mock-baidu) · [支付与履约](12-stablepay/#mock-meituan)
+
+## 为什么是这个顺序
+
+前 3 章我想搞清一份数据交给别人后会发生什么。第 4 到 6 章让几个人一起干活。第 7、8 章把真实商家换成测试替身，再看工具怎么读懂输入。第 9 到 11 章追问服务为什么排队、吃内存、偶尔变慢。最后带着一笔中断的交易去面试。
+
+旧练习里的 Web、缓存、数据库、网络、消息队列和算法随问题出现。需要单独复习时回到[数据库专题](/docs/full-stack/database/)。
+
+章节顺序参考小林 coding《Golang 面试题》。前三章的代码可以先从预测输出入手。读到并发时，试着画出两条执行顺序，看看同一段程序在不同顺序下会发生什么。
+
+核对细节可查 [Go 规范](https://go.dev/ref/spec)、[新版 Map](https://go.dev/blog/swisstable)、[Context](https://go.dev/blog/context)、[GC 指南](https://go.dev/doc/gc-guide)。

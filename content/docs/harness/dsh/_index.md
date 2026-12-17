@@ -3,146 +3,61 @@ title: "DeepSeek Harness：当 Agent Loop 本身也是 Plugin"
 weight: 4
 ---
 
-## 为什么单独研究 DSH
+## 先建立正确的问题
 
-Pi 的核心问题是“最小 Agent Loop 到底是什么”，Codex / Claude Code 的核心问题是“生产 Coding Harness 如何组织 Runtime、Session、Tools 和安全边界”。
+DSH（DeepSeek Harness）不是一个新的模型，也不只是 DeepSeek API 的 CLI。它是一个建立在 Cordis 上的可组合 Agent Runtime：模型适配器、工具注册表、Session Log、Agent Loop、文件系统、Shell、Sandbox、Approval 和 UI 都可以通过 Plugin 装入、替换或卸载。
 
-DSH 最有区分度的问题则是：
-
-> **怎样把一个 Agent Harness 设计成可组合、可替换、可卸载的 capability graph？**
-
-DSH 的底层是 Cordis。Model adapter、tool registry、session log、agent loop 等能力都可以作为 Plugin 挂载 Service、typed event 和可撤销的 Effect。甚至 Agent Loop 本身也不是不可替换的 privileged core。
-
-## 一张总图
+Pi 适合看“最小 loop 是什么”；Claude Code、Codex 适合看“生产 Coding Harness 怎样管理状态和权限”；DSH 的独特问题是：**如何把整个 Harness 表达成有生命周期、有依赖关系、可以按部署组合的 capability graph？**
 
 ```text
-                         Cordis Context
-                              │
-             ┌────────────────┼────────────────┐
-             │                │                │
-         Agent Loop       Session Log       LLM Service
-             │                │                │
-             ├────── events ──┼────────────────┤
-             │                │                │
-             ▼                ▼                ▼
-           Tools          Compaction        Providers
-             │
-        ┌────┼────┬──────┬─────┐
-        ▼    ▼    ▼      ▼     ▼
-       FS  Shell  LSP    Web  Subagent
-        │    │
-        └─ Subprocess
-             │
-           Sandbox
+用户输入
+  ↓
+Profile + Bundle + Patch 组成 Plugin Tree
+  ↓
+Agent Loop claim 输入并建立 Step
+  ↓
+immutable model request ⇄ Tool pipeline
+  ↓
+SessionEvent / Attempt / live stream
+  ↓
+Profile 对应的 Web、headless、SDK 或 ACP Host
 ```
 
-所有箭头都应该能追到同一套结构：
+## 关键抽象
 
-```text
-Service Definition
-        ↓
-Service Provider
-        ↓
-Consumer
-        ↓
-Cordis registration / effect
-```
-
-这就是 DSH 与其他 Harness 的主要差异：它研究的不只是“如何执行一个 Agent”，而是“如何让执行能力成为可替换的系统组合”。
-
-## 运行时基本单位：Step 与 Turn
-
-DSH 当前把一次运行明确拆成两层：
-
-```text
-Turn
-└── Step 0
-    ├── claim input
-    ├── assemble prompt / tools
-    ├── model request
-    ├── assistant stream
-    ├── tool calls
-    ├── tool results
-    └── step/end
-└── Step 1
-    └── ...
-└── turn/end
-```
-
-```text
-Step = 一次 model request + 它调用的 tools
-Turn = 0 个或多个 Step
-```
-
-这条区分会贯穿 runtime、session、tools、compaction 和 observability，而不是停留在术语层面。
-
-## 页面导航
-
-| 页面 | 主要问题 | 研究重点 |
+| 抽象 | 负责什么 | 不要混淆成什么 |
 | --- | --- | --- |
-| [runtime](runtime/) | 一个 DSH Turn / Step 到底如何运行？ | Inbox、claim、model request、stream、tool、next step |
-| [session](session/) | 为什么 append-only event log 是 source of truth？ | SessionEvent、projection、deriveMessages、replay |
-| [tools](tools/) | Tool call 如何穿过 registry、hook 和 execution？ | schema、approval、execute、result、failure |
-| [composition](composition/) | Cordis、Profile、Bundle、Patch 如何组成 Harness？ | Plugin tree、Effect、profile overlay |
-| [capability-seams](capability-seams/) | 为什么 Definition、Provider、Consumer 要拆开？ | FS、Shell、Subprocess、Sandbox seams |
-| [context](context/) | Session log 如何变成 model request？ | prompt、injection、tool schema、immutable request |
-| [compaction](compaction/) | 长上下文如何压缩而不破坏 durable history？ | projection、spill、truncate、compact |
-| [subagents](subagents/) | 子 Agent 如何隔离、fork 和 continue？ | provider、lineage、continuation、persistent child |
-| [workflow](workflow/) | Workflow Engine 与 Multi-Agent 有什么区别？ | worker thread、workflow tool、Ralph |
-| [security](security/) | Approval、Credential、Sandbox 如何分层？ | interaction、credentials、policy、subprocess |
-| [extensions](extensions/) | Harness 如何允许运行期自修改？ | live service inspection、mount、unmount |
-| [protocol](protocol/) | Harness 如何暴露给 SDK、ACP 和 Web Client？ | SDK、API、Typert、ACP、Host |
-| [observability](observability/) | Retry、Failure、Tool、Stream 如何重放和诊断？ | events、attempt、telemetry、session-query |
+| Cordis Plugin | 注册 Service、typed event 和可撤销 Effect | 一个静态 npm 插件清单 |
+| Profile | 选择应用由哪些 Bundle 组成 | 一个模型配置文件 |
+| Bundle | 分发代码与 Cordis 配置行 | 不可修改的二进制包 |
+| Service seam | 定义、实现、消费同一能力 | 仅仅定义一个 TypeScript interface |
+| SessionEvent | 已提交、可恢复的运行事实 | UI 临时事件 |
+| Step / Turn | 一次模型请求及其工具；若干 Step 的整体输入处理 | 两种同义的“对话轮” |
 
-建议优先阅读：`runtime.md → session.md → tools.md → composition.md → capability-seams.md → context.md → compaction.md`。
+## 建议阅读路线
 
-## DSH 与其他 Harness 的坐标
+先读 [runtime](runtime/)，再读 [session](session/) 和 [tools](tools/)；随后读 [composition](composition/)、[capability-seams](capability-seams/) 与 [context](context/)；最后看 [security](security/)、[subagents](subagents/)、[workflow](workflow/) 和 [observability](observability/)。
 
-```text
-Pi
-  Minimal Agent Runtime
-        ↓
-Claude Code / Codex
-  Production Coding Harness
-        ↓
-DSH
-  Composable / Replaceable Harness
-        ↓
-OpenClaw
-  Persistent Agent Platform
-```
+| 页面 | 要回答的问题 |
+| --- | --- |
+| [runtime](runtime/) | 一个输入如何成为 Turn、Step、模型调用和工具结果？ |
+| [session](session/) | 哪些事实写入 append-only log，如何恢复模型历史？ |
+| [tools](tools/) | 模型提出的 Tool Call 如何经过校验、策略、执行与回写？ |
+| [composition](composition/) | Cordis、Profile、Bundle 和 Patch 怎样组出运行时？ |
+| [capability-seams](capability-seams/) | 怎样替换 FS、Shell、Subprocess 或 Sandbox provider？ |
+| [context](context/) | 日志投影如何变成模型收到的不可变请求？ |
+| [compaction](compaction/) | 如何缩短模型历史而保留可恢复的原始事实？ |
+| [subagents](subagents/) | Fork、Child Agent 与外部 Agent Runtime 有何区别？ |
+| [workflow](workflow/) | Workflow Engine 为什么不等于多 Agent？ |
+| [security](security/) | Approval、Credential、Policy 与 Sandbox 各自守住哪道边界？ |
+| [extensions](extensions/) | Plugin 的热装载和卸载如何受控？ |
+| [protocol](protocol/) | Web、SDK、Python 与 ACP 客户端如何使用同一个 Harness？ |
+| [observability](observability/) | 如何从 attempt、event 和 trace 解释一次运行？ |
 
-DSH 的主题不是“插件越多越好”，而是把可替换能力从中央 Runtime 中抽出来，用明确的 Service Definition 和 Consumer 依赖它们，进而支持不同 Profile、Provider、环境和组合方式。
+## 源码快照与导读
 
-## 源码快照与证据链
+这组笔记固定在 DSH `master` 的 commit [`fcc0ad4`](https://github.com/deepseek-ai/deepseek-harness/commit/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159)，检查日期为 2026-11-07。该快照合并了 `0.2.2-rc.1`；项目仍在快速演进，阅读或试验时先确认源码版本。
 
-本轮第一版固定以下源码快照：
+官方 [Architecture 文档](https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/docs/architecture.md) 是总索引。第三方导读可看 [Inside DeepSeek Harness: Cordis, Session Events, Tool Pipelines, and Permission Boundaries](https://habr.com/en/articles/1070958/)；它适合建立心智模型，具体行为以对应 commit 的源码为准。
 
-```yaml
-source:
-  repo: deepseek-ai/deepseek-harness
-  commit: c389f96bf3a9b6807cb71ed6bdad5849be0df6d8
-  checked: 2026-09-08
-```
-
-推荐证据顺序：
-
-```text
-官方 Architecture / Subsystem README
-        ↓
-Package README
-        ↓
-实际 TypeScript
-        ↓
-Tests / architecture notes
-        ↓
-PR / commit
-        ↓
-最小实验
-```
-
-每篇正文都应尽量留下：一个问题、一个源码入口、一条执行链、至少一个状态变化、一个失败路径和一个可复现实验。不要只把 DSH 概括成“Context、Skill、Multi-Agent、Plugin 都有”。
-
-## 暂不单独展开的主题
-
-当前没有足够证据把 `memory` 作为一级 capability family；它先放在 session、session-query、storage、goal 和 skill 等机制中观察。Prefix cache 先作为 context 中的 request stability / immutable prefix / provider cache behavior 研究，不预先为它创造独立文章。
+项目文档标明 DSH 仍是开发预览，配置与 Plugin API 可能破坏兼容。学习时把「架构事实」「当前实现」「对未来的设计推断」分开记录，不要将某个版本的 Profile 或包名当成永久 API。

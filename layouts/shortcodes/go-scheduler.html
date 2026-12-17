@@ -1,0 +1,46 @@
+<figure class="go-viz go-scheduler" data-go-scheduler data-mode="concurrent" aria-labelledby="go-scheduler-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">G · P · M</p>
+      <h3 class="go-viz__title" id="go-scheduler-title">Goroutine 如何跑到操作系统线程上</h3>
+      <p class="go-viz__desc">G 是待执行任务，P 提供调度上下文，M 是承载 Go 代码的操作系统线程。</p>
+    </div>
+    <div class="go-viz__toolbar" role="group" aria-label="切换并发示意">
+      <button type="button" data-go-scheduler-mode="concurrent" aria-pressed="true">看并发</button>
+      <button type="button" data-go-scheduler-mode="parallel" aria-pressed="false">看并行</button>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-scheduler__scene" aria-label="Goroutine 经过 P 和 M 运行在 CPU 上">
+      <div class="go-scheduler__stage">
+        <span class="go-scheduler__stage-title">任务 · G</span>
+        <div class="go-scheduler__nodes"><span class="go-scheduler__node">G1</span><span class="go-scheduler__node">G2</span><span class="go-scheduler__node">G3</span></div>
+        <p class="go-viz__note">许多 Goroutine 等待被调度。</p>
+      </div>
+      <span class="go-scheduler__arrow" aria-hidden="true">→</span>
+      <div class="go-scheduler__stage">
+        <span class="go-scheduler__stage-title">调度资源 · P</span>
+        <div class="go-scheduler__nodes"><span class="go-scheduler__node go-scheduler__node--runtime">P0</span><span class="go-scheduler__node go-scheduler__node--runtime go-scheduler__parallel-only">P1</span></div>
+        <p class="go-viz__note">P 的数量受 <code>GOMAXPROCS</code> 等设置影响。</p>
+      </div>
+      <span class="go-scheduler__arrow" aria-hidden="true">→</span>
+      <div class="go-scheduler__stage">
+        <span class="go-scheduler__stage-title">系统线程 · M</span>
+        <div class="go-scheduler__nodes"><span class="go-scheduler__node go-scheduler__node--runtime">M0</span><span class="go-scheduler__node go-scheduler__node--runtime go-scheduler__parallel-only">M1</span></div>
+        <p class="go-viz__note">M 获得 P 后执行其中的 G。</p>
+      </div>
+      <span class="go-scheduler__arrow" aria-hidden="true">→</span>
+      <div class="go-scheduler__stage">
+        <span class="go-scheduler__stage-title">处理器核心 · CPU</span>
+        <div class="go-scheduler__nodes"><span class="go-scheduler__node go-scheduler__node--cpu">CPU 0</span><span class="go-scheduler__node go-scheduler__node--cpu go-scheduler__parallel-only">CPU 1</span></div>
+        <p class="go-viz__note">是否同一时刻运行多个任务，取决于可用的 P 与 CPU。</p>
+      </div>
+    </div>
+    <div class="go-scheduler__timeline">
+      <span class="go-viz__label">运行时间示意</span>
+      <div class="go-scheduler__ticks" aria-hidden="true"><span class="go-scheduler__tick">G1</span><span class="go-scheduler__tick">G2</span><span class="go-scheduler__tick">G1</span><span class="go-scheduler__tick">G3</span></div>
+    </div>
+    <p class="go-viz__note" data-go-scheduler-status aria-live="polite"></p>
+  </div>
+  <figcaption class="go-viz__footer">概念示意：G 与 M 不会永久一对一绑定；Runtime 会动态调度。并发不等于并行。</figcaption>
+</figure>

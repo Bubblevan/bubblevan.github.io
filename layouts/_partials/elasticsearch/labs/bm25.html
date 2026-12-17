@@ -1,0 +1,10 @@
+<div class="es-lab" data-es-widget="bm25">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> RELEVANCE · BM25</div><h3>BM25 评分模拟器</h3><p>调节词频、文档频率与文档长度，观察一条查询词的分数如何变化。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-bm25__assumptions"><span>固定语料：10,000 篇</span><span>平均长度：100</span><span>k₁ = 1.2</span><span>b = 0.75</span></div>
+    <div class="es-bm25__controls"><label>词项出现次数（TF）<output data-es-bm25-tf-value>3</output><input type="range" min="1" max="10" value="3" data-es-bm25-tf></label><label>包含该词的文档数（DF）<output data-es-bm25-df-value>100</output><input type="range" min="1" max="1000" step="1" value="100" data-es-bm25-df></label><label>当前文档长度<output data-es-bm25-length-value>100</output><input type="range" min="20" max="300" value="100" data-es-bm25-length></label></div>
+    <div class="es-bm25__result"><div><span class="es-lab__mini-label">IDF · 词项区分度</span><strong data-es-bm25-idf>4.600</strong><small>越少见，权重通常越高</small></div><div><span class="es-lab__mini-label">TF NORM · 词频贡献</span><strong data-es-bm25-tfnorm>1.571</strong><small>词频增加后逐渐饱和</small></div><div class="es-bm25__score"><span class="es-lab__mini-label">BM25 SCORE</span><strong data-es-bm25-score>7.229</strong><small>此处只计算一个查询词</small></div></div>
+    <p class="es-bm25__formula">score = IDF × <span>TF × (k₁ + 1)</span> / <span>TF + k₁ × (1 − b + b × 文档长度 / 平均长度)</span></p>
+    <p class="es-lab__footnote">IDF = ln(1 + (N − DF + 0.5) / (DF + 0.5))。真实查询会按查询词累加，并受字段、查询配置和实现细节影响。</p>
+  </section>
+</div>

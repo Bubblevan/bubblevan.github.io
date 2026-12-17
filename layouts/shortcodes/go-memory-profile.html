@@ -1,0 +1,5 @@
+<figure class="go-viz go-step-lab" data-go-memory-profile aria-labelledby="go-memory-profile-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · pprof</p><h3 class="go-viz__title" id="go-memory-profile-title">区分“累计分配多”和“现在还占着”</h3><p class="go-viz__desc">切换 pprof 的观察口径，分清历史累计分配与采样时仍存活的堆对象。</p></div></div>
+  <div class="go-viz__body"><div class="go-viz__toolbar"><button data-go-profile-mode="inuse">inuse_space · 当前保留</button><button data-go-profile-mode="alloc">alloc_space · 累计分配</button></div><div class="go-step-lab__profile" data-go-profile-chart aria-live="polite"></div><p class="go-step-lab__status" data-go-profile-status>当前保留 780 MB 的 QuoteCache.Store 值得优先检查是否存在无界缓存或过长引用链。</p></div>
+  <figcaption class="go-viz__footer">这组模拟数据来自商品服务。找到分配位置后，继续查谁保留了返回值。</figcaption>
+</figure>

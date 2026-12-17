@@ -1,0 +1,25 @@
+<figure class="go-viz go-map" aria-labelledby="go-overflow-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Traditional Go Map · Overflow buckets</p>
+      <h3 class="go-viz__title" id="go-overflow-title">元素删掉了，溢出桶为什么还会拖慢查找？</h3>
+      <p class="go-viz__desc">多轮插入与删除后，元素数可能变少，但桶链仍留下较长的搜索路径。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-map__strategy">
+      <section class="go-map__strategy-card">
+        <h4>理想的紧凑状态</h4>
+        <div class="go-map__bucket-row"><div class="go-map__bucket"><span class="go-map__bucket-index">B0</span><span class="go-map__bucket-key">A · B</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">B1</span><span class="go-map__bucket-key">C</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">B2</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">B3</span></div></div>
+        <span class="go-map__link">查找路径短，空位集中</span>
+      </section>
+      <section class="go-map__strategy-card">
+        <h4>经历许多轮删除后的状态</h4>
+        <div class="go-map__bucket-row"><div class="go-map__bucket"><span class="go-map__bucket-index">B0</span><span class="go-map__bucket-key">A</span></div><div class="go-map__bucket is-overflow"><span class="go-map__bucket-index">overflow 1</span><span class="go-map__bucket-key">—</span></div><div class="go-map__bucket is-overflow"><span class="go-map__bucket-index">overflow 2</span><span class="go-map__bucket-key">B</span></div><div class="go-map__bucket is-overflow"><span class="go-map__bucket-index">overflow 3</span><span class="go-map__bucket-key">—</span></div></div>
+        <span class="go-map__link">有效元素很少，查找仍需沿链前进</span>
+      </section>
+    </div>
+    <p class="go-viz__note">当溢出桶数量过多时，传统实现可以进行等量扩容：桶数不翻倍，而是重新整理元素。</p>
+  </div>
+  <figcaption class="go-viz__footer">删除后只剩少量元素，查找时却还得顺着溢出桶往下走。重新整理一次，能省去几次查找？</figcaption>
+</figure>

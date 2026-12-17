@@ -1,0 +1,33 @@
+<figure class="go-viz go-map" aria-labelledby="go-map-collision-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Hash table · Collision</p>
+      <h3 class="go-viz__title" id="go-map-collision-title">两个 Key 落到同一位置，哈希表怎么处理？</h3>
+      <p class="go-viz__desc">假设一张表有 8 个位置，apple 和 banana 都落到位置 5。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-map__formula" aria-label="哈希冲突的计算">
+      <span class="go-map__formula-step">apple · 13 % 8 = 5</span><span class="go-map__arrow">+</span>
+      <span class="go-map__formula-step">banana · 21 % 8 = 5</span><span class="go-map__arrow">→</span>
+      <span class="go-map__formula-step">冲突</span>
+    </div>
+    <div class="go-map__strategy">
+      <section class="go-map__strategy-card">
+        <h4>传统 Go Map：桶 + 溢出桶</h4>
+        <div class="go-map__bucket-row" aria-label="8 个主桶">
+          <div class="go-map__bucket"><span class="go-map__bucket-index">0</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">1</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">2</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">3</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">4</span></div><div class="go-map__bucket is-hit"><span class="go-map__bucket-index">5</span><span class="go-map__bucket-key">apple</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">6</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">7</span></div>
+        </div>
+        <span class="go-map__link">桶 5 里先放 apple，有空位就把 banana 放在同一个桶里。桶满后才需要溢出桶。</span>
+      </section>
+      <section class="go-map__strategy-card">
+        <h4>开放寻址：探测其他槽位</h4>
+        <div class="go-map__bucket-row" aria-label="发生冲突后继续探测槽位">
+          <div class="go-map__bucket"><span class="go-map__bucket-index">0</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">1</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">2</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">3</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">4</span></div><div class="go-map__bucket is-hit"><span class="go-map__bucket-index">5</span><span class="go-map__bucket-key">apple</span></div><div class="go-map__bucket is-overflow"><span class="go-map__bucket-index">候选槽</span><span class="go-map__bucket-key">banana</span></div><div class="go-map__bucket"><span class="go-map__bucket-index">7</span></div>
+        </div>
+        <span class="go-map__link">冲突后按探测规则继续查找空槽</span>
+      </section>
+    </div>
+  </div>
+  <figcaption class="go-viz__footer">两次查找都从位置 5 开始。对上哈希位置以后，还得比较完整的键。</figcaption>
+</figure>

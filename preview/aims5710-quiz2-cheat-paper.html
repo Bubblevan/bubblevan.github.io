@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>AIMS5710 QUIZ 2 — VAE, DDPM &amp; DDIM — Mathematical Derivations / English Answers / Worked Examples</title><style>@page{size:A4 portrait;margin:1mm}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#142337;background:#e9edf2}body{font-family:Arial,"Noto Sans","Liberation Sans",sans-serif}.toolbar{width:208mm;margin:3mm auto 2mm;font:9pt Arial,sans-serif;color:#24364a}.toolbar button{border:1px solid #b8c7d6;border-radius:3px;background:#fff;padding:1.4mm 3mm;color:#183a5b;cursor:pointer}.fit-status{margin-left:2mm}.sheet{width:208mm;height:295mm;margin:3mm auto;padding:1.2mm 1.4mm;background:#fff;box-shadow:0 1mm 4mm rgba(20,32,48,.14);overflow:hidden;break-after:page;page-break-after:always}.sheet:last-of-type{break-after:auto;page-break-after:auto}.sheet-head{height:6mm;margin:0 0 .7mm;padding:0 .2mm .7mm;border-bottom:.2mm solid #b9c9d8;color:#102d4b;font-size:8pt;line-height:1.05;font-weight:700}.sheet-head small{float:right;color:#60778c;font-weight:400;font-size:7pt}.columns{height:calc(100% - 6.7mm);display:grid;grid-template-columns:1fr 1fr;gap:2.4mm}.column{height:100%;overflow:hidden;min-width:0;font-size:7.5pt;line-height:1.01;overflow-wrap:anywhere}.column+.column{border-left:.2mm solid #d5dee7;padding-left:1.2mm}h1{font-size:8pt}h2{margin:.35mm 0 .12mm;padding-bottom:.1mm;border-bottom:.15mm solid #dce5ed;color:#173e63;font-size:7.65pt;line-height:1.05;break-after:avoid}h3{margin:.25mm 0 .12mm;color:#244e71;font-size:7.4pt;line-height:1.04;break-after:avoid}p{margin:0 0 .18mm;font-size:7.5pt;line-height:1.01;orphans:2;widows:2}strong{color:#102b46}ul,ol{margin:.05mm 0 .18mm 3mm;padding-left:2.4mm}li{margin:0 0 .12mm;padding-left:.1mm}hr{display:none}code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.94em;color:#183652}.overflow{outline:1px solid red}@media screen{.sheet{outline:1px solid #cbd5df}}@media print{html,body{background:#fff}.toolbar{display:none}.sheet{width:208mm;height:295mm;margin:0;padding:1.2mm 1.4mm;box-shadow:none}}</style></head><body><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button><span class="fit-status" id="fit">Checking fit…</span></div><section class="sheet" id="page1"><header class="sheet-head">AIMS5710 QUIZ 2 — VAE, DDPM &amp; DDIM<small>Mathematical Derivations / English Answers / Worked Examples · 1 / 2</small></header><div class="columns"><article class="column" id="c1"><h2>1. VAE</h2>
+<h3>1.1 AE vs VAE</h3>
+<p>AE: deterministic encoder z=gφ(x), decoder xhat=fθ(z).
+Minimize reconstruction loss ||x-fθ(gφ(x))||².
+AE learns compressed features but does not explicitly regularize latent variables to a known prior.</p>
+<p>VAE: probabilistic encoder q_φ(z|x), probabilistic decoder p_θ(x|z), prior p(z)=N(0,I).
+Instead of a fixed code, the encoder predicts a distribution over latent codes.
+Training: x→(μ,σ)→sample z→decoder→reconstruction.
+Generation: z~N(0,I)→decoder→new x.</p>
+<p><strong>Why variational inference?</strong>
+p_θ(x)=∫p_θ(x|z)p(z)dz is generally intractable.
+True posterior p_θ(z|x)=p_θ(x|z)p(z)/p_θ(x) is also intractable.
+Introduce tractable q_φ(z|x) to approximate p_θ(z|x).</p>
+<h3>1.2 ELBO — Bound &amp; Objective</h3>
+<p>目标：maximize log p_θ(x)；q=q_φ(z|x) 近似真实后验。记 N(μ,Σ) 为均值 μ、协方差 Σ 的高斯，I 为单位阵，E 为期望，σ/σ²为标准差/方差，⊙为逐元素乘。p(z) 是先验，p(x|z) 是似然，p(z|x) 是后验；证据 p(x)=∫p(x|z)p(z)dz，贝叶斯公式 p(z|x)=p(x|z)p(z)/p(x)。</p>
+<p><strong>ELBO=E_q[log p_θ(x|z)]-Dₖₗ(q_φ(z|x)||p(z)) ≤ log p_θ(x).</strong>
+KL(q||p)=E_q[log(q/p)]≥0，KL 非对称、不是距离；q||真实后验衡量变分近似误差，q||先验正则潜变量。Forward KL 倾向覆盖 p 的各模式；近似族受限时，Reverse KL 更集中于 p 的高密度模式。</p>
+<p>训练最小化 NEGATIVE ELBO：
+<strong>LVAE=-ELBO=-E_q[log p_θ(x|z)]+Dₖₗ(q||p(z))
+=Lrecon+LKL.</strong></p>
+<p>重建项保留输入信息；KL 项使潜变量接近先验 N(0,I)。</p>
+<h3>1.3 ELBO — Jensen 短证</h3>
+<p>log 为凹函数，Jensen：log E[X]≥E[log X]。</p>
+<p>log p_θ(x)=log E_q[p_θ(x,z)/q_φ(z|x)]
+≥E_q[log(p_θ(x,z)/q_φ(z|x))]
+=E_q[log p_θ(x|z)]-Dₖₗ(q_φ(z|x)||p(z))=ELBO.
+恒等式：<strong>log p_θ(x)=ELBO+Dₖₗ(q_φ(z|x)||p_θ(z|x))</strong>；q 等于真实后验时 gap=0。采样估计期望，Gaussian KL 可解析计算。</p>
+<h3>1.4 Reparameterization Trick</h3>
+<p>Encoder predicts μφ(x), σφ(x).
+q_φ(z|x)=N(μφ(x),diag(σφ²(x))).</p>
+<p>Direct parameter-dependent random sampling makes ordinary pathwise backpropagation difficult. Introduce independent noise:</p>
+<p><strong>ε~N(0,I);
+z=μφ(x)+σφ(x)⊙ε.</strong></p>
+<p>For fixed sampled ε, z is a differentiable function of encoder parameters.
+dz/dμ=1; dz/dσ=ε (elementwise).
+Thus gradients can propagate to μ, σ, φ.</p>
+<p>Implementation predicts log variance ℓ=log σ²:
+σ=exp(ℓ/2);
+z=μ+exp(ℓ/2)⊙ε.
+dz/dℓ=½ exp(ℓ/2)⊙ε.</p>
+<p>Example: μ=2, σ=3, ε=-1 ⇒ z=-1.
+Mean and variance: E[z]=μ, Var(z)=σ².</p>
+<p><strong>English:</strong> "Reparameterization separates randomness from trainable parameters. Sampling independent standard Gaussian noise and applying a differentiable transformation allows gradients to flow through the encoder."</p>
+<h3>1.5 Reconstruction Term — Why MSE?</h3>
+<p>假设 decoder 服从高斯：
+p_θ(x|z)=N(x|fθ(z),σ_dec²I)。
+采样：x=fθ(z)+σ_dec ε；σ_dec 固定。</p>
+<p>对 d 维 x：
+p_θ(x|z)=(2πσ_dec²)^(-d/2)
+ exp(-||x-fθ(z)||²/(2σ_dec²)).</p>
+<p>取负对数：
+-log p_θ(x|z)
+=||x-fθ(z)||²/(2σ_dec²)
+ +(d/2)log(2πσ_dec²).</p>
+<p>σ_dec 固定时第二项为常数，因此最小化高斯负对数似然等价于最小化缩放后的平方重建误差。</p>
+<p><strong>Lrecon=E_q[||x-fθ(z)||²/(2σ_dec²)]+const.</strong></p>
+<p>蒙特卡洛估计：抽样 εₘ~N(0,I)，
+zₘ=μ+σ⊙εₘ.
+Lrecon≈(1/M)Σₘ||x-fθ(zₘ)||²/(2σ_dec²).</p>
+<p>Bernoulli decoder 的负对数似然为 binary cross-entropy：
+Lrecon=-Σⱼ[xⱼlog xhatⱼ+(1-xⱼ)log(1-xhatⱼ)].</p>
+<h3>1.6 Prior Matching — Gaussian KL</h3>
+<p>两高斯 q=N(μ_q,σ_q²), p=N(μₚ,σₚ²)：
+<strong>Dₖₗ(q||p)=log(σₚ/σ_q)+(σ_q²+(μ_q-μₚ)²)/(2σₚ²)-½.</strong>
+先验 p=N(0,1)：<strong>Dₖₗ=½(μ²+σ²-1-log σ²)</strong>；对角 latent：<strong>LKL=½Σⱼ(μⱼ²+σⱼ²-1-log σⱼ²)=½Σⱼ(μⱼ²+exp(ℓⱼ)-1-ℓⱼ)</strong>，ℓ=log σ²。
+梯度（逐维）：<strong>∂L/∂μ=μ；∂L/∂σ=σ-1/σ；∂L/∂ℓ=½(exp(ℓ)-1).</strong>
+校验：μ=1,σ=2→KL=½(1+4-1-log4)=2-½log4。</p>
+<h3>1.7 Complete VAE Objective &amp; Training</h3>
+<p>Gaussian reconstruction + analytic KL:
+LVAE≈(1/M)Σₘ||x-fθ(zₘ)||²/(2σ_dec²)
+ +½Σⱼ[μⱼ²+exp(ℓⱼ)-1-ℓⱼ]+const.</p>
+<ol>
+<li>Encode x to μ,ℓ.</li>
+<li>Sample ε~N(0,I); z=μ+exp(ℓ/2)⊙ε.</li>
+<li>Decode z to xhat.</li>
+<li>Compute reconstruction loss + KL loss.</li>
+<li>Backpropagate through encoder and decoder.</li>
+</ol>
+<p>Inference/generation: sample z from the PRIOR, not from q(z|x), then decode.</p>
+<p><strong>Why KL regularization?</strong> It encourages encoded distributions to remain compatible with a known prior, allowing latent samples drawn from the prior to produce meaningful outputs. Reconstruction alone does not ensure an organized latent space.</p>
+<p><strong>Why reconstruction AND KL?</strong> Reconstruction retains data-specific information; KL regularizes the latent representation. Excessive KL pressure may discard useful information.</p>
+<hr />
+<h2>2. DDPM</h2>
+<p>Forward (fixed, no trainable encoder):
+q(x₁:T|x₀)=Π(t=1..T)q(xₜ|xₜ₋₁).
+Reverse (learned):
+p_θ(x₀:T)=p(xT)Π(t=1..T)p_θ(xₜ₋₁|xₜ).</p>
+<p>Forward transition:
+<strong>q(xₜ|xₜ₋₁)=N(√αₜ xₜ₋₁,βₜ I).</strong></p>
+<p>Sampling:
+<strong>xₜ=√αₜ xₜ₋₁+√βₜ εₜ,
+εₜ~N(0,I), independent across steps.</strong></p>
+<h3>2.2 Why √α and √(1-α)?</h3>
+<p>设系数恒定：
+xₜ=a xₜ₋₁+b εₜ, |a|&lt;1.
+递推展开：
+xₜ=a^t x₀+b[εₜ+a ε(t-1)+...+a^(t-1) ε₁].</p>
+<p>条件均值：E[xₜ|x₀]=a^t x₀→0。独立噪声方差：
+Cov(xₜ|x₀)=b²Σ(k=0..t-1)a^(2k) I
+=b²(1-a^(2t))/(1-a²) I.</p>
+<p>当 t→∞，协方差→b²/(1-a²)I。要求稳态协方差为 I：
+b²/(1-a²)=1 ⇒ b²=1-a².
+故设 a=√α，b=√(1-α).</p>
+<p>因此输入方差为 1 时，前向转移保持单位方差；反复扩散后趋近标准高斯噪声。</p>
+<h3>2.3 Closed-Form Forward Marginal</h3>
+<p>线性高斯规则：若 x~N(μ,Σ)，y=Ax+b+ε，且 ε~N(0,R) 与 x 独立，则 y~N(Aμ+b,AΣAᵀ+R)；独立高斯噪声的协方差相加。
+两步代入：
+x₁=√α₁ x₀+√β₁ ε₁.
+x₂=√α₂ x₁+√β₂ ε₂
+=√(α₁α₂)x₀+√(α₂β₁)ε₁+√β₂ ε₂.</p>
+<p>均值：√(α₁α₂)x₀。噪声协方差：
+[α₂β₁+β₂]I
+=(1-α₁α₂)I.</p>
+<p>归纳：设 xₜ₋₁=√ᾱₜ₋₁x₀
+ +√(1-ᾱₜ₋₁) ε' in distribution.</p>
+<p>代入：
+xₜ=√(αₜ ᾱₜ₋₁)x₀
+ +√[αₜ(1-ᾱₜ₋₁)]ε'
+ +√(1-αₜ)εₜ.</p>
+<p>独立噪声协方差：
+αₜ(1-ᾱₜ₋₁)+(1-αₜ)
+=1-αₜ ᾱₜ₋₁=1-ᾱₜ.</p>
+<p>所以：
+<strong>q(xₜ|x₀)=N(√ᾱₜ x₀,(1-ᾱₜ)I).</strong></p>
+<p><strong>xₜ=√ᾱₜ x₀+√(1-ᾱₜ)ε,
+ε~N(0,I).</strong></p>
+<p>合成 ε 是各步噪声的加权合并，不等于某一步的 εₜ；可直接抽随机 t 训练，不必逐步执行此前的前向过程。</p>
+<hr />
+<h2>3. DDPM ELBO DERIVATION</h2>
+<p>令 x₁:T 为 latent，q=q(x₁:T|x₀)。Jensen 给出 ELBO。Bayes 条件于 x₀，对齐反向后验：
+<strong>q(xₜ|xₜ₋₁)=q(xₜ₋₁|xₜ,x₀)·q(xₜ|x₀)/q(xₜ₋₁|x₀).</strong>
+沿 t 连乘时，边缘比值望远镜消项，得到 <code>q(x₁:T|x₀)=q(xT|x₀)Π(t=2..T)q(xₜ₋₁|xₜ,x₀)</code>。</p>
+<p><strong>ELBO =
+ E_q(x₁|x₀)[log p_θ(x₀|x₁)]
+ -Dₖₗ(q(xT|x₀)||p(xT))
+ -Σ(t=2..T)E_q(xₜ|x₀)
+ [Dₖₗ(q(xₜ₋₁|xₜ,x₀)||p_θ(xₜ₋₁|xₜ))].</strong></p>
+<h2>物理意义：重建 x₀；终点分布匹配 N(0,I)；学习反向转移逼近给定 x₀ 的解析后验。最大化 ELBO 等价于最小化 −ELBO。</h2>
+<h2>4. DDPM — REVERSE POSTERIOR GAUSSIAN</h2>
+<h3>4.1 Derive q(xₜ₋₁|xₜ,x₀)</h3>
+<p>Bayes 将后验写成三个已知高斯的乘积；指数中的二次项配方后，得到线性组合形式的均值与方差。</p>
+<p><strong>q(xₜ₋₁|xₜ,x₀)=N(μ_q,β̃ₜ I).</strong></p>
+<p><strong>μ_q=
+ [√αₜ(1-ᾱₜ₋₁)/(1-ᾱₜ)]xₜ
+ +[√ᾱₜ₋₁βₜ/(1-ᾱₜ)]x₀.</strong></p>
+<p><strong>β̃ₜ=
+ βₜ(1-ᾱₜ₋₁)/(1-ᾱₜ).</strong></p>
+<p>β̃ₜ 是后验方差，不是 βₜ；标准差为 √β̃ₜ。t=1 时给定 x₀ 的后验退化，单独处理重建端点。</p>
+<h3>4.2 Learn the Reverse Process</h3>
+<p>推理时 x₀ 未知，设：
+p_θ(xₜ₋₁|xₜ)=N(μ_θ(xₜ,t),σₜ²I).</p>
+<p>常用设定：t≥2 时 σₜ²=β̃ₜ。协方差相同则：
+Dₖₗ(q||p_θ)=||μ_q-μ_θ||²/(2σₜ²).</p>
+<p>故学习反向分布可化为加权回归。</p>
+<p>三种等价均值参数化：
+(1) Directly predict μ_θ.
+(2) Predict clean sample x̂₀.
+(3) Predict cumulative noise ε_θ.</p>
+<h3>4.3 Predict x₀</h3>
+<p>定义
+At=√αₜ(1-ᾱₜ₋₁)/(1-ᾱₜ),
+Bt=√ᾱₜ₋₁βₜ/(1-ᾱₜ).</p>
+<p>μ_q=At xₜ+Bt x₀；令 μ_θ=At xₜ+Bt x̂_θ(xₜ,t)。</p>
+<p>于是：
+μ_q-μ_θ=Bt(x₀-x̂_θ).
+KL=Bt²/(2σₜ²)||x₀-x̂_θ||².</p>
+<p>加权 x₀ 预测损失：
+L=E[w_t||x₀-x̂_θ||²],
+w_t=βₜ² ᾱₜ₋₁/
+ [2σₜ²(1-ᾱₜ)²].
+简化训练可省略随时间步变化的权重。</p>
+<hr /></article><article class="column" id="c2"><h2>5. DDPM — NOISE PREDICTION</h2>
+<h3>5.1 Convert μ_q to Noise Form</h3>
+<p>前向反解：<strong>x₀=(xₜ-√(1-ᾱₜ)ε)/√ᾱₜ.</strong>
+关键化简：<code>ᾱₜ=αₜᾱₜ₋₁ ⇒ √ᾱₜ₋₁/√ᾱₜ=1/√αₜ</code>。
+代入 μ_q 并合并 xₜ 项：
+<strong>μ_q=(1/√αₜ)
+ [xₜ-βₜ ε/√(1-ᾱₜ)].</strong>
+将真实 ε 换成 ε_θ：
+<strong>μ_θ=(1/√αₜ)
+ [xₜ-βₜ ε_θ(xₜ,t)/√(1-ᾱₜ)].</strong></p>
+<h3>5.2 Derive Noise-Prediction MSE</h3>
+<p>同协方差高斯 KL：
+Dₖₗ(q||p_θ)=||μ_q-μ_θ||²/(2σₜ²).</p>
+<p>均值差：
+μ_q-μ_θ=βₜ(ε_θ-ε)/
+ [√αₜ √(1-ᾱₜ)].</p>
+<p>因此：
+<strong>Dₖₗ(q||p_θ)=
+ βₜ²/[2σₜ² αₜ(1-ᾱₜ)]
+ ×||ε-ε_θ(xₜ,t)||².</strong></p>
+<p>ELBO 一致性项即加权噪声预测 MSE。</p>
+<p>简化 DDPM 目标去掉随时间步变化的权重：
+<strong>Lsimple=E_(x₀,t,ε)[||ε-ε_θ(xₜ,t)||²].</strong></p>
+<p>其中：
+x₀~pdata; t~Uniform{1,...,T};
+ε~N(0,I);
+xₜ=√ᾱₜ x₀+√(1-ᾱₜ)ε.</p>
+<h3>5.3 Training Algorithm</h3>
+<p>Repeat until convergence:
+1. Sample clean x₀ from dataset.
+2. Sample timestep t uniformly.
+3. Sample standard Gaussian noise ε.
+4. Construct xₜ directly via closed-form forward equation.
+5. Predict ε_θ(xₜ,t).
+6. Minimize ||ε-ε_θ(xₜ,t)||² using gradient descent.</p>
+<p>Only ONE shared network is trained for different noise levels.
+Condition on t because noise level and signal-to-noise ratio depend on timestep.
+The sampled forward noise is known during training, providing the target.</p>
+<h3>5.4 DDPM Inference / Sampling Algorithm</h3>
+<p>Start xT~N(0,I).
+For t=T,T-1,...,1:
+1. Predict ε̂=ε_θ(xₜ,t).
+2. Compute μ_θ from predicted noise.
+3. Sample fresh z~N(0,I) for t&gt;1.
+4. Update:</p>
+<p><strong>xₜ₋₁=
+ (1/√αₜ)[xₜ-βₜ ε̂/√(1-ᾱₜ)]
+ +σₜ z.</strong></p>
+<p>Usually set z=0 in final step t=1.
+σₜ is sampling standard deviation, not variance.
+One variance choice: σₜ²=β̃ₜ.</p>
+<p>Equivalent clean-image form:
+x̂₀=(xₜ-√(1-ᾱₜ)ε̂)/√ᾱₜ.
+xₜ₋₁=At xₜ+Bt x̂₀+σₜ z.</p>
+<p>Training predicts noise in a directly generated xₜ. Inference starts from pure noise and repeatedly denoises. DDPM is generally stochastic and needs many reverse steps.</p>
+<hr />
+<h2>6. DDIM</h2>
+<p>DDPM requires many sequential denoising steps.
+DDIM constructs an alternative, generally non-Markovian forward joint distribution with the SAME one-timestep marginals:
+q(xₜ|x₀)=N(√ᾱₜ x₀,(1-ᾱₜ)I).</p>
+<p>Same marginals allow reuse of the DDPM noise-prediction network. DDIM permits deterministic sampling and skipping timesteps.</p>
+<h3>6.1 Derive Deterministic DDIM</h3>
+<p>当前步 t：
+xₜ=√ᾱₜ x₀+√(1-ᾱₜ)ε.</p>
+<p>早先步 s&lt;t 使用同一 ε：
+xs=√ᾱₛ x₀+√(1-ᾱₛ)ε.</p>
+<p>反解：
+ε=(xₜ-√ᾱₜ x₀)/√(1-ᾱₜ).</p>
+<p>代入：
+xs=√ᾱₛ x₀
+ +√(1-ᾱₛ)
+  [(xₜ-√ᾱₜ x₀)/√(1-ᾱₜ)].</p>
+<p>推理时 x₀、ε 未知；预测 ε̂=ε_θ(xₜ,t)，反推干净样本：
+<strong>x̂₀=(xₜ-√(1-ᾱₜ)ε̂)/√ᾱₜ.</strong></p>
+<p>确定性 DDIM 更新：
+<strong>xs=√ᾱₛ x̂₀+√(1-ᾱₛ)ε̂.</strong></p>
+<p>相邻步取 s=t-1；加速采样取 s&lt;t-1.</p>
+<h3>6.2 General DDIM Transition &amp; Marginal Proof</h3>
+<p>加入独立噪声 z~N(0,I)：
+xs=√ᾱₛ x₀
+ +√(1-ᾱₛ-σ²)ε+σz,
+其中
+ε=(xₜ-√ᾱₜ x₀)/√(1-ᾱₜ).</p>
+<p>给定 xₜ,x₀，ε 已知：
+qσ(xs|xₜ,x₀)=N(
+ √ᾱₛ x₀+
+ √(1-ᾱₛ-σ²)
+ ×(xₜ-√ᾱₜ x₀)/√(1-ᾱₜ),
+ σ²I).</p>
+<p>约束：0≤σ²≤1-ᾱₛ。</p>
+<p>仅给定 x₀ 时，ε,z 独立且均服从 N(0,I)。</p>
+<p>E[xs|x₀]=√ᾱₛ x₀.
+Cov(xs|x₀)=(1-ᾱₛ-σ²)I+σ²I
+=(1-ᾱₛ)I.</p>
+<p>独立高斯相加仍为高斯：
+<strong>qσ(xs|x₀)=N(√ᾱₛ x₀,(1-ᾱₛ)I).</strong></p>
+<p>改变条件转移后，目标边缘分布 q(xₛ|x₀) 保持不变。</p>
+<h3>6.3 General DDIM Inference Formula</h3>
+<p>用网络估计代替真实 ε、x₀。
+<strong>xs=√ᾱₛ x̂₀
+ +√(1-ᾱₛ-σ²)ε_θ(xₜ,t)+σz.</strong></p>
+<p>三项：预测干净信号；预测噪声方向；新采样噪声。</p>
+<p>σ=0 表示确定性 DDIM（ε_θ 仍非零）；固定 xT 和确定网络时，输出固定。</p>
+<p>常用随机性设定：
+σ²=η_DDIM² × [(1-ᾱₛ)/(1-ᾱₜ)]
+             × [1-ᾱₜ/ᾱₛ].
+η_DDIM=0：确定性；η_DDIM=1 且相邻步：按 DDPM 后验方差采样。</p>
+<h3>6.4 DDPM vs DDIM</h3>
+<p>DDPM learns to reverse a fixed Markov noising process using stochastic Gaussian transitions. DDIM preserves the same forward marginal distributions but changes the joint/transition structure, allowing deterministic or stochastic reverse sampling and larger timestep jumps. Both can use the same trained noise-prediction network. DDIM can reduce the number of network evaluations by using a shorter sampling trajectory.</p>
+<hr />
+<h2>7. EXERCISE 4</h2>
+<p>Given:
+q(xₜ|xₜ₋₁)=N(√αₜ xₜ₋₁,βₜ I),
+αₜ=1-βₜ; ᾱₜ=Π(s=1..t)αₛ.</p>
+<h3>(a)</h3>
+<p>By substituting the forward updates, derive the mean and covariance of q(x₂|x₀), assuming independent standard Gaussian noise at steps 1 and 2.</p>
+<p><strong>Answer｜代入：</strong>
+x₁=√α₁x₀+√β₁ε₁；x₂=√α₂x₁+√β₂ε₂。
+x₂=√(α₁α₂)x₀+√(α₂β₁)ε₁+√β₂ε₂.
+均值：E[x₂|x₀]=√(α₁α₂)x₀=√ᾱ₂x₀；方差：Cov(x₂|x₀)=α₂β₁I+β₂I=[α₂(1-α₁)+(1-α₂)]I=(1-ᾱ₂)I（独立高斯相加）。
+<strong>q(x₂|x₀)=N(√ᾱ₂ x₀,(1-ᾱ₂)I).</strong></p>
+<h3>(b)</h3>
+<p>一维例：
+ᾱₜ=0.36, ᾱₜ₋₁=0.64,
+xₜ=1.2, predicted noise ε_θ(xₜ,t)=0.5.
+求 x̂₀ 及采样噪声为零时的 DDIM 更新 x̂ₜ₋₁。</p>
+<p><strong>Answer｜①反推 x̂₀：</strong> <code>x̂₀=(1.2-0.8×0.5)/0.6=4/3</code>；<strong>②代入 DDIM（σₜ=0）：</strong> <code>x̂ₜ₋₁=0.8×4/3+0.6×0.5=16/15+3/10=41/30≈1.3667</code>。
+物理意义：σₜ=0 去掉新采样项 σₜz，保留预测噪声 ε_θ。</p>
+<h3>(c)</h3>
+<p>Write standard noise-prediction MSE training objective, including sampled timestep. Explain why diffusion model is conditioned on t.</p>
+<p><strong>Answer:</strong>
+Sample x₀~pdata,
+t~Uniform{1,...,T}, ε~N(0,I).
+xₜ=√ᾱₜ x₀+√(1-ᾱₜ)ε.</p>
+<p><strong>Lsimple(θ)=E_(x₀,t,ε)
+[||ε-ε_θ(√ᾱₜ x₀+√(1-ᾱₜ)ε,t)||²].</strong></p>
+<p>The timestep determines the amount of added noise and the signal-to-noise ratio. Different noise levels require different denoising behavior. Conditioning on t allows one shared network to predict noise across all timesteps.</p>
+<hr />
+<h2>8. ADDITIONAL SHORT ANSWERS</h2>
+<p><strong>Latent Diffusion:</strong> Instead of diffusing image pixels, use encoder E to compress x into z=E(x), apply diffusion/denoising in latent space, then reconstruct xhat=D(z). Reduces computational cost. Cross-attention allows conditioning on text or other inputs.</p>
+<p><strong>VAE vs DDPM:</strong> VAE uses a learned approximate posterior and a probabilistic decoder, generating samples through a latent code. DDPM defines a fixed gradual noising process and learns multiple reverse denoising transitions. Both use variational objectives.</p>
+<p><strong>VQ-VAE:</strong> A discrete codebook {e₁,...,eK}. Encoder output E(x) is quantized to nearest code:
+k=argminᵢ ||E(x)-ei||², zq=ek.
+Decoder reconstructs D(ek).
+Loss:
+L=||x-D(ek)||²
+ +||sg[E(x)]-ek||²
+ +β||E(x)-sg[ek]||².
+sg=stop-gradient.
+Reconstruction trains decoder/encoder via straight-through estimator.
+Codebook loss moves embeddings toward encoder outputs.
+Commitment loss encourages encoder outputs to stay close to chosen codes.
+Straight-through estimator copies decoder-side gradients through the non-differentiable quantization operation.</p></article></div></section><section class="sheet" id="page2"><header class="sheet-head">AIMS5710 QUIZ 2 — VAE, DDPM &amp; DDIM<small>Mathematical Derivations / English Answers / Worked Examples · 2 / 2</small></header><div class="columns"><article class="column" id="c3"><p><strong>Why condition on timestep?</strong>
+Noise magnitude and signal-to-noise ratio change with time. SNR_t=ᾱₜ/(1-ᾱₜ).</p>
+<p><strong>Why predict noise instead of x₀?</strong>
+The clean-sample estimate and noise estimate can be converted into each other using the forward equation. Noise prediction provides a simple supervised MSE target.</p>
+<p><strong>Why is the reverse process learned?</strong>
+During inference the original clean sample x₀ is unavailable. Although q(xₜ₋₁|xₜ,x₀) is analytic, the unconditional-on-x₀ reverse transition must be approximated.</p>
+<p><strong>Why Gaussian?</strong>
+Independent Gaussian noises combine analytically, allowing closed-form forward marginals, posterior distributions and KL calculations.</p>
+<p><strong>Why ELBO?</strong>
+Direct marginal likelihood computation integrates over latent variables and is generally intractable. ELBO provides a tractable lower bound for optimization.</p>
+<hr />
+<h2>9. SCALAR DYNAMIC TANH (PRACTICE EXERCISE 3)</h2>
+<p>y=γ tanh(αx)+β; J=½(y-1)².
+Let u=αx, h=tanh(u), g=y-1.</p>
+<p>dJ/dy=g; dh/du=1-h².
+dJ/dx=g γ(1-h²)α.
+dJ/dα=g γ(1-h²)x.
+dJ/dβ=g.
+dJ/dγ=g h.</p>
+<p>Given x=0, α=1, γ=2, β=0:
+u=0,h=0,y=0,J=½,g=-1.
+dJ/dx=-2; dJ/dα=0; dJ/dβ=-1.
+dJ/dα=0 because du/dα=x=0, while du/dx=α=1.</p>
+<h2>10. LLM BASICS &amp; TOKENIZATION (BERT / T5 / GPT)</h2>
+<h3>10.1 Subword Tokenization（练习 1e：大词表与 rare words / OOV）</h3>
+<p><strong>为何用 Subword？</strong> Word-level 词表膨胀且生僻词可能变 <code>[UNK]</code>；Char-level 序列过长；Subword 将生僻词拆分，同时保留高频词。</p>
+<p><strong>同一语料</strong>（<code>hug:10, pug:5, pun:12, bun:4, hugs:5</code>）：
+- <strong>BPE（GPT / RoBERTa / BART）</strong>：每轮合并语料中相邻 pair 的加权总频次最高者。<code>(u,g)</code> 出现 <code>10+5+5=20</code> 次，先合成 <code>ug</code>；更新计数后 <code>(u,n)</code> 为 16 次，再合并 <code>un</code>；随后 <code>h+ug→hug</code>。Pre-tokenization 用 <code>Ġ</code> 表示空格；推理按训练得到的 merge rules 顺序合并。
+- <strong>WordPiece（BERT）</strong>：词内 continuation token 加 <code>##</code>；按似然分数而非绝对频次选 pair：<code>score=freq(pair)/(freq(first)×freq(second))</code>。虽然 <code>(##u,##g)</code> 出现 20 次，但 <code>##u</code> 频次高、分母大，故先合 <code>##g+##s→##gs</code>，再合 <code>h+##u→hu</code>。推理用最长 subword 匹配，如 <code>bugs→[b, ##u, ##gs]</code>；若任一片段无法匹配，整词输出 <code>[UNK]</code>，如 <code>bums→[UNK]</code>。</p>
+<h3>10.2 三大架构与代表模型</h3>
+<p><strong>BERT｜Encoder-only；双向 Autoencoding；Pretrain-Finetune。</strong> 输入为 <code>Token + Segment(E_A/E_B) + Position</code> 相加；<code>[CLS]</code> 放开头做分类，<code>[SEP]</code> 分句；词表 30k，max length 512。Base：<code>L=12,H=768,A=12</code>（110M）；Large：<code>24,1024,16</code>（340M）；<code>FFN=4H</code>。<strong>MLM</strong> 抽 15% token：80% 替 <code>[MASK]</code>、10% 换随机词、10% 保持原样（实际随机替换 1.5%，缓解预训练有 <code>[MASK]</code>、微调时没有的差异）。<strong>NSP</strong>：50% IsNext / 50% NotNext，用 <code>[CLS]</code> 二分类（辅助 QA/NLI）。</p>
+<p><strong>10.2（续）</strong></p>
+<p><strong>T5｜Encoder-Decoder；双向编码 + Masked 解码；Text-to-Text。</strong> 连回归（如 STS-B <code>[1,5]</code>、步长 <code>0.2</code>）也输出文本数字。消融实验中 BERT-style 目标优于 Prefix LM / Deshuffling；破损策略选 Replace spans：连续词替换为哨兵符（如 <code>Thank you &lt;X&gt; ... &lt;Y&gt; week.</code>），target 只重建 <code>&lt;X&gt; for inviting &lt;Y&gt; last &lt;Z&gt;</code>。<strong>C4 清洗</strong>：去非标点结尾、少于 5 句的页面、脏词、<code>Javascript</code> / <code>lorem ipsum</code> / <code>{</code> 代码页，并按 3-sentence span 去重。</p>
+<p><strong>GPT｜Decoder-only；单向自回归（AR）；Generative。</strong> <strong>GPT-1</strong>：预训练 <code>L₁=Σlog P(uᵢ|uᵢ₋ₖ…uᵢ₋₁)</code>；微调用末 token <code>hₗᵐ</code> 计算 <code>L₂</code>，联合 <code>L₃=L₂+λL₁</code>（<code>λ=0.5</code>）保留生成能力；GELU；只微调 <code>W_y</code> 和分隔符。<strong>GPT-2</strong>：任务条件 <code>p(out|in;task)</code> 做 zero-shot（<code>Q:…A:</code>、<code>TL;DR:</code>、<code>=</code>）；采用 Pre-LN、末端 LN、残差初始化乘 <code>1/√N</code>（N 为残差层数）；词表 50,257、context 1024、WebText（去 Wikipedia）。<strong>GPT-3（175B）</strong>：In-Context Learning（ICL）零/单/少样本，全程无梯度更新；跨拼接示例隐式推断共享 latent concept。<strong>InstructGPT / ChatGPT（RLHF 三步）</strong>：①SFT（40 位标注员：Plain / Few-shot / User-based）→②RM（人类排序多个输出，如 <code>D&gt;C&gt;A=B</code>，训练奖励模型）→③PPO（用 RM 分数更新策略；PPO-ptx 混入预训练以防退化）。RLHF 几乎不注入新知识（标注数据有限），主要激发已有能力并对齐偏好（礼貌、无害）。</p>
+<h3>10.3 LLM 知识、Scaling Laws 与推理增强</h3>
+<ul>
+<li><strong>知识存在哪？（FFN Key-Value Memories）</strong>：约 1/3 Transformer 参数在 MHA（建模词/知识关系），约 2/3 在 FFN。世界知识主要在中高层 FFN 权重：第 1 层 FC 作 Key、激活知识神经元；第 2 层 FC 作 Value、聚合输出。底层 FFN 偏词句模式；BERT 学语言知识约需 10M–100M 词。改知识：溯源改数据重训（慢）/构造微调集/定位后直接改权重（ROME / MEMIT）。</li>
+<li><strong>Scaling Laws 与涌现</strong>：算力增 <code>10×</code>：OpenAI（2020）建议 Params <code>×5.5</code>、Data <code>×1.8</code>（早停减少 epochs）；DeepMind Chinchilla（2022）Params 和 Data 各 <code>×3.3</code>。Emergent ability：参数跨过阈值后，部分任务性能突然上升。</li>
+<li><strong>推理增强两路</strong>：①训练时增加 Code 数据（<code>code-davinci-002</code> 比 GPT-3 提升 20–50%）；②Prompting：Zero-shot CoT 先加 <code>Let's think step by step</code>，再加 <code>Therefore, the answer (arabic numerals) is</code> 提取答案；Few-shot CoT；Self-Consistency（采样多条 CoT，按边缘概率/多数投票取代 Greedy decode）；Divide &amp; Conquer（先问 <code>To solve X, we need to first solve:</code>，拆解并拼接子答案）。</li>
+</ul>
+<h2>11. TRANSFORMER &amp; ViT</h2>
+<h3>11.1 从 RNN Seq2Seq 到 Transformer</h3>
+<ul>
+<li><strong>为何淘汰传统 RNN Seq2Seq？</strong> Conventional seq2seq compresses the entire sequence into a fixed-length context vector, which <strong>forgets early parts of long sentences</strong>; moreover, sequential hidden-state recurrence prevents parallelization across tokens.</li>
+<li><strong>老 Attention vs Transformer QKV：</strong> Bahdanau (2015) additive attention computes <code>c_t=Σ_i α_{t,i}h_i</code> using the <strong>same</strong> bi-RNN states <code>h_i</code> for both similarity and aggregation. Transformer <strong>separates roles</strong> via learned linear projections: <code>Q,K</code> compute pairwise similarity matching while <code>V</code> carries content to be aggregated.</li>
+<li><strong>5 种对齐打分函数：</strong> Cosine <code>cos(s,h)</code>；Concat/Additive <code>W₁ tanh(W₂[s;h])</code>；<strong>General <code>sᵀWh</code></strong>；Dot <code>sᵀh</code>；Scaled Dot <code>QKᵀ/√dₖ</code>。</li>
+<li><strong>为何除以 √dₖ？（八股）</strong> When <code>dₖ</code> is large, dot products grow large in magnitude and push <strong>softmax into saturation regions with extremely small gradients</strong>; scaling by <code>1/√dₖ</code> stabilizes variance at 1.</li>
+<li><strong>为何用 MHA？</strong> MHA projects <code>Q,K,V</code> into <code>h</code> subspaces (<code>d/h</code> each, e.g., <code>h=8</code>) using <strong>different learned projections</strong>, allowing the model to jointly attend to different types of relationships/subspaces in parallel before concatenating and projecting via <code>Wᴼ</code>.</li>
+<li><strong>三种 Attention：</strong> ① <strong>Encoder Self-Attn</strong>（双向无掩码，<code>Q,K,V</code> 同源）；② <strong>Decoder Masked Self-Attn</strong>（加 <strong>Causal Mask</strong> 把未来位置 <code>Sᵢⱼ (j&gt;i)</code> 置 <code>−∞</code>，因 <code>e^(−∞)=0</code>，防止偷看未来 token）；③ <strong>Cross-Attn</strong>（Decoder 出 <code>Q</code>，Encoder 最终输出提供 <code>K,V</code>；LDM 中图像潜变量出 <code>Q</code>，文本条件如 CLIP 出 <code>K,V</code>）。</li>
+<li><strong>Pre-LN vs Post-LN &amp; 4 种 Norm：</strong> 原始 Transformer 用 Post-LN <code>LN(x+Sub(x))</code> + FFN (<strong>ReLU</strong>)。<strong>Pre-LN</strong> puts LayerNorm <strong>before</strong> attention/FFN sublayers, keeping the residual highway clean and stabilizing gradient flow. <strong>BatchNorm</strong> normalizes across <code>(N,H,W)</code> per channel (depends on mini-batch size, poor for sequences); <strong>LayerNorm</strong> normalizes across all neurons <code>(C,H,W)</code> of a <strong>single sample</strong> (batch-size independent). <em>(InstanceNorm 仅单样本单通道 <code>(H,W)</code>；GroupNorm 单样本一组通道。)</em></li>
+<li><strong>Positional Encoding (PE)：</strong> Added (<code>+</code>, not concatenated) to input embeddings because self-attention is permutation-agnostic (<em>"Do you like apple"</em> vs <em>"You do like apple"</em>). <code>PE(pos,2i)=sin(pos/10000^(2i/d))</code>, <code>PE(pos,2i+1)=cos(pos/10000^(2i/d))</code>.</li>
+</ul></article><article class="column" id="c4"><h3>11.2 ViT 与视觉变体</h3>
+<ul>
+<li><strong>结构 &amp; 算术：</strong> Image <code>(H×W×3)</code> → split into <code>P×P</code> (<code>16×16</code>) patches → flatten (<code>P²·3</code>, e.g., <code>768-d</code>) &amp; linear projection + pos embedding + prepend learnable <strong><code>[cls]</code> token</strong> → <strong>Transformer Encoder only (Pre-LN)</strong> → MLP head on <code>[cls]</code> only. <strong>Token 总数</strong> <code>=(H/P)(W/P)+1</code>（如 <code>224×224, P=16 ⇒ 14²+1=197</code>；<code>QKᵀ</code> 为 <code>197×197</code>）。</li>
+<li><strong>优缺点：</strong> <em>Pros:</em> <strong>Global receptive field</strong> captures long-range dependencies; scales strongly with data/model size; <strong>matrix multiplication is more hardware-friendly than CONV</strong> (runs/trains faster than CNNs at equal FLOPs). <em>Cons:</em> Lacks CNN inductive bias (locality/translation equivariance), thus <strong>requires massive datasets</strong> for pretraining and is costly on high-res inputs (<code>O(N²)</code>).</li>
+<li><strong>改进家族：</strong></li>
+<li><strong>DeiT:</strong> Uses <strong>knowledge distillation</strong> (CNN teacher → ViT student) to train data-efficiently without huge pretraining datasets, and supports unlabeled semi-supervised training.</li>
+<li><strong>Swin Transformer:</strong> Introduces a <strong>hierarchical pyramid</strong> (window merging shrinks resolution for dense detection/seg) and <strong>shifted window attention</strong> (<code>W-MSA</code> local + <code>SW-MSA</code> cross-window), reducing quadratic complexity to linear.</li>
+<li><strong>PVT:</strong> Combines a <strong>feature pyramid</strong> with <strong>sparse attention</strong> (shrinking K/V spatial resolution) for high-res dense prediction.</li>
+<li><strong>MLP-Mixer:</strong> Replaces self-attention with <strong>token-mixing MLPs</strong> across patches (requires large-scale pretraining).</li>
+<li><strong>SETR:</strong> Treats semantic segmentation as seq2seq using a Transformer encoder <strong>without downsampling</strong> to capture global context, then upsamples to masks.</li>
+<li><strong>CLIP:</strong> Trains image &amp; text encoders jointly via <strong>contrastive learning</strong> on web image-text pairs (maximizing diagonal similarity), achieving strong <strong>zero-shot</strong> visual transfer.</li>
+</ul>
+<h2>12. OBJECT DETECTION</h2>
+<ul>
+<li><strong>指标与后处理：</strong><code>IoU = |A∩B|/|A∪B|</code>；<strong>GIoU:</strong> <code>GIoU = IoU − |C∖(A∪B)|/|C|</code>, <code>L_GIoU = 1−GIoU</code> (<em>Why GIoU?</em> Still provides gradients by shrinking the enclosing box C even when boxes do not overlap). <code>Precision = TP/(TP+FP)</code>, <code>Recall = TP/(TP+FN)</code>. Interpolated AP takes max precision to the right; COCO <code>AP[.5:.95]</code> averages over 10 IoU thresholds (0.5:0.05:0.95) &amp; 80 classes. <strong>NMS</strong> (per class independently): Keeps the highest-scoring box and suppresses overlapping boxes with <code>IoU ≥ N_t</code> to remove duplicate detections; <strong>Soft-NMS</strong> decays scores of overlapping boxes instead of hard deletion.</li>
+<li><strong>Two-Stage 演进链（先粗筛再精修）：</strong></li>
+<li><strong>R-CNN:</strong> Uses fixed Selective Search (~2k proposals) and runs CNN independently on each cropped region (very slow ~47s/img, not end-to-end).</li>
+<li><strong>Fast R-CNN:</strong> Runs CNN once on the whole image and extracts features via <strong>RoI Pooling</strong> (+ Smooth L1 loss). <em>Two remaining bottlenecks:</em> (1) proposals still come from fixed non-learnable SS; (2) RoI Pooling <strong>quantizes RoI coordinates</strong>, causing misalignment/inaccurate pooled features.</li>
+<li><strong>Faster R-CNN:</strong> Introduces <strong>RPN</strong> with <code>k=9</code> anchor boxes (3 scales × 3 ratios → <code>2k=18</code> objectness scores, <code>4k=36</code> reg offsets) sharing backbone features for end-to-end proposal generation.</li>
+<li><strong>三大补丁：</strong>① <strong>RoI Align</strong> replaces RoI Pooling with <strong>bilinear interpolation</strong> to eliminate coordinate quantization error; ② <strong>FPN</strong> fuses upsampled deep semantic maps with shallow high-res maps via lateral skip connections so <strong>small objects</strong> (which vanish below 1 pixel at <code>1/32</code> stride) are detected on high-res levels: <code>k=⌊4+log₂(√(wh)/224)⌋</code>; ③ <strong>Mask R-CNN</strong> adds a parallel instance mask branch using RoI Align.</li>
+<li><strong>One-Stage 演进链（一步到位但被背景淹没）：</strong></li>
+<li><strong>YOLO &amp; SSD:</strong> Skip proposal generation and predict boxes/classes directly on grids/multi-scale feature maps (fast; SSD uses multi-scale maps without FPN; YOLO uses <code>S×S</code> grid where the predictor with highest GT IoU is responsible). <em>Core bottleneck:</em> severe <strong>foreground-background class imbalance</strong>—vast numbers of <strong>easy negatives</strong> overwhelm training signals.</li>
+<li><strong>OHEM &amp; Focal Loss:</strong> OHEM forward-passes all RoIs and selects highest-loss hard examples (with NMS deduplication). <strong>Focal Loss</strong> <code>−α(1−p)^γ log(p)</code> (<code>γ&gt;1</code>) <strong>downweights well-classified easy negatives</strong> so training focuses on hard examples.</li>
+<li><strong>FCOS (Anchor-free):</strong> Eliminates anchor hyperparameters; regresses distances <code>(l*,t*,r*,b*)</code> from each inside pixel to box edges, assigns scales via max-distance bounds <code>m_i</code>, and multiplies class score by <code>centerness*</code> <code>=√([min(l*,r*)/max(l*,r*)]·[min(t*,b*)/max(t*,b*)])</code> to suppress low-quality edge predictions.</li>
+<li><strong>DETR（Transformer 终结 Anchor 与 NMS）：</strong>Casts detection as direct <strong>set prediction</strong>, abandoning hand-designed anchors and <strong>NMS</strong> post-processing. Uses CNN + 2D PE → Transformer Encoder → Decoder, which decodes <code>N</code> learnable <strong>object queries in parallel</strong> (with <code>∅</code> background class), trained end-to-end via <strong>Hungarian bipartite matching</strong> (1-to-1 assignment) with class + GIoU + L1 box loss.</li>
+</ul></article></div></section><script>
+function checkFit(){const cols=[...document.querySelectorAll('.column')];cols.forEach(c=>c.classList.remove('overflow'));const over=cols.filter(c=>c.scrollHeight>c.clientHeight+2);document.getElementById('fit').textContent=over.length?('Content overflows: '+over.map(x=>x.id).join(', ')):'2-page layout fit check passed';over.forEach(x=>x.classList.add('overflow'));}
+function reflowColumns(){
+ const cols=[...document.querySelectorAll('.column')],units=[];let pending=[];
+ const makeUnit=nodes=>{if(!nodes.length)return;const box=document.createElement('div');box.className='flow-unit';nodes.forEach(n=>box.appendChild(n));units.push(box);};
+ for(const col of cols){for(const node of [...col.childNodes]){
+  if(node.nodeType!==1){if(node.nodeType===3&&node.textContent.trim())pending.push(node);continue;}
+  const tag=node.tagName;
+  if(tag==='H2'||tag==='H3'){pending.push(node);continue;}
+  if(tag==='P'&&node.textContent.trim()==='10.2（续）'){pending.push(node);continue;}
+  if(tag==='UL'||tag==='OL'){
+   const items=[...node.children].filter(x=>x.tagName==='LI');
+   if(!items.length){pending.push(node);makeUnit(pending);pending=[];continue;}
+   items.forEach((li,i)=>{const list=node.cloneNode(false);if(tag==='OL'&&i>0)list.setAttribute('start',String(Number(node.getAttribute('start')||1)+i));list.style.margin='0 0 .12mm 3mm';list.style.paddingLeft='2.4mm';list.appendChild(li);const nodes=i===0?[...pending,list]:[list];if(i===0)pending=[];makeUnit(nodes);});
+   continue;
+  }
+  if(tag==='HR'){node.remove();continue;}
+  pending.push(node);makeUnit(pending);pending=[];
+ }}
+ if(pending.length)makeUnit(pending);
+ cols.forEach(c=>c.replaceChildren());let ci=0;
+ for(const unit of units){let placed=false;while(ci<cols.length){cols[ci].appendChild(unit);if(cols[ci].scrollHeight<=cols[ci].clientHeight+2){placed=true;break;}cols[ci].removeChild(unit);ci++;}if(!placed)cols[cols.length-1].appendChild(unit);}
+}
+window.addEventListener('load',()=>{const fonts=document.fonts?.ready||Promise.resolve();fonts.then(()=>requestAnimationFrame(()=>{reflowColumns();requestAnimationFrame(checkFit);}));});
+</script></body></html>

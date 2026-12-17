@@ -1,0 +1,167 @@
+{{- $data := .Site.Data.job_search -}}
+{{- $jobs := $data.jobs | default slice -}}
+{{- $leads := $data.location_leads | default slice -}}
+{{- $coverage := $data.coverage | default slice -}}
+<section class="bv-page-hero bv-job-hunt__hero" aria-labelledby="job-hunt-title">
+  <div class="bv-page-hero__content">
+    <div>
+      <p class="bv-eyebrow">CAREER · AI COPILOT</p>
+      <h1 id="job-hunt-title">深圳 AI 岗位工作台</h1>
+      <p>优先展示 AI 应用、Agent、AI 后端与平台，再收 AI 数据工程和数据闭环；算法与模型研发也保留在库内，并单独排到较低搜索优先级。</p>
+    </div>
+    <div class="bv-job-hunt__hero-actions">
+      <button class="bv-button-link bv-job-hunt__button bv-job-hunt__button--primary" type="button" data-open-profile>设置求职偏好</button>
+      <button class="bv-button-link bv-job-hunt__button" type="button" data-open-add>添加岗位</button>
+    </div>
+  </div>
+  <div class="bv-job-hunt__notice" role="note">
+    <span class="bv-job-hunt__notice-mark" aria-hidden="true">i</span>
+    <span>已跟踪 {{ len $coverage }} 个企业与 AI 研发机构；收录 {{ len $jobs }} 条官网明确列出深圳的 AI 岗，另有 {{ len $leads }} 条职位或地点待核线索。查询于 {{ $data.verified_on }}。岗位会变化，投递前请复核详情页；画像和跟进进度只保存在此浏览器。</span>
+  </div>
+</section>
+
+<section class="bv-kpi-strip bv-job-hunt__metrics" aria-label="求职进度概览">
+  <article class="bv-card bv-kpi-card bv-job-hunt__metric">
+    <div class="bv-kpi-card__top"><span class="bv-kpi-card__label">官网岗位</span><span class="bv-badge bv-badge--info">深圳</span></div>
+    <div class="bv-kpi-card__value" data-metric="discovered">{{ len $jobs }}</div>
+    <div class="bv-kpi-card__note">来源已核，投递前复核批次和要求</div>
+  </article>
+  <article class="bv-card bv-kpi-card bv-job-hunt__metric">
+    <div class="bv-kpi-card__top"><span class="bv-kpi-card__label">已收藏</span><span class="bv-badge bv-badge--plan">待准备</span></div>
+    <div class="bv-kpi-card__value" data-metric="saved">0</div>
+    <div class="bv-kpi-card__note">保留想继续了解的岗位</div>
+  </article>
+  <article class="bv-card bv-kpi-card bv-job-hunt__metric">
+    <div class="bv-kpi-card__top"><span class="bv-kpi-card__label">已投递</span><span class="bv-badge bv-badge--active">跟进</span></div>
+    <div class="bv-kpi-card__value" data-metric="applied">0</div>
+    <div class="bv-kpi-card__note">记下时间、渠道和下一次跟进</div>
+  </article>
+  <article class="bv-card bv-kpi-card bv-job-hunt__metric">
+    <div class="bv-kpi-card__top"><span class="bv-kpi-card__label">面试 / Offer</span><span class="bv-badge bv-badge--success">进展</span></div>
+    <div class="bv-kpi-card__value" data-metric="interviews">0</div>
+    <div class="bv-kpi-card__note">面试中 <span data-metric="interview-count">0</span> · Offer <span data-metric="offer-count">0</span></div>
+  </article>
+</section>
+
+<div class="bv-job-hunt__grid">
+  <section class="bv-job-hunt__main" aria-label="岗位发现和跟踪">
+    <div class="bv-card bv-job-hunt__search-card">
+      <div class="bv-job-hunt__search-top">
+        <div>
+        <p class="bv-eyebrow">岗位发现 · P1 应用/Agent/平台 → P2 AI 数据 → P3 算法/模型</p>
+          <h2 class="bv-section-header__title">深圳官方岗位库</h2>
+        </div>
+        <button class="bv-job-hunt__text-button" type="button" data-copy-prompt>复制 AI 搜岗提示词</button>
+      </div>
+      <label class="bv-job-hunt__search-box">
+        <span class="bv-job-hunt__search-icon" aria-hidden="true">⌕</span>
+        <span class="bv-sr-only">搜索岗位、公司、技能或城市</span>
+        <input type="search" id="job-search-query" placeholder="搜索岗位、公司、技能或城市" autocomplete="off">
+        <kbd>⌘ K</kbd>
+      </label>
+      <div class="bv-job-hunt__filter-row">
+        <div class="bv-job-hunt__filters" role="group" aria-label="岗位筛选">
+          <button type="button" class="bv-job-hunt__filter is-active" data-filter="all" aria-pressed="true">全部岗位</button>
+          <button type="button" class="bv-job-hunt__filter" data-filter="recommended" aria-pressed="false">画像匹配</button>
+          <button type="button" class="bv-job-hunt__filter" data-filter="saved" aria-pressed="false">已收藏</button>
+          <button type="button" class="bv-job-hunt__filter" data-filter="applied" aria-pressed="false">已投递</button>
+        </div>
+        <span class="bv-job-hunt__result-count" data-result-count></span>
+      </div>
+      <div class="bv-job-hunt__job-list" id="job-list" aria-live="polite">
+        {{- range $jobs -}}
+          {{ partial "career/job-card.html" . }}
+        {{- end -}}
+      </div>
+      <div class="bv-empty bv-job-hunt__empty" data-empty-state hidden>
+        <strong>没有找到符合条件的岗位</strong>
+        <span>调整关键词或筛选条件，或者添加你从招聘官网找到的岗位。</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="bv-job-hunt__rail" aria-label="求职准备">
+    <section class="bv-card bv-job-hunt__profile-card">
+      <div class="bv-job-hunt__card-heading">
+        <div><p class="bv-eyebrow">你的方向</p><h2>求职画像</h2></div>
+        <button class="bv-job-hunt__icon-button" type="button" data-open-profile aria-label="编辑求职画像">编辑</button>
+      </div>
+      <p class="bv-job-hunt__profile-summary" data-profile-summary>本轮先按深圳搜岗；补充你的目标岗位和技能后再生成个人匹配结果。</p>
+      <div class="bv-job-hunt__chip-list" data-profile-chips></div>
+      <div class="bv-job-hunt__profile-foot"><span class="bv-job-hunt__status-dot"></span><span data-profile-status>仅使用本轮目标城市：深圳</span></div>
+    </section>
+
+    <section class="bv-card bv-job-hunt__follow-card">
+      <div class="bv-job-hunt__card-heading">
+        <div><p class="bv-eyebrow">NEXT ACTION</p><h2>下一步提醒</h2></div>
+        <span class="bv-badge bv-badge--outline" data-follow-count>0 项</span>
+      </div>
+      <div class="bv-job-hunt__follow-list" data-follow-list>
+        <div class="bv-job-hunt__follow-empty"><span aria-hidden="true">↗</span><p>收藏岗位或记录投递后，这里会提示你继续准备和跟进。</p></div>
+      </div>
+    </section>
+
+    <section class="bv-card bv-job-hunt__sources-card">
+      <div class="bv-job-hunt__card-heading">
+        <div><p class="bv-eyebrow">SOURCE CHECKLIST</p><h2>信息来源</h2></div>
+        <span class="bv-badge bv-badge--info">核实优先</span>
+      </div>
+      <ul class="bv-job-hunt__source-list">
+        <li><span class="bv-job-hunt__source-icon">01</span><span><strong>公司招聘官网</strong><small>确认岗位仍开放和投递截止时间</small></span></li>
+        <li><span class="bv-job-hunt__source-icon">02</span><span><strong>校招 / 实习公告</strong><small>关注批次、面向人群和到岗周期</small></span></li>
+        <li><span class="bv-job-hunt__source-icon">03</span><span><strong>岗位列表与公司招聘系统</strong><small>确认岗位仍开放、工作城市和招聘批次</small></span></li>
+      </ul>
+      <p class="bv-job-hunt__source-note">覆盖表跟踪 {{ len $coverage }} 个雇主与 AI 研发机构：已确认岗位、官网未查到、城市待核和入口待筛分开记录。另有 {{ len $leads }} 条待核线索已放在多表数据集的“地点待核”表中。</p>
+    </section>
+  </aside>
+</div>
+
+<dialog class="bv-job-hunt__dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
+  <form class="bv-job-hunt__dialog-form" id="profile-form" method="dialog">
+    <div class="bv-job-hunt__dialog-heading"><div><p class="bv-eyebrow">MATCHING PROFILE</p><h2 id="profile-dialog-title">设置求职偏好</h2></div><button type="button" class="bv-job-hunt__icon-button" data-close-dialog aria-label="关闭">关闭</button></div>
+    <p class="bv-job-hunt__dialog-copy">匹配结果基于你填写的关键词与岗位字段；它只是初筛，不能代替完整 JD 审核。</p>
+    <label class="bv-job-hunt__field"><span>目标岗位</span><input name="roles" placeholder="机器学习算法, LLM 应用算法"></label>
+    <label class="bv-job-hunt__field"><span>目标城市</span><input name="cities" placeholder="深圳"></label>
+    <label class="bv-job-hunt__field"><span>关注技能 / 领域</span><input name="skills" placeholder="Python, PyTorch, RAG"></label>
+    <label class="bv-job-hunt__field"><span>目标公司（可选）</span><input name="companies" placeholder="公司名 A, 公司名 B"></label>
+    <label class="bv-job-hunt__field"><span>求职阶段</span><select name="stage"><option>不限</option><option>实习</option><option>校招</option><option>社招</option><option>实习 / 校招</option></select></label>
+    <label class="bv-job-hunt__field"><span>个人经历摘要（可选）</span><textarea name="summary" rows="3" placeholder="写下你希望 AI 搜索和比较岗位时参考的项目、方向或时间安排。"></textarea></label>
+    <div class="bv-job-hunt__dialog-actions"><button type="button" class="bv-button-link bv-job-hunt__button" data-close-dialog>取消</button><button type="submit" class="bv-button-link bv-job-hunt__button bv-job-hunt__button--primary">保存画像</button></div>
+  </form>
+</dialog>
+
+<dialog class="bv-job-hunt__dialog" id="add-job-dialog" aria-labelledby="add-job-dialog-title">
+  <form class="bv-job-hunt__dialog-form" id="add-job-form" method="dialog">
+    <div class="bv-job-hunt__dialog-heading"><div><p class="bv-eyebrow">SAVE A JOB</p><h2 id="add-job-dialog-title">添加岗位</h2></div><button type="button" class="bv-job-hunt__icon-button" data-close-dialog aria-label="关闭">关闭</button></div>
+    <p class="bv-job-hunt__dialog-copy">录入招聘来源找到的岗位。链接仅在你点击查看时打开。</p>
+    <div class="bv-job-hunt__field-grid">
+      <label class="bv-job-hunt__field"><span>岗位名称</span><input name="title" required placeholder="机器学习算法实习生"></label>
+      <label class="bv-job-hunt__field"><span>公司</span><input name="company" required placeholder="公司名称"></label>
+    </div>
+    <div class="bv-job-hunt__field-grid">
+      <label class="bv-job-hunt__field"><span>城市</span><input name="city" placeholder="杭州"></label>
+      <label class="bv-job-hunt__field"><span>岗位类型</span><select name="workType"><option>实习</option><option>校招</option><option>社招</option></select></label>
+    </div>
+    <label class="bv-job-hunt__field"><span>原始 JD 链接（可选）</span><input name="sourceUrl" type="url" placeholder="https://..." inputmode="url"></label>
+    <label class="bv-job-hunt__field"><span>来源和备注</span><textarea name="summary" rows="3" placeholder="记录招聘官网、公众号、内推或平台来源，以及你想复核的条件。"></textarea></label>
+    <div class="bv-job-hunt__dialog-actions"><button type="button" class="bv-button-link bv-job-hunt__button" data-close-dialog>取消</button><button type="submit" class="bv-button-link bv-job-hunt__button bv-job-hunt__button--primary">保存并跟踪</button></div>
+  </form>
+</dialog>
+
+<dialog class="bv-job-hunt__dialog bv-job-hunt__dialog--detail" id="job-detail-dialog" aria-labelledby="job-detail-title">
+  <div class="bv-job-hunt__dialog-form">
+    <div class="bv-job-hunt__dialog-heading"><div><p class="bv-eyebrow" data-detail-company>岗位详情</p><h2 id="job-detail-title" data-detail-title></h2></div><button type="button" class="bv-job-hunt__icon-button" data-close-dialog aria-label="关闭">关闭</button></div>
+    <div class="bv-job-hunt__detail-meta" data-detail-meta></div>
+    <p class="bv-job-hunt__detail-summary" data-detail-summary></p>
+    <div class="bv-job-hunt__detail-fit"><strong>匹配说明</strong><p data-detail-fit></p></div>
+    <div class="bv-job-hunt__chip-list" data-detail-skills></div>
+    <p class="bv-job-hunt__detail-source" data-detail-source></p>
+    <div class="bv-job-hunt__dialog-actions"><button type="button" class="bv-button-link bv-job-hunt__button" data-close-dialog>完成</button><a class="bv-button-link bv-job-hunt__button bv-job-hunt__button--primary" data-detail-link target="_blank" rel="noopener noreferrer" hidden>打开原始 JD</a></div>
+  </div>
+</dialog>
+
+<div class="bv-job-hunt__toast" id="job-hunt-toast" role="status" aria-live="polite" hidden></div>
+<script type="application/json" id="job-search-seed">{{ $jobs | jsonify }}</script>
+<template id="job-card-template">
+  {{ partial "career/job-card.html" (dict "id" "template-job" "company" "公司" "title" "岗位名称" "search_priority" "P3" "job_category" "算法 / 模型与其他 AI 研发" "city" "城市" "work_type" "岗位类型" "official_update" "待核实" "source" "来源待确认" "source_url" "" "summary" "岗位摘要" "skills" (slice "技能标签") "fit" "完善求职画像后生成匹配理由。") }}
+</template>

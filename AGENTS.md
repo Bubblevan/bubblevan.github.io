@@ -64,5 +64,5 @@ Before finishing a UI task:
 - Hermes runtime config and installed skills live outside this repo.
 - Do not create repo-local Hermes runtime config under `.hermes/`; that path is ignored to avoid confusion.
 - Project-side adapter guidance belongs under `scripts/pkb/` or the relevant `docs/harness/` page; do not create a second `docs/pkb` knowledge tree without an explicit decision.
-- Capture-style requests should go through `python -m scripts.pkb.cli capture` or JSON drop files under `inbox/drop/<agent>/`.
+- General knowledge-base capture requests should go through `python -m scripts.pkb.cli capture` or JSON drop files under `inbox/drop/<agent>/`. Xiaohongshu note/profile archival follows `.agents/skills/xhs-public-note/SKILL.md`: use the user's existing Chrome session and preserve original text, local gallery images, and loaded discussion in a readable Markdown archive. Do not default to the older `scripts/tools/xhs_*_reader.py` utilities for this task.
 - Local image/OCR assistance should use the on-demand llama.cpp wrapper in `scripts/local-vision/describe-image.ps1` before adding any long-running vision service.

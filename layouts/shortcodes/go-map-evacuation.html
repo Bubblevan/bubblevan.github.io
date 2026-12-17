@@ -1,0 +1,21 @@
+<figure class="go-viz go-map go-evacuation" data-go-evacuation data-step="0" aria-labelledby="go-evacuation-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Incremental evacuation</p>
+      <h3 class="go-viz__title" id="go-evacuation-title">传统 Map 怎样渐进式迁移旧桶？</h3>
+      <p class="go-viz__desc">这里假设旧桶数量为 4（B=2）。双倍扩容后新桶数量为 8；旧桶 i 会按新增哈希位分流到 i 或 i+4。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-evacuation__rows" aria-live="polite">
+      <div class="go-evacuation__row"><span class="go-evacuation__label">旧桶数组</span><div class="go-evacuation__buckets" data-go-evac-old><span class="go-evacuation__bucket is-current">旧 B0</span><span class="go-evacuation__bucket">旧 B1</span><span class="go-evacuation__bucket">旧 B2</span><span class="go-evacuation__bucket">旧 B3</span></div></div>
+      <div class="go-evacuation__row"><span class="go-evacuation__label">新桶数组</span><div class="go-evacuation__buckets" data-go-evac-new><span class="go-evacuation__bucket">新 B0</span><span class="go-evacuation__bucket">新 B1</span><span class="go-evacuation__bucket">新 B2</span><span class="go-evacuation__bucket">新 B3</span><span class="go-evacuation__bucket">新 B4</span><span class="go-evacuation__bucket">新 B5</span><span class="go-evacuation__bucket">新 B6</span><span class="go-evacuation__bucket">新 B7</span></div></div>
+    </div>
+    <div class="go-viz__toolbar" style="margin-top:.85rem">
+      <button type="button" data-go-evac-action="prev" data-go-evac-prev disabled>上一步</button>
+      <button type="button" data-go-evac-action="next" data-go-evac-next>推进迁移</button>
+    </div>
+    <p class="go-map__status" data-go-evac-status aria-live="polite">先建立新桶数组并保留旧数组；此时数据尚未全部搬迁。</p>
+  </div>
+  <figcaption class="go-viz__footer">旧桶的迁移会随着后续写入和删除逐步推进。只读时，查找仍要分清哪些桶已经搬过。</figcaption>
+</figure>

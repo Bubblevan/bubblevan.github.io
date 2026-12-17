@@ -1,0 +1,5 @@
+{{- $component := .Get "component" | default "index" -}}
+{{- if eq .Ordinal 0 -}}
+  {{- partial "elasticsearch/assets.html" . -}}
+{{- end -}}
+{{- partial (printf "elasticsearch/labs/%s.html" $component) . -}}

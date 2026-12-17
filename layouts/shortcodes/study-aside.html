@@ -1,0 +1,4 @@
+<details class="study-aside" style="margin:1rem 0;padding:.7rem 1rem;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:14px;overflow-wrap:anywhere">
+<summary style="cursor:pointer;font-weight:600">{{ .Get 0 }}</summary>
+<div>{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+</details>

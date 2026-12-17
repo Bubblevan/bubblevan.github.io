@@ -1,0 +1,51 @@
+{{- $round := .Get "round" | default "final" -}}
+{{- $title := "最终综合费曼测试" -}}
+{{- $label := "LESSON 03 · FINAL REVIEW · SIX QUESTIONS" -}}
+{{- $lead := "第三讲的结尾同时复习前三讲。先用自己的话作答，再打开参考要点，并按每题的关键点手动自评。" -}}
+{{- $questions := slice
+  (dict "title" "完整架构与写入流程" "points" 15 "question" "解释 ES Index、Shard、Lucene Index、Segment、Inverted Index 之间的层级关系。然后描述新增一篇商品文档时，从协调节点、路由、Primary Shard、Replica Shard 到 ACK 的流程。" "key" "ES Index 是逻辑文档集合；它由 Shard 分片，每个 shard copy 内有独立的 Lucene Index，由多个 Segment 组成；Segment 内有倒排索引等结构。写入先到协调节点，按文档 ID/routing 找主分片，主分片执行操作并复制到 in-sync 副本，之后返回响应。")
+  (dict "title" "近实时搜索与持久化" "points" 25 "question" "一篇文档写入成功后，为什么普通搜索可能暂时查不到？请解释 Indexing Buffer、Refresh、Translog、Flush 和 Segment Merge。refresh=true 与 refresh=wait_for 有什么差别？" "key" "Refresh 让新 Segment 对搜索可见；它不是 Lucene commit。Translog 记录操作用于恢复；Flush 执行 Lucene commit 并滚动 Translog；Merge 在后台合并段。refresh=true 立即触发 refresh，refresh=wait_for 等待正常 refresh。写入 ACK、搜索可见和 commit 是不同时间点。")
+  (dict "title" "分布式搜索流程" "points" 15 "question" "假设商品数据分在三个 shard，用户要搜索“无线耳机”并按价格排序取前 10 件。请描述 Query Phase 与 Fetch Phase，并说明倒排索引、Doc Values、Stored Fields / `_source` 在哪一步发挥作用。" "key" "相关分片各自检索并评分候选；协调节点归并各分片的 top hits；Fetch 只取最终选中的文档。倒排索引找候选，Doc Values 支持价格排序，Stored Fields / `_source` 提供命中文档内容。")
+  (dict "title" "BM25 与 Agent Memory" "points" 20 "question" "倒排索引与 BM25 有什么区别？为什么 Agent Memory 同时需要 BM25 与 Dense Retrieval？为什么两路原始分数不宜直接相加，RRF 怎样帮助融合？" "key" "倒排索引是检索数据结构，BM25 是基于词频、稀有度和文档长度等因素的文本评分方法。BM25 擅长错误码等精确词项，Dense Retrieval 擅长措辞不同但语义相近的表达。分数尺度不同，可用 RRF 按排名融合。")
+  (dict "title" "MySQL 与 ES 数据一致性" "points" 20 "question" "商品价格从 899 改为 799，为什么直接双写可能不一致？请说明 Outbox + RocketMQ 和 Binlog + CDC 的基本流程。新版事件先到、旧版后到时怎样防回滚？结算时信谁？" "key" "MySQL 本地事务不能原子提交 ES。Outbox 将业务更新与事件写入同一事务，再由 relay 投递；CDC 读取 Binlog 增量。消费者要幂等并按单调版本拒绝旧事件，删除也需版本/墓碑策略。ES 是搜索投影，结算应回查权威业务库。")
+  (dict "title" "分片故障与健康状态" "points" 5 "question" "一个 Index 有 1 个主分片和 2 个副本，只有 2 个符合分配条件的数据节点，集群是什么状态？将副本数改为 1 且分片分配完成后呢？Master Node 一定不存数据吗？" "key" "两个节点无法承载同一主分片及其两个副本，因此至少一个副本未分配，状态为 Yellow；副本改为 1 并全部分配后为 Green。Master-eligible 节点可同时承担 Data 角色，专用 master 才不存 shard 数据。")
+}}
+{{- if eq $round "first" -}}
+  {{- $title = "第一讲费曼测试" -}}
+  {{- $label = "LESSON 01 · INVERTED INDEX & LUCENE · FIVE QUESTIONS" -}}
+  {{- $lead = "本轮共 5 题、100 分，只考第一讲已讲的内容，不涉及 Shard、Refresh、Translog 或 BM25 公式。先用自己的话作答，再打开参考要点手动自评。" -}}
+  {{- $questions = slice
+    (dict "title" "ES 与 MySQL" "points" 15 "question" "Elasticsearch 是什么？为什么普通 MySQL B+ 树索引不适合 `LIKE '%耳机%'`？商品业务为什么通常同时使用 MySQL 与 ES？" "key" "前导通配符通常使 B+ 树难以定位可用的索引范围；ES 倒排索引适合全文匹配与相关性排序。MySQL 负责事务和权威商品事实，ES 负责可重建的搜索投影；ES 不替代交易数据库。")
+    (dict "title" "倒排索引" "points" 25 "question" "对 Doc 1「苹果 无线 耳机」、Doc 2「小米 无线 耳机」、Doc 3「苹果 手机」，解释分词、Term 和倒排索引，写出 Posting Lists，并算出「苹果 AND 耳机」的结果。Posting List 除文档 ID 外还能保存什么？" "key" "苹果 → [1,3]；小米 → [2]；无线 → [1,2]；耳机 → [1,2]；手机 → [3]。AND 取交集 [1,3] ∩ [1,2] = [1]。Posting List 还可按索引选项记录词频、位置和偏移量。")
+    (dict "title" "Term Index" "points" 15 "question" "Term Dictionary、Posting List、Term Index 各是什么？有了词项字典之后，为什么还需要 Term Index？请按搜索顺序把它们串起来。" "key" "Term Index 以紧凑结构帮助定位词典中的目标区域；Dictionary 找到具体 term；Posting List 给出命中文档及可用的位置/频率信息。它不是为每个 term 单独建一条完整索引，也不直接替代字典查找。")
+    (dict "title" "Stored Fields 与 Doc Values" "points" 20 "question" "倒排索引找到候选后，为什么还需要 Stored Fields / `_source`？为什么排序还需要 Doc Values？搜索耳机、按价格取前 10 件并返回完整商品时，三者分别做什么？" "key" "倒排索引先找到候选文档；Doc Values 以列式访问价格等字段，支持排序；最后 Stored Fields / `_source` 根据文档 ID 取回前 10 件完整内容。排序不等于聚合。")
+    (dict "title" "Segment 与 Lucene" "points" 25 "question" "什么是 Segment？为什么核心索引不可变？新增、修改、删除分别怎样处理？Merge 有什么收益和代价？最后说明 Segment、Lucene 与 ES 的关系。" "key" "Lucene Index 由多个不可变 Segment 构成；新增在缓冲后写入新段，更新写新版本并标记旧版删除，删除也先标记。Merge 合段并回收旧版本，减少搜索/文件管理开销，但消耗 CPU、I/O 和临时空间。ES 在 Lucene 之上管理分片与集群。")
+  }}
+{{- else if eq $round "second" -}}
+  {{- $title = "第二讲费曼测试" -}}
+  {{- $label = "LESSON 02 · DISTRIBUTED ARCHITECTURE · FOUR QUESTIONS" -}}
+  {{- $lead = "本轮共 4 题、100 分。第一讲解决单个 Lucene Index 怎样搜索；这一讲检查你能否把它放进 Shard、Node 和 Cluster 组成的分布式系统。" -}}
+  {{- $questions = slice
+    (dict "title" "ES 数据模型与 Shard" "points" 25 "question" "什么是 Index、Document、Field、Shard？为什么一个 Index 会拆成多个 Shard？请说明 ES Index、Shard、Lucene Index、Segment 与倒排索引之间的层级。分片是不是越多越好？" "key" "ES Index 是逻辑文档集合；Document 是 JSON 记录，Field 是字段；Shard 是 Index 的数据分片，每个 shard copy 是独立 Lucene Index，包含多个 Segment。Shard 过多会提高集群管理、资源和查询归并开销。不要把 ES Index、Lucene Index 和 Term Index 混成一件事。")
+    (dict "title" "分布式部署与副本" "points" 30 "question" "Node 和 Cluster 是什么？一个 Index 有 3 个主分片、每个主分片配置 2 个副本，共有多少主分片和副本分片？Replica 有什么作用？同一 shard 的主副本为什么不能放在同一 Node？增加 Node 会自动增加主分片吗？" "key" "Node 是 ES 运行实例，Cluster 是协作节点集合。共有 3 个 primary shard、6 个 replica shard。副本提供冗余、故障提升和搜索读能力；主副本需跨故障域，避免一个节点故障同时带走两份数据。加 Node 不会自动改变已创建 Index 的主分片数。")
+    (dict "title" "节点角色与集群协调" "points" 25 "question" "Master-eligible / elected master、Data、Coordinating 分别负责什么？Master Node 与 Primary Shard 有什么区别？3 个投票节点中一个被隔离时，为什么另外 2 个节点能选主？" "key" "Master 负责集群状态和分片分配；Data 保存 shard 并执行数据操作；Coordinating 接收请求并分发/归并。节点可同时有 master 与 data 角色；Primary 是某一 shard 组的写入主副本。三票中的多数派是两票，孤立一票无法形成多数派。")
+    (dict "title" "综合故障场景" "points" 20 "question" "Node A 保存 Primary 0 和 Replica 1，Node B 保存 Primary 1 和 Replica 0。初始状态是什么？Node A 宕机后如何恢复？提升副本后、重建副本前是什么状态？Node B 也宕机呢？单节点放一个 Primary 和一个 Replica 为什么是 Yellow？" "key" "初始 Green。A 故障后，B 上存活的 Replica 0 可提升为 Primary 0；所有主分片仍在但有副本缺失时为 Yellow。B 再故障会让 shard 1 的主副本都不可用，状态为 Red。单节点不能把同一 shard 的主副本放同一节点，因此 Replica 未分配，状态为 Yellow。")
+  }}
+{{- end -}}
+{{- $count := len $questions -}}
+<div class="es-lab es-quiz" data-es-widget="quiz" data-es-quiz-round="{{ $round }}" data-es-quiz-max="100">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> {{ $label }}</div><h3>{{ $title }}</h3><p>{{ $lead }}</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-quiz__questions">
+      {{- range $index, $item := $questions }}
+        <article class="es-quiz__question">
+          <label for="es-quiz-{{ $round }}-{{ add $index 1 }}"><span class="es-quiz__q-number">Q{{ add $index 1 }} · {{ $item.title }}（{{ $item.points }} 分）</span><span class="es-quiz__prompt">{{ $item.question | plainify }}</span></label>
+          <textarea id="es-quiz-{{ $round }}-{{ add $index 1 }}" rows="3" placeholder="先用自己的话解释设计动机和过程……" data-es-quiz-answer></textarea>
+          <div class="es-quiz__score-row"><label>自评得分 <input type="number" min="0" max="{{ $item.points }}" step="1" value="0" data-es-quiz-score aria-label="Q{{ add $index 1 }} 自评得分"> / {{ $item.points }} 分</label><span>对照答案要点填写</span></div>
+          <details><summary>展开参考要点</summary><p>{{ $item.key }}</p></details>
+        </article>
+      {{- end }}
+    </div>
+    <div class="es-quiz__footer"><button type="button" data-es-quiz-submit>展开参考要点并完成自测</button><span data-es-quiz-progress aria-live="polite">已作答 0 / {{ $count }} 题</span><strong data-es-quiz-total aria-live="polite">自评总分 0 / 100</strong></div>
+  </section>
+</div>

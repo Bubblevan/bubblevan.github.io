@@ -1,0 +1,9 @@
+<div class="es-lab" data-es-widget="write-lifecycle">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> NEAR REAL-TIME · WRITE PATH</div><h3>文档写入与持久化演示</h3><p>单步推进一次写入，从接收操作到搜索可见，再到 Lucene commit。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-write__controls"><button type="button" data-es-write-next>开始写入</button><button type="button" data-es-write-reset>重置流程</button><span data-es-write-step>尚未写入</span></div>
+    <div class="es-write__timeline" data-es-write-timeline aria-live="polite"></div>
+    <div class="es-write__indicators"><div data-es-write-visible="false"><span>SEARCHABLE</span><strong>尚不可搜索</strong></div><div data-es-write-durable="false"><span>LUCENE COMMIT</span><strong>尚未提交</strong></div><div data-es-write-translog="false"><span>TRANSLOG</span><strong>操作未记录</strong></div></div>
+    <p class="es-lab__footnote">写入响应、搜索可见性和 Lucene 提交是不同时间点。Translog durability 受配置影响；Refresh 负责近实时可见，Flush 执行 commit 并滚动 Translog。</p>
+  </section>
+</div>

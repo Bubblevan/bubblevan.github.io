@@ -45,9 +45,18 @@ Desktop.ini
 *.log
 *.cache
 /.cache/
+/.hugo_cache/
+/.ri-ops-venv/
+/.reading-venv/
+/.ri-m6-python312/
+/.conda-pkgs/
+/.conda-user-cache/
 /generated/
 /inbox/
 /data/captures/
+/data/intelligence/events/
+/data/intelligence/runtime/
+/data/intelligence/private/
 /data/review/
 /.hermes/
 

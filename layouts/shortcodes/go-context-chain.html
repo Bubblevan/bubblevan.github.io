@@ -1,0 +1,42 @@
+<figure class="go-viz go-context-chain" data-go-context-chain data-start="c" data-key="name" data-step="-1" aria-labelledby="go-context-chain-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Context.Value</p>
+      <h3 class="go-viz__title" id="go-context-chain-title">Value 只沿父链向上找</h3>
+      <p class="go-viz__desc">从当前 Context 开始，检查自己的键；没找到再访问 parent。先遇到的匹配值会遮蔽祖先值。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-context-chain__controls">
+      <label>从哪一层查
+        <select data-go-ctx-start>
+          <option value="c" selected>c</option><option value="b">b</option><option value="a">a</option>
+        </select>
+      </label>
+      <label>查找哪个键
+        <select data-go-ctx-key>
+          <option value="name" selected>name</option><option value="role">role</option><option value="missing">missing</option>
+        </select>
+      </label>
+      <div class="go-viz__toolbar">
+        <button type="button" data-go-ctx-action="find">从当前节点查找</button>
+        <button type="button" data-go-ctx-action="next" disabled>向父级走一步</button>
+        <button type="button" data-go-ctx-action="reset">重置</button>
+      </div>
+    </div>
+    <div class="go-context-chain__path" aria-label="查找方向：当前 Context 到父 Context">
+      <div class="go-context-chain__node" data-go-ctx-node="c"><span class="go-viz__label">当前可选</span><strong>c</strong><code>name = Jerry</code><small>parent → b</small></div>
+      <span class="go-context-chain__arrow" aria-hidden="true">→</span>
+      <div class="go-context-chain__node" data-go-ctx-node="b"><span class="go-viz__label">派生节点</span><strong>b</strong><code>role = admin</code><small>parent → a</small></div>
+      <span class="go-context-chain__arrow" aria-hidden="true">→</span>
+      <div class="go-context-chain__node" data-go-ctx-node="a"><span class="go-viz__label">祖先节点</span><strong>a</strong><code>name = Tom</code><small>parent → root</small></div>
+      <span class="go-context-chain__arrow" aria-hidden="true">→</span>
+      <div class="go-context-chain__node" data-go-ctx-node="root"><span class="go-viz__label">根节点</span><strong>Background</strong><code>无业务键</code><small>parent → 无</small></div>
+    </div>
+    <div class="go-context-chain__result" aria-live="polite">
+      <p data-go-ctx-status>选择起点与键，再开始查找。</p>
+      <strong>结果：<code data-go-ctx-result>尚未查询</code></strong>
+    </div>
+  </div>
+  <figcaption class="go-viz__footer">从 a 出发只能往上找到 root，所以读不到 b 后来加的 role。</figcaption>
+</figure>

@@ -1,0 +1,152 @@
+{
+  "schema": "bubblevan/reading-catalog/v1",
+  "max_active": 20,
+  "entries": [
+    {
+      "identity": "rss|hn|frontpage-100",
+      "name": "Hacker News 精选",
+      "feed_url": "https://hnrss.org/frontpage?points=100",
+      "homepage_url": "https://news.ycombinator.com/",
+      "tier": "curator",
+      "topics": [
+        "技术发现"
+      ],
+      "reason": "从高分讨论发现新工具、技术实践与原始文章。",
+      "feed_kind": "community",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|simonwillison|everything",
+      "name": "Simon Willison",
+      "feed_url": "https://simonwillison.net/atom/everything/",
+      "homepage_url": "https://simonwillison.net/",
+      "tier": "curator",
+      "topics": [
+        "AI 工程",
+        "Agent"
+      ],
+      "reason": "跟进模型、工具和实际使用中的工程细节。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|openai|news",
+      "name": "OpenAI News",
+      "feed_url": "https://openai.com/news/rss.xml",
+      "homepage_url": "https://openai.com/news/",
+      "tier": "lab",
+      "topics": [
+        "模型发布"
+      ],
+      "reason": "直接查看官方产品与研究发布，区分产品描述和实测。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|addyosmani|blog",
+      "name": "Addy Osmani",
+      "feed_url": "https://addyosmani.com/rss.xml",
+      "homepage_url": "https://addyosmani.com/",
+      "tier": "practitioner",
+      "topics": [
+        "软件工程",
+        "AI 工程"
+      ],
+      "reason": "关注 AI 辅助开发、工程习惯和团队实践。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|importai|newsletter",
+      "name": "Import AI · Jack Clark",
+      "feed_url": "https://importai.substack.com/feed",
+      "homepage_url": "https://importai.substack.com/",
+      "tier": "curator",
+      "topics": [
+        "研究观察"
+      ],
+      "reason": "每周回看研究与产业变化，沿引用找到原始材料。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|interconnects|newsletter",
+      "name": "Interconnects · Nathan Lambert",
+      "feed_url": "https://www.interconnects.ai/feed",
+      "homepage_url": "https://www.interconnects.ai/",
+      "tier": "practitioner",
+      "topics": [
+        "后训练",
+        "RL"
+      ],
+      "reason": "理解后训练、强化学习与开放模型的工程取舍。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|raschka|ahead-of-ai",
+      "name": "Ahead of AI · Sebastian Raschka",
+      "feed_url": "https://magazine.sebastianraschka.com/feed",
+      "homepage_url": "https://magazine.sebastianraschka.com/",
+      "tier": "practitioner",
+      "topics": [
+        "模型学习",
+        "论文"
+      ],
+      "reason": "从技术解释和论文导读进入模型学习。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|jvns|blog",
+      "name": "Julia Evans",
+      "feed_url": "https://jvns.ca/atom.xml",
+      "homepage_url": "https://jvns.ca/",
+      "tier": "practitioner",
+      "topics": [
+        "计算机系统"
+      ],
+      "reason": "补足系统、网络和命令行的基础理解。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|huggingface|blog",
+      "name": "Hugging Face Blog",
+      "feed_url": "https://huggingface.co/blog/feed.xml",
+      "homepage_url": "https://huggingface.co/blog",
+      "tier": "lab",
+      "topics": [
+        "开放模型",
+        "AI 工程"
+      ],
+      "reason": "直接查看开放模型、工具和训练实践的技术文章。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    },
+    {
+      "identity": "rss|armin|lucumr",
+      "name": "Armin Ronacher",
+      "feed_url": "https://lucumr.pocoo.org/feed.atom",
+      "homepage_url": "https://lucumr.pocoo.org/",
+      "tier": "practitioner",
+      "topics": [
+        "软件工程",
+        "Agent"
+      ],
+      "reason": "关注工具设计、Python 与 AI 辅助工程的实践取舍。",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    }
+  ]
+}

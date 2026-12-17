@@ -4,10 +4,10 @@ id: blog-20260908-aims5710-machine-learning-basics
 content_kind: blog
 title: "AIMS5710：机器学习基础、回归与分类"
 date: 2026-09-08
-updated: 2026-09-08
+updated: 2026-10-25
 status: draft
 visibility: public
-summary: "记录 AIMS5710 第一讲对机器学习基础、线性回归、逻辑回归、softmax 分类和 Homework 1 要求的整理。"
+summary: "记录 AIMS5710 的机器学习基础、线性回归与分类，并补入 HW3 对 Smooth L1 回归梯度的推导。"
 topics: [AIMS5710, Machine Learning, Deep Learning, CUHK]
 projects: []
 aliases: []
@@ -15,6 +15,20 @@ authors: [bubblevan]
 ---
 
 今天整理 AIMS5710《Deep Learning Fundamentals and Theories》的课程介绍、Machine Learning Basics 讲义和 Homework 1。下面的公式和结论来自课程材料；还没有把 Homework 1 做成完整解答。
+
+## 课程安排与评价方式
+
+AIMS5710 是一门 5000 级课程，课程默认学生已经掌握微积分、线性代数和概率，因此授课节奏会比较快。课程默认面授，课程网站包括 Blackboard 和 Piazza；参考书是 Goodfellow、Bengio、Courville 合著的《Deep Learning》。
+
+课程的评价方式是 Homework 50%、Quiz 1 25%、Quiz 2 25%。作业允许使用 AI，但需要明确致谢；迟交一周以内会扣除该作业所得分数的 20%。课程安排依次经过机器学习基础、多层感知机、卷积神经网络、深度网络优化、循环神经网络、Transformer、生成网络和高级主题。Homework 1 在第一周发布，Homework 2 在第四周发布，Homework 3 在 Quiz 1 周发布，具体截止时间以 Blackboard 为准。
+
+## 从机器学习到深度学习：背景补充
+
+机器学习的目标是从训练数据中学习输入到输出的映射函数。监督学习使用带标签的输入输出对，分类输出离散类别，回归输出连续数值。实际系统还需要经历数据收集、标注、特征提取、模型训练、验证和测试等步骤。
+
+特征不是越多越好，好的特征应当帮助不同类别在特征空间中形成清晰的决策边界。训练集、验证集和测试集必须区分；训练集上达到很高准确率，不代表模型能够处理新样本。模型容量太小、无法拟合训练数据时是欠拟合；模型容量过大、过度记住训练样本而失去泛化能力时是过拟合。真正要优化的是对未见过数据的泛化能力。
+
+深度学习的优势主要来自三点：能够处理大规模训练数据，能够利用 GPU / TPU 等并行计算资源，并且可以通过多层神经网络自动学习更合适的特征表示。课程中的线性回归、逻辑回归和 softmax 回归，正好构成理解后续神经网络训练与反向传播的基础。
 
 ## 先把机器学习写成一个映射问题
 
@@ -49,6 +63,36 @@ J(\theta)=\frac{1}{2}\sum_{i=1}^{m}\left(h_\theta(x^{(i)})-y^{(i)}\right)^2
 \]
 
 讲义还比较了三种更新粒度：每轮使用全部训练样本的 batch gradient descent、每轮只使用一个样本的 stochastic gradient descent，以及取两者之间的 mini-batch gradient descent。SGD 单次更新通常更快，但参数可能在最小值附近振荡；mini-batch 是实际训练中常见的折中。
+
+### HW3 的 Smooth L1：小误差用平方，大误差用线性尾部
+
+HW3 对回归损失的推导把这里的平方误差再往前推进了一步。按题目给出的阈值为 1、对 $N$ 个残差取平均的定义，令 $r_i=\hat y^{(i)}-y^{(i)}$，则
+
+$$
+J=\frac{1}{N}\sum_{i=1}^{N}\operatorname{SmoothL1}(r_i),\qquad
+\operatorname{SmoothL1}(r)=
+\begin{cases}
+\frac{1}{2}r^2,&|r|<1,\\
+|r|-\frac{1}{2},&|r|\geq1.
+\end{cases}
+$$
+
+求 $\partial J/\partial\hat y^{(i)}$ 时，求和里其他 $N-1$ 项都不含这个预测值，导数为 0；而 $\partial r_i/\partial\hat y^{(i)}=1$。因此
+
+$$
+\frac{\partial J}{\partial\hat y^{(i)}}
+=\frac{1}{N}
+\begin{cases}
+r_i,&|r_i|<1,\\
+\operatorname{sign}(r_i),&|r_i|\geq1.
+\end{cases}
+$$
+
+小残差处的梯度随误差线性变化；大残差处的单个坐标梯度被限制在 $-1$ 或 $1$，不再随残差绝对值继续增大。比如 $r=0.5$ 时未计平均因子的梯度是 $0.5$，$r=3$ 时是 $1$。这限制了单个大残差对梯度尺度的影响，但不保证整个网络的梯度范数永远不会变大；batch 求和/平均和网络中的链式乘积仍会影响总梯度。
+
+在 $r=1$ 处，二次段和线性段的导数都为 $1$；在 $r=-1$ 处，两侧导数都为 $-1$，所以函数在分段边界处仍可导。
+
+这个推导和注意力中的矩阵求导使用同一条记账方式：选定一个要微分的量，找出它影响哪些中间结果，再把每条路径的贡献相加。矩阵版见 [AIMS5710 Self-Attention 的 Q、K 梯度推导](/blog/2026/2026-10-20-aims5710-attention-transformer/)。这里的 $1/N$ 来自题目定义的 mean reduction；若实现改成 sum，梯度也会相应去掉该因子。
 
 ## 逻辑回归用 sigmoid 表示二分类概率
 

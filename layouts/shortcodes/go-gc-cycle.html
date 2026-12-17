@@ -1,0 +1,5 @@
+<figure class="go-viz go-step-lab" data-go-gc-cycle aria-labelledby="go-gc-cycle-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · GC cycle</p><h3 class="go-viz__title" id="go-gc-cycle-title">GC 周期：标记、清扫与归还内存是不同事</h3><p class="go-viz__desc">沿四个主要阶段推进，观察 STW、并发标记和并发清扫的分工。</p></div></div>
+  <div class="go-viz__body"><div class="go-viz__toolbar"><button data-go-gc-cycle="next">下一阶段</button><button data-go-gc-cycle="reset">重置</button></div><div class="go-step-lab__timeline" data-go-gc-cycle-timeline aria-live="polite"></div><p class="go-step-lab__status" data-go-gc-cycle-status></p><div class="go-step-lab__metrics"><span>Mark：判断存活</span><span>Sweep：回收可复用空间</span><span>Scavenge：归还部分空闲页</span></div></div>
+  <figcaption class="go-viz__footer">阶段图只表示主要职责，不按实际耗时绘制。Scavenger 不是每轮 GC 后固定执行的第五阶段。</figcaption>
+</figure>

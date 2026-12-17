@@ -1,0 +1,26 @@
+<figure class="go-viz go-map go-growth" data-go-growth data-kind="double" aria-labelledby="go-growth-title">
+  <div class="go-viz__head">
+    <div>
+      <p class="go-viz__eyebrow">Interactive · Traditional Map</p>
+      <h3 class="go-viz__title" id="go-growth-title">传统 Map 这次会怎么扩容？</h3>
+      <p class="go-viz__desc">三种情况分别对应双倍扩容、等量扩容和不扩容。</p>
+    </div>
+  </div>
+  <div class="go-viz__body">
+    <div class="go-viz__toolbar" role="group" aria-label="选择扩容案例">
+      <button type="button" data-go-growth-case="double" aria-pressed="true">装载因子过高</button>
+      <button type="button" data-go-growth-case="same" aria-pressed="false">溢出桶过多</button>
+      <button type="button" data-go-growth-case="none" aria-pressed="false">两者都正常</button>
+    </div>
+    <div class="go-growth__metrics" aria-live="polite">
+      <div class="go-growth__metric"><span>主桶数量</span><strong data-go-growth-buckets>8（B=3）</strong></div>
+      <div class="go-growth__metric"><span>插入后元素数</span><strong data-go-growth-count>53</strong></div>
+      <div class="go-growth__metric"><span>noverflow</span><strong data-go-growth-overflow>2</strong></div>
+      <div class="go-growth__metric"><span>预计装载因子</span><strong data-go-growth-factor>6.625</strong></div>
+      <div class="go-growth__metric"><span>装载因子阈值</span><strong>6.5</strong></div>
+      <div class="go-growth__metric"><span>B=3 溢出桶阈值</span><strong>8</strong></div>
+    </div>
+    <div class="go-growth__result" data-go-growth-result data-kind="double" aria-live="polite">双倍扩容：元素数量超过装载因子阈值，B 增至 4，主桶数从 8 变为 16。</div>
+  </div>
+  <figcaption class="go-viz__footer">试着只看元素总数猜一次，再把溢出桶数量也算进去。哪种情况容易漏掉？</figcaption>
+</figure>

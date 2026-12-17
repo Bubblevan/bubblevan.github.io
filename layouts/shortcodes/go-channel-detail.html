@@ -1,0 +1,31 @@
+{{- $mode := .Get "mode" -}}
+<figure class="go-viz go-step-lab go-channel-detail" data-go-channel-detail="{{ $mode }}" aria-labelledby="go-channel-detail-{{ $mode }}-title">
+  <div class="go-viz__head"><div><p class="go-viz__eyebrow">Interactive · Channel</p>
+  {{ if eq $mode "unbuffered" }}<h3 class="go-viz__title" id="go-channel-detail-{{ $mode }}-title">无缓冲 Channel：发送与接收会合</h3><p class="go-viz__desc">先到的一方等待；另一方参与通信后，发送才完成。</p>{{ end }}
+  {{ if eq $mode "buffered" }}<h3 class="go-viz__title" id="go-channel-detail-{{ $mode }}-title">有缓冲 Channel：满了就形成背压</h3><p class="go-viz__desc">发送值、填满容量，再接收；观察等待发送者如何进入腾出的槽位。</p>{{ end }}
+  {{ if eq $mode "close" }}<h3 class="go-viz__title" id="go-channel-detail-{{ $mode }}-title">关闭之后：先排空，再读零值</h3><p class="go-viz__desc">关闭不会丢掉缓冲数据；关闭后发送和重复关闭会 panic。</p>{{ end }}
+  {{ if eq $mode "select-ready" }}<h3 class="go-viz__title" id="go-channel-detail-{{ $mode }}-title">select：多个分支就绪时随机选择</h3><p class="go-viz__desc">每次运行都独立选择一个已就绪分支；这不是严格轮询或公平保证。</p>{{ end }}
+  {{ if eq $mode "select-wakeup" }}<h3 class="go-viz__title" id="go-channel-detail-{{ $mode }}-title">阻塞 select：唤醒一个分支，清理其余等待</h3><p class="go-viz__desc">一个 Goroutine 可以登记在多个 Channel 上；一次 select 只能完成一个分支。</p>{{ end }}
+  </div></div>
+  <div class="go-viz__body">
+    {{ if eq $mode "unbuffered" }}
+    <div class="go-viz__toolbar"><button data-go-unbuffered="send">发送者先到</button><button data-go-unbuffered="receive">接收者先到</button><button data-go-unbuffered="reset">重置</button></div>
+    <div class="go-step-lab__row"><div class="go-step-lab__card" data-go-unbuffered-node="sender"><strong>Gsend · ch &lt;- value</strong><span>尚未开始</span></div><b class="go-step-lab__arrow">⇄</b><div class="go-step-lab__card" data-go-unbuffered-node="receiver"><strong>Grecv · value &lt;- ch</strong><span>尚未开始</span></div></div>
+    <p class="go-step-lab__status" data-go-unbuffered-status aria-live="polite">无缓冲 Channel 没有保存数据的槽位。</p>
+    {{ else if eq $mode "buffered" }}
+    <div class="go-viz__toolbar"><button data-go-buffer-action="send">发送下一个值</button><button data-go-buffer-action="receive">接收一个值</button><button data-go-buffer-action="reset">重置</button></div>
+    <div class="go-step-lab__metrics"><span>cap = 3</span><span>qcount = <b data-go-buffer-count>0</b></span><span>sendq = <b data-go-buffer-waiting>0</b></span></div>
+    <ol class="go-step-lab__slots" data-go-buffer-slots aria-live="polite"></ol><p class="go-step-lab__status" data-go-buffer-status>缓冲区为空；发送可以先入队，不需要接收者同时运行。</p>
+    {{ else if eq $mode "close" }}
+    <div class="go-viz__toolbar"><button data-go-close-action="close">close(ch)</button><button data-go-close-action="receive">接收 (value, ok)</button><button data-go-close-action="send">发送 99</button><button data-go-close-action="reset">重置</button></div>
+    <div class="go-step-lab__metrics"><span>closed = <b data-go-close-closed>false</b></span><span>缓冲数据 = <b data-go-close-values>10, 20</b></span><span>最近结果 = <b data-go-close-result>—</b></span></div><p class="go-step-lab__status" data-go-close-status aria-live="polite">Channel 已创建，容量 3，缓冲区中有两个值。</p>
+    {{ else if eq $mode "select-ready" }}
+    <div class="go-viz__toolbar"><button data-go-select-ready="run">执行一次 select</button><button data-go-select-ready="reset">清零统计</button></div>
+    <div class="go-step-lab__metrics"><span>case A 接收 <b data-go-select-a>0</b></span><span>case B 发送 <b data-go-select-b>0</b></span><span>default <b data-go-select-default>0</b></span></div><p class="go-step-lab__status" data-go-select-ready-status aria-live="polite">A、B 当前都可执行；有 default 时它不会优先于已就绪的 case。</p>
+    {{ else if eq $mode "select-wakeup" }}
+    <div class="go-viz__toolbar"><button data-go-select-wakeup="park">登记等待并阻塞</button><button data-go-select-wakeup="a">让 case A 就绪</button><button data-go-select-wakeup="b">让 case B 就绪</button><button data-go-select-wakeup="reset">重置</button></div>
+    <div class="go-step-lab__row"><div class="go-step-lab__card" data-go-select-node="a"><strong>chA.recvq</strong><span>没有登记</span></div><div class="go-step-lab__card" data-go-select-node="g"><strong>Gselect</strong><span>运行中</span></div><div class="go-step-lab__card" data-go-select-node="b"><strong>chB.sendq</strong><span>没有登记</span></div></div><p class="go-step-lab__status" data-go-select-wakeup-status aria-live="polite">阻塞 select 会在相关 Channel 上登记等待记录。</p>
+    {{ end }}
+  </div>
+  
+</figure>

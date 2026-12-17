@@ -1,0 +1,16 @@
+{{ define "main" }}
+<div class="hx:mx-auto hextra-max-page-width bv-shell bv-reading-static">
+  <main class="bv-dashboard">
+    <section class="bv-page-hero">
+      <div class="bv-page-hero__content"><div><p class="bv-eyebrow">订阅与阅读</p><h1>少刷一点，读懂一点。</h1><p>让原文来到你的阅读器。每周留一两篇，用自己的话记下判断、证据和行动。</p><div class="rd-hero-actions"><a class="bv-button-link" href="https://bubblevan.de5.net/reading/">打开实时阅读站</a><a class="bv-button-link" href="{{ "reading/subscriptions.opml" | relURL }}" download>下载 OPML 订阅清单</a></div></div></div>
+    </section>
+    <section class="bv-card"><div class="bv-card__content"><h2 class="bv-title">三个阅读窗口</h2><p class="bv-description">Blog 跟随实践者；Research 从前沿精选与会议论文里发现新问题；Engineering 从 GitHub 热门项目探索系统构建与技术落地。</p><div class="rd-hero-actions"><a class="bv-button-link" href="https://bubblevan.de5.net/reading/?section=blog">Blog</a><a class="bv-button-link" href="https://bubblevan.de5.net/reading/?section=research">Research</a><a class="bv-button-link" href="https://bubblevan.de5.net/reading/?section=engineering">Engineering</a></div></div></section>
+    <div class="rd-static-grid">
+      {{ range .Site.Data.reading_public.sources }}
+      <article class="bv-card rd-static-source"><p class="bv-eyebrow">{{ if eq .tier "curator" }}策展与发现{{ else if eq .tier "lab" }}实验室直连{{ else }}一线实战{{ end }}</p><h2>{{ .name }}</h2><p>{{ .reason }}</p><div>{{ range .topics }}{{ partial "components/tag.html" . }}{{ end }}</div><p>{{ if eq .feed_kind "community" }}社区转源{{ else }}原作者 / 官方来源{{ end }} · 已验证 {{ substr .verified_at 0 10 }}</p><div class="rd-article-actions"><a href="{{ .homepage_url }}" target="_blank" rel="noopener">作者主页</a><a href="{{ .feed_url }}" target="_blank" rel="noopener">RSS / Atom</a></div></article>
+      {{ end }}
+    </div>
+    <section class="bv-card"><div class="bv-card__content"><h2 class="bv-title">怎么开始</h2><p class="bv-description">下载 OPML，在阅读器的「导入」中选中它。也可以直接打开实时阅读站：按来源筛选文章，登录后保存收藏和三句卡。GitHub Pages 只保存公开来源，私人笔记留在独立工作台。</p><p class="bv-description">工作日扫十分钟标题，每周精读一两篇，把关键判断写成自己的阅读卡。</p></div></section>
+  </main>
+</div>
+{{ end }}

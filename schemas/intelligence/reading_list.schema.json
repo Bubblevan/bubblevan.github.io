@@ -1,0 +1,21 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Reading catalog",
+  "type":"object",
+  "required":["schema","max_active","entries"],
+  "additionalProperties":false,
+  "properties":{
+    "schema":{"const":"bubblevan/reading-catalog/v1"},
+    "max_active":{"type":"integer","minimum":1,"maximum":20},
+    "entries":{"type":"array","items":{
+      "type":"object","required":["identity","name","feed_url","homepage_url","tier","topics","reason","feed_kind","selected","public"],
+      "additionalProperties":false,
+      "properties":{
+        "identity":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},
+        "feed_url":{"type":"string"},"homepage_url":{"type":"string"},
+        "tier":{"enum":["curator","lab","practitioner"]},"topics":{"type":"array","items":{"type":"string"}},
+        "reason":{"type":"string"},"feed_kind":{"enum":["official","community"]},"selected":{"type":"boolean"},"public":{"type":"boolean"}
+      }
+    }}
+  }
+}

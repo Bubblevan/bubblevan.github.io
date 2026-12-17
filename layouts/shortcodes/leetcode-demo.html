@@ -1,0 +1,33 @@
+{{- $kind := .Get "type" | default "stack" -}}
+{{- if or (eq $kind "stack") (eq $kind "queue") -}}
+<section class="lc-demo" data-lc-demo="{{ $kind }}" aria-label="{{ if eq $kind "stack" }}每日温度单调栈逐步演示{{ else }}滑动窗口最大值单调队列逐步演示{{ end }}">
+  <div class="lc-demo__head">
+    <div>
+      <p class="lc-eyebrow">逐步执行 · 可交互演示</p>
+      <h3>{{ if eq $kind "stack" }}每日温度 · 单调栈{{ else }}滑动窗口最大值 · 单调队列{{ end }}</h3>
+    </div>
+    <output class="lc-demo__count" data-lc-count aria-live="polite">步骤 0</output>
+  </div>
+  <div class="lc-demo__input">
+    <span class="lc-demo__label">输入数组</span>
+    <div class="lc-demo__cells" data-lc-array aria-label="输入数组"></div>
+  </div>
+  <div class="lc-demo__panels">
+    <div class="lc-demo__panel">
+      <span class="lc-demo__label" data-lc-structure-label>{{ if eq $kind "stack" }}单调栈（下标 : 温度）{{ else }}单调队列（下标 : 数值）{{ end }}</span>
+      <div class="lc-demo__cells lc-demo__structure" data-lc-structure aria-live="polite"></div>
+    </div>
+    <div class="lc-demo__panel">
+      <span class="lc-demo__label">答案</span>
+      <div class="lc-demo__answers" data-lc-answers aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="lc-demo__legend"><span><i class="lc-demo__swatch lc-demo__swatch--current"></i>{{ if eq $kind "stack" }}当前元素{{ else }}正在处理的元素{{ end }}</span><span><i class="lc-demo__swatch lc-demo__swatch--queued"></i>{{ if eq $kind "stack" }}已经解决的答案{{ else }}有效候选元素{{ end }}</span></div>
+  <p class="lc-demo__operation" data-lc-operation aria-live="polite">初始化：数据结构为空。</p>
+  <div class="lc-demo__controls" role="group" aria-label="演示控制">
+    <button type="button" data-lc-action="prev" disabled>上一步</button>
+    <button type="button" data-lc-action="next">下一步</button>
+    <button type="button" data-lc-action="reset">重置</button>
+  </div>
+</section>
+{{- end -}}

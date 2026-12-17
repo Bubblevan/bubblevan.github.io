@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elasticsearch 面试速查｜一页双栏</title>
+<style>
+@page{size:A4 portrait;margin:3mm}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef5;color:#283345;font-family:"Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}
+.sheet{width:204mm;min-height:291mm;margin:12px auto;padding:5mm;background:#fff;box-shadow:0 3px 18px #172b4520}
+header{border-bottom:2px solid #bd7c1b;padding:0 0 2.5mm;margin-bottom:2.5mm}
+.eyebrow{font-size:7pt;letter-spacing:.12em;color:#76674e;font-weight:700}
+h1{font-size:19pt;line-height:1.08;margin:1mm 0;color:#704710}
+.sub{font-size:8pt;color:#625b50}
+.toolbar{float:right;border:0;border-radius:4px;background:#bd7c1b;color:white;padding:5px 9px;font-size:8pt;cursor:pointer}
+.thesis{background:#fff7e9;border-left:3px solid #bd7c1b;padding:2mm 2.5mm;margin:0 0 2.5mm;font-size:8pt;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.col{min-width:0}
+section{margin:0 0 2.1mm;break-inside:avoid}
+h2{font-size:9pt;margin:0 0 1mm;padding:1mm 1.4mm;background:#fff5e5;border-left:2px solid #bd7c1b;color:#754b10}
+h3{display:inline;font-size:7.7pt;color:#a56c17}
+p,li{font-size:8pt;line-height:1.3;margin:.5mm 0}ul,ol{margin:.5mm 0 .7mm;padding-left:4mm}
+strong{color:#754b10}code{font-family:Consolas,"Courier New",monospace;color:#895c18;font-size:.96em}
+.box{border:1px solid #eadfc9;border-radius:3px;padding:1.3mm 1.6mm;margin:1mm 0;background:#fffdfa}
+.call{background:#fff8e8;border-left:2px solid #d99a27;padding:1.2mm 1.6mm;margin:1mm 0}
+table{border-collapse:collapse;width:100%;font-size:7.1pt;line-height:1.2;margin:.7mm 0}th,td{border:1px solid #e5dfd3;padding:.7mm 1mm;vertical-align:top}th{background:#faf5ec;text-align:left}
+.flow{font-size:7pt;line-height:1.35;padding:1mm 1.3mm;background:#fbf7ef;border-radius:3px}
+.tag{display:inline-block;padding:.3mm 1mm;border-radius:8px;background:#f8edda;color:#8d5d14;font-size:6.5pt;font-weight:700}
+footer{border-top:1px solid #e5dfd3;margin-top:1.5mm;padding-top:1mm;font-size:6.5pt;color:#716858;display:flex;justify-content:space-between}
+@media print{body{background:#fff}.sheet{width:auto;min-height:0;height:291mm;margin:0;padding:0;box-shadow:none}.toolbar{display:none}}
+@media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:16px}.grid{grid-template-columns:1fr}p,li{font-size:13px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<header><button class="toolbar" onclick="window.print()">打印 / 导出 PDF</button><div class="eyebrow">DATABASE INTERVIEW · 04 / 04</div><h1>Elasticsearch｜搜索的完整链路</h1><div class="sub">Lucene · 倒排索引 · Mapping · Query / Fetch · Refresh · Shard · 一致性</div></header>
+<div class="thesis"><strong>30 秒回答：</strong>Elasticsearch 是建立在 Lucene 之上的分布式搜索服务。写入文档后按 routing 落到 shard，Lucene 将字段分析成 term 并组织成倒排索引；refresh 后文档对搜索可见。搜索先在相关 shard 上召回和评分，再由协调节点归并，Fetch 阶段取回最终文档。ES 适合作为搜索投影层；交易事实仍以业务数据库为准。</div>
+<div class="grid">
+<div class="col">
+<section><h2>01｜层级：ES Index ≠ Lucene Index</h2>
+<div class="flow">Cluster → ES Index（逻辑数据集）→ Shard / Replica（分片副本）→ Lucene Index → Segment → 倒排索引</div>
+<p>ES 把逻辑索引切成多个 shard，分布到节点；每个主分片或副本内部都保存独立 Lucene Index，Lucene Index 由多个 Segment 组成。ES Index、Lucene Index 和词典辅助结构里的 Index 名称相近，层级不同。Master 管理集群状态，不等于 Primary Shard；控制面、数据复制、请求协调也不是同一个机制。</p>
+<p>Primary shard 数量通常在建索引时规划；Replica 数可调整。同一 shard 组的主、副本不会放在同一节点。副本可提高冗余与搜索读能力，但不是备份，也不会让同一主分片的写入无限并行。</p>
+</section>
+<section><h2>02｜倒排索引：Term 找文档</h2>
+<p>分析器把文本做字符过滤、分词和规范化：<strong>原文 → Analyzer → Terms → 倒排表</strong>。倒排索引方向是 <code>Term → Posting List → Document</code>，可快速找到包含词项的文档。Term Dictionary 保存词项；辅助索引结构帮助定位词典条目；Posting List 可包含文档 ID、词频和位置信息。</p>
+<p>正排是“文档 → 字段值”，倒排是“词项 → 文档集合”。全文检索的优势来自倒排；排序与聚合常需另一种列式访问结构。</p>
+<table><tr><th>结构</th><th>用途</th><th>记忆</th></tr><tr><td>倒排索引</td><td>按词项召回命中文档</td><td>Term → Docs</td></tr><tr><td>Doc Values</td><td>排序、聚合、脚本读取</td><td>字段值按文档组织</td></tr><tr><td><code>_source</code></td><td>返回原始 JSON 内容</td><td>存储源文档副本</td></tr></table>
+<p><strong>BM25</strong>对匹配候选排序，考虑词频、语料稀有度和文档长度。它是相关性评分方法，不是倒排索引本身。</p>
+<p><strong>Analyzer 选择影响召回：</strong>英文常有大小写归一、词干化和停用词处理；中文需选择合适分词器与词典。索引期 Analyzer 决定写入时如何拆词，搜索期 Analyzer 决定查询文本如何拆词；两端不匹配可能造成召回异常。精确 ID、邮箱、状态码一般不要按自然语言切词。</p>
+<p>倒排表可存词频与位置，支持短语查询和相关性；词项越稀有，对区分文档往往越有帮助。BM25 还会对长文档做长度归一化，避免仅因文本更长就总得高分。分片局部统计与全局评分语境会影响相关性，搜索质量要用真实查询评估，而不是只看索引是否建好。</p>
+</section>
+<section><h2>03｜Mapping 与查询语义</h2>
+<table><tr><th>类型 / 查询</th><th>适用场景</th></tr><tr><td><code>text</code></td><td>分析后全文搜索，如标题、正文</td></tr><tr><td><code>keyword</code></td><td>完整值精确过滤、排序、聚合</td></tr><tr><td><code>match</code></td><td>通常先分析查询词，再进行全文检索</td></tr><tr><td><code>term</code></td><td>精确 term 匹配，常用于 keyword / 数值</td></tr></table>
+<p>同一字符串若既需全文搜索又需精确筛选，可用 multi-field，如 <code>name</code> 为 text、<code>name.keyword</code> 为 keyword。数值、日期也应声明合适类型。动态 Mapping 方便起步，生产仍要控制字段类型、字段数量和索引版本迁移，避免 mapping explosion。</p>
+<p>索引建成后不宜直接假设类型可无损改写；需要变更时常通过新索引、重建 / reindex、别名切换完成迁移。Mapping 不只是字段声明，还决定 Analyzer、可否排序聚合、索引体积和查询语义。对不需要全文检索的字段，关闭不必要的索引或 Doc Values 可省资源，但要保留业务确实需要的访问能力。</p>
+<div class="box"><h3>查询组成</h3><p><code>bool.must</code> 影响相关性；<code>filter</code> 做不计分的条件过滤；<code>range</code> 处理数值和时间范围；<code>sort</code> 明确排序。过滤条件适合放 filter，减少不必要的评分。</p></div>
+</section>
+<section><h2>04｜搜索请求：Query 再 Fetch</h2>
+<div class="flow">Client → Coordinating Node → 相关 Shard → Query Phase（本地召回 / 评分）→ 协调归并 Top Hits → Fetch Phase（取最终文档）→ 响应</div>
+<p>每个 shard 在本地 Segment 找候选并计算分数，协调节点归并各分片候选，确定全局结果，再只对最终命中的文档取回 <code>_source</code> 或字段。大范围广播、深分页和大聚合都会增加分片计算、网络传输或协调节点内存压力。深分页可考虑 <code>search_after</code> 与稳定排序，必要时配合 PIT。</p>
+<p>默认分页需要各 shard 提交局部候选，协调节点保留并归并更多结果；<code>from + size</code> 越深，候选开销越大。Scroll 更适合批量遍历旧式长任务；用户翻页优先考虑 search_after + 稳定排序，PIT 可让多次翻页基于一致的索引视图。过滤与排序字段应考虑是否具备可用 Doc Values。</p>
+</section>
+</div>
+<div class="col">
+<section><h2>05｜写入、Refresh、Translog 与 Flush</h2>
+<table><tr><th>环节</th><th>作用</th><th>面试区分</th></tr><tr><td>Indexing Buffer</td><td>暂存新索引操作</td><td>还不是可搜索 Segment</td></tr><tr><td>Refresh</td><td>打开新 Segment，让变更可搜索</td><td>提升可见性；不是完整磁盘提交</td></tr><tr><td>Translog</td><td>记录操作，支持故障恢复</td><td>不是倒排索引</td></tr><tr><td>Flush</td><td>Lucene commit，并滚动 Translog</td><td>不是 Refresh 的同义词</td></tr><tr><td>Merge</td><td>后台合并 Segment、清理旧版本</td><td>不是 shard 重新切分</td></tr></table>
+<p>ES 是<strong>近实时搜索</strong>：写入响应成功，不代表普通搜索立刻可见。Refresh 会周期性发生。<code>refresh=true</code> 强制刷新，频繁使用会制造小 Segment、增加资源成本；<code>refresh=wait_for</code> 等待常规刷新，适合少数确实需要“写后搜”的路径。持久化与可搜索可见是两条不同时间线。</p>
+<p>Lucene Segment 生成后不可变；更新常表现为新增文档版本并标记旧版本删除，后台 Merge 再合并段、清理删除项。Segment 太多会增加搜索扇出和文件管理成本，Merge 也会消耗 CPU / I/O。批量导入可暂时降低 refresh 频率，完成后再恢复；具体策略按搜索新鲜度要求与资源压测决定。</p>
+</section>
+<section><h2>06｜分片、副本与节点</h2>
+<p>写请求先到协调节点，按文档 ID 或自定义 routing 找到 Primary；Primary 执行操作并复制给当前 in-sync 副本。搜索请求可到相关 shard 的可用副本；每个 shard 局部检索后由协调层合并。</p>
+<p>Data Node 保存 shard 数据；Master-eligible 节点参与选主、管理集群状态；Ingest Node 跑摄取流水线；协调节点做请求路由和结果归并。节点可兼任多个角色。不要把集群选主简单说成“所有数据通过 Raft 同步”：选主 / 集群状态、shard 复制、搜索协调是不同路径。</p>
+<p>分片太少限制并行与容量，太多会增加文件句柄、集群状态和协调成本。新增节点能搬迁已有 shard，但主分片数需要提前规划。副本提高可用性和读能力，不保证防误删。</p>
+<p>健康状态：<strong>Green</strong> 表示主副分片都已分配；<strong>Yellow</strong> 表示主分片可用但有副本未分配；<strong>Red</strong> 表示至少一个主分片不可用。遇到 Yellow / Red，先找未分配原因、节点和磁盘水位，再处理副本数量或节点故障；不要看到状态就盲目重建索引。生产还要有 snapshot 备份和恢复演练。</p>
+</section>
+<section><h2>07｜MySQL 到 ES：最终一致</h2>
+<p>MySQL 事务不能原子地提交到 Elasticsearch。应用双写会留下部分成功窗口：DB 成功但 ES 失败，或反过来。常见方案是<strong>Transactional Outbox</strong>：在同一 MySQL 事务更新业务行并写事件，relay 重试投递；或使用 Binlog + CDC 捕获变更。</p>
+<p>要设计全量初始化、增量断点、重复事件幂等、失败重试、删除传播、对账和索引重建。消息可能乱序：旧版本晚到会覆盖新数据，可用单调版本号 / 外部版本校验拒绝过期更新；删除同样要有版本保护。目标通常是最终一致，而非两库时刻同步。价格、库存、支付等结算事实应回查权威业务库。</p>
+<p>全量导入和增量同步要处理时间窗口：先启动 CDC 并保存位点，再回填历史数据，或用一致快照加变更日志追平；否则回填旧记录可能覆盖新事件。消费者需幂等、可重放，并记录失败队列与位点。定期做源库与索引抽样对账，必要时按版本重建投影。</p>
+</section>
+<section><h2>08｜混合检索与性能边界</h2>
+<p>BM25 擅长罕见词、错误码与精确术语；向量检索可找语义相近、措辞不同的内容。两路候选可用 <strong>RRF</strong> 按排名融合，避免直接相加尺度不同的原始分数。混合召回改善候选覆盖，但不会自动解决过期、冲突和证据质量。</p>
+<p>检索系统常拆成：召回（尽量找全候选）→ 重排（提高前几名质量）→ 过滤 / 去重 → 证据组装。Recall 衡量相关项是否进入候选；Precision 衡量返回结果里相关项比例；NDCG 考虑排序位置。单看点击率可能混入位置和曝光偏差，要结合标注集或线上实验评估。</p>
+<ul><li>谨慎规划 shard 数，避免碎片过多。</li><li>控制 refresh 频率和大批量写入。</li><li>谨慎使用前导通配符、宽泛模糊查询、脚本和大聚合。</li><li>用合适 mapping 与字段数边界，监控 heap、磁盘、CPU、延迟和 shard 状态。</li><li>ES 是搜索层，不是默认的事务主库。</li></ul>
+</section>
+<section><h2>09｜场景题复述模板</h2>
+<div class="box"><h3>从写入说到结果</h3><p>原文如何分析？→ mapping 如何建索引？→ 文档如何路由到 shard？→ refresh 何时可搜？→ 倒排索引如何召回、BM25 如何排？→ Query / Fetch 如何返回？→ 数据变更怎样从主库同步并处理乱序？</p></div>
+<p><span class="tag">易混点</span>写成功 ≠ 搜索可见；Refresh ≠ Flush；Shard ≠ Segment；BM25 ≠ 倒排索引；副本 ≠ 备份；ES 搜索结果 ≠ 最新交易事实。</p>
+<p><strong>常见追问：</strong>为什么不能每次写入都 refresh？会制造大量小 Segment，增加合并和搜索成本。text 与 keyword 区别？一个分析后全文匹配，一个完整值精确匹配。扩节点能增加主分片吗？通常不能原地改已有索引的主分片数。ES 能否做业务主库？一般不作为强事务事实源，需明确搜索最终一致和重建路径。</p>
+<p><strong>性能排查顺序：</strong>确认查询是否广播太多 shard → 看分片上的候选与过滤 → 检查 mapping、analyzer 和慢日志 → 区分 CPU、磁盘、heap、GC、网络与协调开销 → 减少字段、返回量或聚合范围 → 压测确认改善。</p>
+</section>
+</div>
+</div>
+<footer><span>完整讲解：同目录 elasticsearch.md</span><span>复习主线：Mapping → Index → Refresh → Query / Fetch → 同步</span></footer>
+</main>
+</body>
+</html>

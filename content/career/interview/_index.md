@@ -13,11 +13,10 @@ topics: [面经, 求职, Agent, Harness, RL, 后端]
 
 ## 首批资料
 
-- [2026-09 首批面经与相关资料](2026-09-sources/)
-- 原始输入已移入 capture 层：`inbox/raw/2026/09/2026-09-06-cuhk-interview-batch.txt`
-- 原始输入已移入 capture 层：`inbox/raw/2026/09/2026-09-06-interview-addendum-729-2NaJM9EjSpR.txt`
-- 原始输入已移入 capture 层：`inbox/raw/2026/09/2026-09-06-xhs-live-zhanhun-boge.txt`
-- [面试准备索引](prep-index/)
+- [2026-09 首批面经与相关资料](2026-09-sources.md)
+- [Agent 开发面经汇总｜整理版与 Raw](agent-interviews-2026-09.md)
+- 原始输入的本地 capture 路径为 `inbox/raw/2026/09/2026-09-06-cuhk-interview-batch.txt`、`inbox/raw/2026/09/2026-09-06-interview-addendum-729-2NaJM9EjSpR.txt` 和 `inbox/raw/2026/09/2026-09-06-xhs-live-zhanhun-boge.txt`。
+- [面试准备索引](prep-index.md)
 
 ## 分类
 

@@ -1,0 +1,8 @@
+{{- with resources.Get "css/elasticsearch-lab.css" -}}
+  {{- $asset := . | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $asset.RelPermalink }}" integrity="{{ $asset.Data.Integrity }}">
+{{- end -}}
+{{- with resources.Get "js/elasticsearch-lab.js" -}}
+  {{- $asset := . | minify | fingerprint -}}
+  <script defer src="{{ $asset.RelPermalink }}" integrity="{{ $asset.Data.Integrity }}"></script>
+{{- end -}}

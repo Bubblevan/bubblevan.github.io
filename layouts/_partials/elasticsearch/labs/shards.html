@@ -1,0 +1,9 @@
+<div class="es-lab" data-es-widget="shards">
+  <header class="es-lab__header"><div><div class="es-lab__eyebrow"><span class="es-lab__eyebrow-dot"></span> CLUSTER · SHARD RECOVERY</div><h3>主分片故障切换模拟</h3><p>关闭一个数据节点，查看存活副本如何接管主分片，以及冗余状态如何变化。</p></div></header>
+  <section class="es-lab__panel">
+    <div class="es-shards__controls"><button type="button" data-es-shards-mode="cluster" aria-pressed="true">三节点集群</button><button type="button" data-es-shards-mode="single" aria-pressed="false">单节点 + 1 个副本</button><label data-es-node-control>模拟 <select data-es-node-failure aria-label="选择故障节点"><option value="none">所有节点正常</option><option value="n1">Node 1 宕机</option><option value="n2">Node 2 宕机</option><option value="n3">Node 3 宕机</option></select></label></div>
+    <div class="es-shards__nodes" data-es-shards-view aria-live="polite"></div>
+    <div class="es-shards__summary"><span class="es-shards__health" data-es-shards-health>GREEN · 主副分片均已分配</span><p data-es-shards-copy>每组 shard 的主副本分散在不同节点；搜索可由可用副本承接，主分片故障后可提升 in-sync replica。</p></div>
+    <p class="es-lab__footnote">单节点同时配置副本时，副本不能与自己的主分片放在同一节点，因此集群会是 Yellow。副本提高冗余，不等于备份。</p>
+  </section>
+</div>

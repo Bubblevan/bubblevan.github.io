@@ -1,0 +1,20 @@
+<figure class="lc-growth" aria-labelledby="lc-growth-title">
+  <figcaption id="lc-growth-title">
+    <span class="lc-eyebrow">复杂度增长示意 · 不是实际运行时间测试</span>
+    <strong>暴力 O(n²) 与单调栈 O(n)</strong>
+  </figcaption>
+  <div class="lc-growth__chart" role="img" aria-label="随着输入规模增加，暴力算法的二次增长远快于单调栈的线性增长">
+    <span class="lc-growth__axis-y">相对操作量</span>
+    <svg viewBox="0 0 640 250" aria-hidden="true" focusable="false">
+      <g class="lc-growth__grid"><path d="M64 30H620M64 80H620M64 130H620M64 180H620M64 220H620"/><path d="M64 30V220M203 30V220M342 30V220M481 30V220M620 30V220"/></g>
+      <g class="lc-growth__ticks-y"><text x="55" y="224">0</text><text x="55" y="184">25</text><text x="55" y="134">50</text><text x="55" y="84">75</text><text x="55" y="34">100</text></g>
+      <path class="lc-growth__line lc-growth__line--quadratic" d="M64 216 C170 214 250 207 342 184 S510 113 620 38"/>
+      <path class="lc-growth__line lc-growth__line--linear" d="M64 216 L620 194"/>
+      <g class="lc-growth__ticks"><text x="64" y="240">0</text><text x="203" y="240">3000</text><text x="342" y="240">6000</text><text x="481" y="240">9000</text><text x="620" y="240">12000</text></g>
+      <text class="lc-growth__curve-label lc-growth__curve-label--quadratic" x="490" y="85">暴力 O(n²)</text>
+      <text class="lc-growth__curve-label lc-growth__curve-label--linear" x="500" y="183">单调栈 O(n)</text>
+    </svg>
+    <span class="lc-growth__axis-x">输入规模 n</span>
+  </div>
+  <p>每个元素最多入栈、出栈各一次，因此总操作次数随 n 线性增长。</p>
+</figure>

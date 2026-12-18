@@ -1,0 +1,42 @@
+{{- $kind := .Get "type" | default "stack" -}}
+{{- if eq $kind "tiers" -}}
+<section class="cdn-card" aria-label="CDN 多级缓存架构">
+  <p class="cdn-eyebrow">地理层级架构</p>
+  <h3>CDN 多级缓存回源链路</h3>
+  <div class="cdn-arch">
+    <div class="cdn-arch__row"><div class="cdn-arch__box"><strong>用户浏览器</strong><span>发起资源请求</span></div></div>
+    <div class="cdn-arch__arrow">↓</div>
+    <div class="cdn-arch__row"><div class="cdn-arch__box is-edge"><strong>边缘 CDN 节点</strong><span>Edge Node · 服务当地用户</span></div></div>
+    <div class="cdn-arch__arrow">未命中 ↓</div>
+    <div class="cdn-arch__row"><div class="cdn-arch__box is-edge"><strong>区域 CDN 节点</strong><span>Regional Node · 服务多个边缘节点</span></div></div>
+    <div class="cdn-arch__arrow">未命中 ↓</div>
+    <div class="cdn-arch__row"><div class="cdn-arch__box is-edge"><strong>中心 CDN 节点</strong><span>Central Node · 汇聚区域请求</span></div></div>
+    <div class="cdn-arch__arrow">仍未命中 ↓</div>
+    <div class="cdn-arch__row"><div class="cdn-arch__box is-data"><strong>源站 Origin Server</strong><span>提供原始资源</span></div></div>
+  </div>
+</section>
+{{- else -}}
+<section class="cdn-card" aria-label="CDN、Nginx、Go 服务、Redis 与 MySQL 架构位置示意">
+  <p class="cdn-eyebrow">典型 Go 后端业务架构示意</p>
+  <h3>CDN、Nginx、Redis 在请求链路中的位置</h3>
+  <div class="cdn-arch">
+    <div class="cdn-arch__row"><div class="cdn-arch__box"><strong>用户 / 浏览器</strong><span>客户端请求</span></div></div>
+    <div class="cdn-arch__arrow">↓</div>
+    <div class="cdn-arch__row"><div class="cdn-arch__box is-edge"><strong>CDN</strong><span>网络边缘缓存图片、视频、静态文件</span></div></div>
+    <div class="cdn-arch__arrow">回源或动态请求 ↓</div>
+    <div class="cdn-arch__row"><div class="cdn-arch__box"><strong>Nginx</strong><span>服务入口 · 反向代理、负载均衡</span></div></div>
+    <div class="cdn-arch__arrow">↓</div>
+    <div class="cdn-arch__row">
+      <div class="cdn-arch__box"><strong>Go 服务 1</strong><span>业务实例</span></div>
+      <div class="cdn-arch__box"><strong>Go 服务 2</strong><span>业务实例</span></div>
+      <div class="cdn-arch__box"><strong>Go 服务 3</strong><span>业务实例</span></div>
+    </div>
+    <div class="cdn-arch__arrow">↓</div>
+    <div class="cdn-arch__row">
+      <div class="cdn-arch__box is-data"><strong>Redis</strong><span>业务数据缓存</span></div>
+      <div class="cdn-arch__box is-data"><strong>MySQL</strong><span>持久化数据</span></div>
+    </div>
+  </div>
+  <p class="cdn-caption">典型 Go 后端业务架构示意，并非所有请求都必须经过每一层。</p>
+</section>
+{{- end -}}

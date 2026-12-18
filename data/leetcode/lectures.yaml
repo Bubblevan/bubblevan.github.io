@@ -1,0 +1,634 @@
+stack:
+  dashboard:
+    title: "LeetCode Hot 100 · 学习仪表盘"
+    badge: "01 / 27 讲"
+    metrics:
+      - label: "专题教学进度"
+        value: "3.7%"
+        sub: "1 / 27 讲"
+        pct: 4
+      - label: "Hot 100 本轮覆盖进度"
+        value: "2%"
+        sub: "2 / 100 题已纳入学习"
+        pct: 2
+      - label: "Hot 100 已完整讲解"
+        value: "1 / 100"
+        sub: "每日温度"
+        pct: 1
+      - label: "本轮已验证独立掌握"
+        value: "0 / 100"
+        sub: "根据本讲独立完成情况统计"
+        pct: 0
+    categories:
+      - { name: "哈希", done: 0, total: 3 }
+      - { name: "双指针", done: 0, total: 4 }
+      - { name: "滑动窗口", done: 0, total: 2 }
+      - { name: "子串", done: 0, total: 3 }
+      - { name: "普通数组", done: 0, total: 5 }
+      - { name: "矩阵", done: 0, total: 4 }
+      - { name: "链表", done: 0, total: 14 }
+      - { name: "二叉树", done: 0, total: 15 }
+      - { name: "图论", done: 0, total: 4 }
+      - { name: "回溯", done: 0, total: 8 }
+      - { name: "二分查找", done: 0, total: 6 }
+      - { name: "栈", done: 2, total: 5 }
+      - { name: "堆", done: 0, total: 3 }
+      - { name: "贪心算法", done: 0, total: 4 }
+      - { name: "动态规划", done: 0, total: 10 }
+      - { name: "多维动态规划", done: 0, total: 5 }
+      - { name: "技巧", done: 0, total: 5 }
+    highlight:
+      label: "栈专题覆盖率"
+      value: "40%"
+
+queue:
+  dashboard:
+    title: "LeetCode Hot 100 · 累计学习仪表盘"
+    badge: "02 / 27 讲"
+    metrics:
+      - label: "专题教学进度"
+        value: "7.4%"
+        sub: "2 / 27 讲"
+        pct: 7
+      - label: "Hot 100 覆盖进度"
+        value: "3%"
+        sub: "3 / 100 题纳入学习"
+        pct: 3
+      - label: "完整讲解 Hot 100"
+        value: "2 / 100"
+        sub: "739、239"
+        pct: 2
+      - label: "累计学习题量（含作业）"
+        value: "17 题"
+        sub: "2 道主讲 + 15 道作业"
+    categories:
+      - { name: "哈希", done: 0, total: 3 }
+      - { name: "双指针", done: 0, total: 4 }
+      - { name: "滑动窗口", done: 0, total: 2 }
+      - { name: "子串", done: 1, total: 3 }
+      - { name: "普通数组", done: 0, total: 5 }
+      - { name: "矩阵", done: 0, total: 4 }
+      - { name: "链表", done: 0, total: 14 }
+      - { name: "二叉树", done: 0, total: 15 }
+      - { name: "图论", done: 0, total: 4 }
+      - { name: "回溯", done: 0, total: 8 }
+      - { name: "二分查找", done: 0, total: 6 }
+      - { name: "栈", done: 2, total: 5 }
+      - { name: "堆", done: 0, total: 3 }
+      - { name: "贪心算法", done: 0, total: 4 }
+      - { name: "动态规划", done: 0, total: 10 }
+      - { name: "多维动态规划", done: 0, total: 5 }
+      - { name: "技巧", done: 0, total: 5 }
+
+recursion:
+  cheat:
+    eyebrow: "算法速记卡"
+    title: "Recursion & Tree DFS · 03 / 27"
+    body_html: |
+      <p><strong>① 识别特征</strong>　大问题能够拆成规模更小的同类问题。二叉树、子树、路径、分治、回溯。</p>
+      <p><strong>② 递归三要素</strong>　定义函数含义 → 确定终止条件 → 处理当前层。不要试图在设计代码时展开所有递归调用。</p>
+      <p><strong>③ 自底向上：子节点向父节点返回结果</strong></p>
+      <pre><code>def dfs(node):
+          if not node:
+              return 0
+
+          left = dfs(node.left)
+          right = dfs(node.right)
+
+          return max(left, right) + 1</code></pre>
+      <table><thead><tr><th>题目</th><th>返回值</th></tr></thead><tbody><tr><td>最大深度</td><td><code>max(left, right) + 1</code></td></tr><tr><td>节点数量</td><td><code>left + right + 1</code></td></tr><tr><td>节点值之和</td><td><code>left + right + node.val</code></td></tr></tbody></table>
+      <p><strong>④ 自顶向下：父节点向子节点传递状态</strong></p>
+      <pre><code>ans = 0
+
+      def dfs(node, depth):
+          nonlocal ans
+
+          if not node:
+              return
+
+          ans = max(ans, depth)
+
+          dfs(node.left, depth + 1)
+          dfs(node.right, depth + 1)
+
+      dfs(root, 1)</code></pre>
+      <p>可将 <code>depth</code> 换成路径和、路径最大值、行列坐标等信息。</p>
+      <p><strong>⑤ 前中后序</strong></p>
+      <pre><code>def dfs(node):
+          if not node:
+              return
+
+          # 前序位置
+          dfs(node.left)
+          # 中序位置
+          dfs(node.right)
+          # 后序位置</code></pre>
+      <p><strong>⑥ 正确性与复杂度</strong>　基础情况正确，问题规模缩小，递推关系正确。普通二叉树 DFS 每个节点处理一次时：时间 O(n)，辅助空间 O(h)。</p>
+      <p><strong>⑦ 计算机执行过程</strong>　调用函数时保存执行状态，子函数结束后，父函数恢复执行。每层函数有独立的局部变量。</p>
+      <p class="lc-cheat__mnemonic">递归先定义，空节点终止。<br>向下传参数，向上拿返回。<br>祖先信息往下传，子树答案往上合。<br>递时压栈，归时出栈。</p>
+  progress:
+    title: "第 03 讲 · 独立解题自测"
+    desc: "关闭题解，独立写出代码并解释递归函数的含义。104 需要能够写出两种递归解法。"
+    target: 80
+    groups:
+      - title: "P0 · 基础递归（60分）"
+        items:
+          - { value: "104. 二叉树的最大深度", tag: "Hot100 · 30分", weight: 30 }
+          - { value: "111. 二叉树的最小深度", tag: "15分", weight: 15 }
+          - { value: "404. 左叶子之和", tag: "15分", weight: 15 }
+      - title: "P1 · 自顶向下状态传递（30分）"
+        items:
+          - { value: "112. 路径总和", tag: "10分", weight: 10 }
+          - { value: "129. 求根节点到叶节点数字之和", tag: "10分", weight: 10 }
+          - { value: "1448. 统计二叉树中好节点的数目", tag: "10分", weight: 10 }
+      - title: "P2 · 递归与其他算法结合（10分）"
+        items:
+          - { value: "987. 二叉树的垂序遍历", tag: "10分", weight: 10 }
+  quiz:
+    eyebrow: "原理理解检查"
+    title: "递归费曼自检"
+    intro: "算法费曼学习并不意味着只需要默写代码。你还应该能够用自己的语言解释以下内容，尤其是前四个问题。"
+    foot: "如果这些问题能够回答，而且基础作业可以独立写出来，就不需要额外组织一轮理论考试了。"
+    items:
+      - "递归调用为什么会结束？"
+      - "空树的高度是多少？"
+      - "叶子为什么返回 1？"
+      - "左右高度为什么取最大值？"
+      - "根节点如何记住左高度？"
+      - "两种写法中 <code>depth</code> 分别表示什么？"
+      - "为什么调用栈空间取决于树高？"
+      - "最小深度为什么不能直接把 <code>max</code> 换成 <code>min</code>？"
+  dashboard:
+    title: "LeetCode Hot 100 · 学习仪表盘"
+    badge: "03 / 27 讲"
+    metrics:
+      - label: "专题教学进度"
+        value: "11.1%"
+        sub: "3 / 27 讲"
+        pct: 11
+      - label: "Hot 100 覆盖进度"
+        value: "4%"
+        sub: "4 / 100 题"
+        pct: 4
+      - label: "Hot 100 完整讲解"
+        value: "3 / 100"
+        sub: "739、239、104"
+        pct: 3
+      - label: "累计学习题量（含作业）"
+        value: "24 题"
+        sub: "3 道主讲 + 21 道作业"
+
+tree_dfs:
+  cheat:
+    eyebrow: "算法速记卡"
+    title: "Binary Tree DFS II · 04 / 27"
+    body_html: |
+      <p><strong>模板一：双树同步递归（100、101）</strong></p>
+      <pre><code>def dfs(p, q):
+          if p is None or q is None:
+              return p is q
+
+          if p.val != q.val:
+              return False
+
+          return (dfs(p.left, q.left)
+                  and dfs(p.right, q.right))</code></pre>
+      <table><thead><tr><th>目标</th><th>子问题对应关系</th></tr></thead><tbody><tr><td>相同</td><td><code>p.left, q.left</code> / <code>p.right, q.right</code></td></tr><tr><td>镜像</td><td><code>p.left, q.right</code> / <code>p.right, q.left</code></td></tr></tbody></table>
+      <p><strong>模板二：自底向上计算与提前终止（110）</strong></p>
+      <pre><code>def dfs(node):
+          if not node:
+              return 0
+
+          l = dfs(node.left)
+          if l == -1:
+              return -1
+
+          r = dfs(node.right)
+          if r == -1:
+              return -1
+
+          if abs(l - r) &gt; 1:
+              return -1
+
+          return max(l, r) + 1
+
+      return dfs(root) != -1</code></pre>
+      <p>返回正常高度或失败标记 <code>-1</code>。</p>
+      <p><strong>模板三：自顶向下 + 访问顺序（199）</strong></p>
+      <pre><code>ans = []
+
+      def dfs(node, depth):
+          if not node:
+              return
+
+          if depth == len(ans):
+              ans.append(node.val)
+
+          dfs(node.right, depth + 1)
+          dfs(node.left, depth + 1)
+
+      dfs(root, 0)</code></pre>
+      <p>右视图：先右后左。左视图：先左后右。</p>
+      <p><strong>模板四：一次递归返回多个信息</strong></p>
+      <pre><code>def dfs(node):
+          if not node:
+              return base1, base2
+
+          l1, l2 = dfs(node.left)
+          r1, r2 = dfs(node.right)
+
+          result1 = ...
+          result2 = ...
+
+          return result1, result2</code></pre>
+      <p><strong>复杂度</strong>　普通二叉树 DFS，每个节点只处理一次时：时间 O(n)，辅助空间 O(h)。</p>
+      <p class="lc-cheat__mnemonic">相同左左、右右，对称左右、右左。<br>多项信息一起返回，避免子树重复计算。<br>右视图先右后左，每层首次记录。<br>遇到失败向上传递，条件满足及时剪枝。</p>
+  progress:
+    title: "第 04 讲 · 独立解题自测"
+    desc: "关闭题解，能够独立定义递归函数、写出正确代码并说明复杂度。核心题目全部掌握，达到 80% 左右即可推进。"
+    target: 80
+    groups:
+      - title: "P0 · 核心主讲与基础变式（60分）"
+        items:
+          - { value: "100. 相同的树", tag: "8分", weight: 8 }
+          - { value: "101. 对称二叉树", tag: "Hot100 · 10分", weight: 10 }
+          - { value: "110. 平衡二叉树", tag: "12分", weight: 12 }
+          - { value: "199. 二叉树的右视图", tag: "Hot100 · 12分", weight: 12 }
+          - { value: "965. 单值二叉树", tag: "5分", weight: 5 }
+          - { value: "226. 翻转二叉树", tag: "Hot100 · 8分", weight: 8 }
+          - { value: "2331. 计算布尔二叉树的值", tag: "5分", weight: 5 }
+      - title: "P1 · 函数设计与常见变式（28分）"
+        items:
+          - { value: "617. 合并二叉树", tag: "7分", weight: 7 }
+          - { value: "951. 翻转等价二叉树", tag: "7分", weight: 7 }
+          - { value: "508. 出现次数最多的子树元素和", tag: "7分", weight: 7 }
+          - { value: "1026. 节点与其祖先之间的最大差值", tag: "7分", weight: 7 }
+      - title: "P1～P2 · 进阶递归状态设计（12分）"
+        items:
+          - { value: "1372. 二叉树中的最长交错路径", tag: "6分", weight: 6 }
+          - { value: "1080. 根到叶路径上的不足节点", tag: "6分", weight: 6 }
+  quiz:
+    eyebrow: "原理理解检查"
+    title: "原理费曼自检"
+    intro: "确认能够不看题解用自己的语言回答以下 8 个问题。"
+    foot: "勾选状态自动保存在当前浏览器。"
+    items:
+      - "两棵空树相同吗？"
+      - "只有一侧为空时怎么办？"
+      - "镜像比较要配对哪两个位置？"
+      - "为什么只检查根会漏判？"
+      - "高度从 0 开始时，<code>-1</code> 能表达什么？"
+      - "左边返回 <code>-1</code> 后还要看右边吗？"
+      - "右视图为什么还要访问左子树？"
+      - "先左后右并保留每层第一个节点会得到什么？"
+  dashboard:
+    title: "LeetCode Hot 100 · 学习仪表盘"
+    badge: "04 / 27 讲"
+    metrics:
+      - label: "专题教学进度"
+        value: "14.8%"
+        sub: "4 / 27 讲"
+        pct: 15
+      - label: "Hot 100 覆盖进度"
+        value: "7%"
+        sub: "7 / 100 题"
+        pct: 7
+      - label: "完整讲解 Hot 100"
+        value: "5 / 100"
+        sub: "739、239、104、101、199"
+        pct: 5
+      - label: "累计学习题量（含作业）"
+        value: "37 题"
+        sub: "7 道主讲 + 30 道作业"
+
+bst:
+  cheat:
+    eyebrow: "算法速记卡"
+    title: "BST & Tree Construction · 05 / 27"
+    body_html: |
+      <p><strong>① BST 两大性质</strong>　左子树全部更小，右子树全部更大；中序遍历严格递增（无重复键）。</p>
+      <p><strong>② 前序：向下传递合法区间</strong></p>
+      <pre><code>def dfs(node, low, high):
+          if not node:
+              return True
+
+          if not low &lt; node.val &lt; high:
+              return False
+
+          return (
+              dfs(node.left, low, node.val)
+              and dfs(node.right, node.val, high)
+          )
+
+      dfs(root, float("-inf"), float("inf"))</code></pre>
+      <p>进入左子树更新上界 <code>high = node.val</code>；进入右子树更新下界 <code>low = node.val</code>。</p>
+      <p><strong>③ 中序：只保存前驱节点 <code>prev</code></strong></p>
+      <pre><code>prev = float("-inf")
+
+      def dfs(node):
+          nonlocal prev
+          if not node:
+              return True
+          if not dfs(node.left):
+              return False
+          if node.val &lt;= prev:
+              return False
+          prev = node.val
+          return dfs(node.right)</code></pre>
+      <p><strong>④ 后序：向上返回 <code>(valid, min_val, max_val)</code></strong></p>
+      <pre><code>def dfs(node):
+          if not node:
+              return True, float("inf"), float("-inf")
+          lv, lmin, lmax = dfs(node.left)
+          rv, rmin, rmax = dfs(node.right)
+          if not lv or not rv or not (lmax &lt; node.val &lt; rmin):
+              return False, 0, 0
+          return True, min(lmin, node.val), max(rmax, node.val)</code></pre>
+      <p><strong>⑤ 二叉树构造骨架</strong>　前序定首根、后序定尾根、中序切左右；用哈希表 <code>pos = {x: i for i, x in enumerate(inorder)}</code> 降为 O(n)。</p>
+      <p class="lc-cheat__mnemonic">需要祖先的限制，就向下传递合法范围。<br>需要 BST 的有序性，就使用中序遍历。<br>需要判断整棵子树的性质，就向上返回子树信息。</p>
+  progress:
+    title: "第 05 讲 · 独立解题自测"
+    desc: "98 题要求独立写出前序与中序两种最优解，后序版本能够解释返回信息即可。105 题以 O(n) 解法为最终掌握目标。"
+    target: 80
+    groups:
+      - title: "P0 · BST 基础（63分）"
+        items:
+          - { value: "98. 验证二叉搜索树", tag: "Hot100 · 30分", weight: 30 }
+          - { value: "700. 二叉搜索树中的搜索", tag: "7分", weight: 7 }
+          - { value: "938. 二叉搜索树的范围和", tag: "7分", weight: 7 }
+          - { value: "530. 二叉搜索树的最小绝对差", tag: "7分", weight: 7 }
+          - { value: "230. 二叉搜索树中第 K 小的元素", tag: "Hot100 · 12分", weight: 12 }
+      - title: "P1 · 常见迁移（30分）"
+        items:
+          - { value: "105. 从前序与中序遍历序列构造二叉树", tag: "Hot100 · 10分", weight: 10 }
+          - { value: "106. 从中序与后序遍历序列构造二叉树", tag: "5分", weight: 5 }
+          - { value: "501. 二叉搜索树中的众数", tag: "6分", weight: 6 }
+          - { value: "2476. 二叉搜索树最近节点查询", tag: "6分", weight: 6 }
+          - { value: "1110. 删点成林", tag: "3分", weight: 3 }
+      - title: "P2 · 进阶应用（7分）"
+        items:
+          - { value: "1373. 二叉搜索子树的最大键值和", tag: "4分", weight: 4 }
+          - { value: "889. 根据前序和后序遍历构造二叉树", tag: "3分", weight: 3 }
+  quiz:
+    eyebrow: "BST 原理理解检查"
+    title: "原理费曼自检"
+    intro: "确认能够不看答案解释以下 8 个 BST 与二叉树构造的核心问题。"
+    foot: "勾选状态自动保存在当前浏览器。"
+    items:
+      - "为什么只检查 BST 中每个节点与左右孩子的关系是不正确的？"
+      - "为什么 BST 不一定是平衡二叉树？"
+      - "为什么合法的严格 BST 中序遍历结果一定严格递增，反过来也成立？"
+      - "前序验证 BST 时，进入左右子树分别更新哪个边界？"
+      - "为什么中序验证 BST 只需要保存前一个元素？<code>prev</code> 是不是父节点的值？"
+      - "后序验证 BST 时，空树为什么返回最小值 +∞、最大值 -∞？"
+      - "为什么三个验证 BST 的最优解时间复杂度相同？"
+      - "为什么前序加中序可以唯一确定无重复节点值的树，而前序加后序通常不行？"
+  dashboard:
+    title: "LeetCode Hot 100 · 学习仪表盘"
+    badge: "05 / 27 讲"
+    metrics:
+      - label: "专题教学进度"
+        value: "18.5%"
+        sub: "5 / 27 讲"
+        pct: 19
+      - label: "Hot 100 覆盖进度"
+        value: "10%"
+        sub: "10 / 100 题"
+        pct: 10
+      - label: "完整讲解 Hot 100"
+        value: "6 / 100"
+        sub: "739、239、104、101、199、98"
+        pct: 6
+      - label: "累计学习题量（含作业）"
+        value: "49 题"
+        sub: "8 道主讲 + 41 道作业"
+    categories:
+      - { name: "哈希", done: 0, total: 3 }
+      - { name: "双指针", done: 0, total: 4 }
+      - { name: "滑动窗口", done: 0, total: 2 }
+      - { name: "子串", done: 1, total: 3 }
+      - { name: "普通数组", done: 0, total: 5 }
+      - { name: "矩阵", done: 0, total: 4 }
+      - { name: "链表", done: 0, total: 14 }
+      - { name: "二叉树", done: 7, total: 15 }
+      - { name: "图论", done: 0, total: 4 }
+      - { name: "回溯", done: 0, total: 8 }
+      - { name: "二分查找", done: 0, total: 6 }
+      - { name: "栈", done: 2, total: 5 }
+      - { name: "堆", done: 0, total: 3 }
+      - { name: "贪心算法", done: 0, total: 4 }
+      - { name: "动态规划", done: 0, total: 10 }
+      - { name: "多维动态规划", done: 0, total: 5 }
+      - { name: "技巧", done: 0, total: 5 }
+    highlight:
+      label: "当前二叉树专题覆盖率"
+      value: "46.7%"
+
+lca:
+  cheat:
+    eyebrow: "算法速记卡"
+    title: "Lowest Common Ancestor · 06 / 27"
+    body_html: |
+      <p><strong>① 236 普通二叉树 LCA（后序合并，O(n) / O(h)）</strong></p>
+      <pre><code>def dfs(node):
+          if not node or node is p or node is q:
+              return node
+
+          left = dfs(node.left)
+          right = dfs(node.right)
+
+          if left and right:
+              return node
+
+          return left or right</code></pre>
+      <p><strong>② 235 二叉搜索树 LCA（迭代最优，O(h) / O(1)）</strong></p>
+      <pre><code>while root:
+          if p.val &lt; root.val and q.val &lt; root.val:
+              root = root.left
+          elif p.val &gt; root.val and q.val &gt; root.val:
+              root = root.right
+          else:
+              return root</code></pre>
+      <p><strong>③ 四种返回情况（236）</strong>　左右均非空 → 返回当前节点；仅一侧非空 → 原样向上汇报；均为空 → 返回 <code>None</code>；命中 <code>p</code> 或 <code>q</code> → 直接返回自身。</p>
+      <p class="lc-cheat__mnemonic">普通树：后序搜左右，两边都有就是我，只有一边往上交。<br>BST：都小往左，都大往右，一左一右或相等就是我。</p>
+  progress:
+    title: "第 06 讲 · 独立解题自测"
+    desc: "建议第一轮达到 75 分，即独立完成 236、235 两道主讲题并能够解释其原理，即可继续推进。"
+    target: 75
+    groups:
+      - title: "P0 · 主讲题核心（75分）"
+        items:
+          - { value: "236 能独立写出一次递归解法", tag: "Hot100 · 30分", weight: 30 }
+          - { value: "236 能解释四种递归返回情况", tag: "10分", weight: 10 }
+          - { value: "236 能解释为什么命中目标可以直接返回", tag: "10分", weight: 10 }
+          - { value: "235 能独立写出递归解法", tag: "10分", weight: 10 }
+          - { value: "235 能独立写出 O(1) 辅助空间迭代解法", tag: "15分", weight: 15 }
+      - title: "P1 · 课后进阶迁移（25分）"
+        items:
+          - { value: "1123 能独立设计双返回值", tag: "10分", weight: 10 }
+          - { value: "1123 能完成 O(n) 最优解", tag: "15分", weight: 15 }
+  quiz:
+    eyebrow: "LCA 原理理解检查"
+    title: "原理费曼自检"
+    intro: "确认能够不看题解用自己的语言回答以下 8 个最近公共祖先的核心问题。"
+    foot: "勾选状态自动保存在当前浏览器。"
+    items:
+      - "为什么一个节点可以是它自己的最近公共祖先？"
+      - "236 题的 DFS 返回值为什么不一定是最终的公共祖先？"
+      - "为什么遇到 <code>p</code> 或者 <code>q</code> 可以直接返回？"
+      - "为什么左右子树都返回非空时，当前节点就是 LCA？"
+      - "为什么不能直接写 <code>dfs(left) or dfs(right)</code>？"
+      - "如果 <code>p</code> 和 <code>q</code> 不保证存在，原算法有什么问题？"
+      - "为什么 235 题可以只搜索一棵子树？"
+      - "为什么 235 题能使用 O(1) 辅助空间的迭代，而 236 题不能直接采用相同的改写方法？"
+  dashboard:
+    title: "LeetCode Hot 100 · 学习仪表盘"
+    badge: "06 / 27 讲"
+    metrics:
+      - label: "专题教学进度"
+        value: "22.2%"
+        sub: "6 / 27 讲"
+        pct: 22
+      - label: "Hot 100 覆盖进度"
+        value: "11%"
+        sub: "11 / 100 题"
+        pct: 11
+      - label: "Hot 100 完整讲解"
+        value: "7 / 100"
+        sub: "本讲新增 236"
+        pct: 7
+      - label: "累计学习题量（含作业）"
+        value: "52 题"
+        sub: "10 道主讲 + 42 道作业"
+    categories:
+      - { name: "哈希", done: 0, total: 3 }
+      - { name: "双指针", done: 0, total: 4 }
+      - { name: "滑动窗口", done: 0, total: 2 }
+      - { name: "子串", done: 1, total: 3 }
+      - { name: "普通数组", done: 0, total: 5 }
+      - { name: "矩阵", done: 0, total: 4 }
+      - { name: "链表", done: 0, total: 14 }
+      - { name: "二叉树", done: 8, total: 15 }
+      - { name: "图论", done: 0, total: 4 }
+      - { name: "回溯", done: 0, total: 8 }
+      - { name: "二分查找", done: 0, total: 6 }
+      - { name: "栈", done: 2, total: 5 }
+      - { name: "堆", done: 0, total: 3 }
+      - { name: "贪心算法", done: 0, total: 4 }
+      - { name: "动态规划", done: 0, total: 10 }
+      - { name: "多维动态规划", done: 0, total: 5 }
+      - { name: "技巧", done: 0, total: 5 }
+    highlight:
+      label: "当前二叉树专题覆盖率"
+      value: "53.3%"
+
+bfs:
+  cheat:
+    eyebrow: "算法速记卡"
+    title: "Binary Tree BFS · 07 / 27"
+    body_html: |
+      <p><strong>① 分层 BFS 万能模板（102）</strong></p>
+      <pre><code>from collections import deque
+
+      if not root:
+          return []
+
+      q = deque([root])
+      ans = []
+
+      while q:
+          size = len(q)
+          level = []
+
+          for _ in range(size):
+              node = q.popleft()
+              level.append(node.val)
+              if node.left:
+                  q.append(node.left)
+              if node.right:
+                  q.append(node.right)
+
+          ans.append(level)
+
+      return ans</code></pre>
+      <p><strong>② 锯齿形（103）</strong>　队列正常走，<code>if len(ans) % 2 == 1: level.reverse()</code>。</p>
+      <p><strong>③ 找树左下角的值（513）</strong>　右孩子先入队、左孩子后入队，最后出队的节点即最深层最左侧节点。</p>
+      <p><strong>④ 复杂度</strong>　时间 O(n)，队列辅助空间 O(w)（w 为树最大宽度）。</p>
+      <p class="lc-cheat__mnemonic">根节点先入队，队头取出，孩子入尾。<br>外层 while 控制层，内层 for 控制节点。<br>先记录 size，再处理当前层。<br>锯齿形改变输出顺序，左下角改变入队顺序。</p>
+  progress:
+    title: "第 07 讲 · 独立解题掌握度"
+    desc: "关闭题解后独立写出正确代码并解释复杂度再勾选。优先完成 102、103、513 及 BFS 版 104/111/199。"
+    target: 75
+    groups:
+      - title: "P0 · 核心主讲与 BFS 重写（64分）"
+        items:
+          - { value: "102. 二叉树的层序遍历", tag: "Hot100 · 20分", weight: 20 }
+          - { value: "103. 二叉树的锯齿形层序遍历", tag: "12分", weight: 12 }
+          - { value: "513. 找树左下角的值", tag: "13分", weight: 13 }
+          - { value: "104. 二叉树的最大深度（BFS）", tag: "Hot100 · 5分", weight: 5 }
+          - { value: "111. 二叉树的最小深度（BFS）", tag: "7分", weight: 7 }
+          - { value: "199. 二叉树的右视图（BFS）", tag: "Hot100 · 7分", weight: 7 }
+      - title: "P1 · 常见变式与指针连接（26分）"
+        items:
+          - { value: "107. 二叉树的层序遍历 II", tag: "4分", weight: 4 }
+          - { value: "1302. 层数最深叶子节点的和", tag: "5分", weight: 5 }
+          - { value: "1609. 奇偶树", tag: "5分", weight: 5 }
+          - { value: "2415. 反转二叉树的奇数层", tag: "4分", weight: 4 }
+          - { value: "116. 填充每个节点的下一个右侧节点指针", tag: "4分", weight: 4 }
+          - { value: "117. 填充每个节点的下一个右侧节点指针 II", tag: "4分", weight: 4 }
+      - title: "P2 · 进阶综合（10分）"
+        items:
+          - { value: "2583. 二叉树中的第 K 大层和", tag: "5分", weight: 5 }
+          - { value: "2641. 二叉树的堂兄弟节点 II", tag: "5分", weight: 5 }
+  quiz:
+    eyebrow: "BFS 原理理解检查"
+    title: "费曼原理自检"
+    intro: "确认能够不看答案用自己的语言解释以下二叉树 BFS 核心问题。"
+    foot: "勾选状态自动保存在当前浏览器。"
+    items:
+      - "为什么 DFS 使用栈，而 BFS 使用队列？"
+      - "为什么 BFS 需要提前冻结 <code>size = len(q)</code>？"
+      - "为什么不能使用 <code>list.pop(0)</code> 替代 <code>deque.popleft()</code>？"
+      - "103 题反转奇数层为什么不会把时间复杂度拖慢到 O(n²)？"
+      - "513 题为什么右孩子先入队、左孩子后入队后，最后出队的节点一定是答案？"
+      - "为什么 BFS 空间复杂度记为 O(w) 而不是 O(h)？"
+  dashboard:
+    title: "LeetCode Hot 100 · 学习仪表盘"
+    badge: "07 / 27 讲"
+    metrics:
+      - label: "专题教学进度"
+        value: "25.9%"
+        sub: "7 / 27 讲"
+        pct: 26
+      - label: "Hot 100 覆盖进度"
+        value: "12%"
+        sub: "12 / 100 题"
+        pct: 12
+      - label: "Hot 100 完整讲解"
+        value: "8 / 100"
+        sub: "本讲新增 102"
+        pct: 8
+      - label: "累计不同题目"
+        value: "63 道"
+        sub: "13 道主讲（去重 104/111/199）"
+    categories:
+      - { name: "哈希", done: 0, total: 3 }
+      - { name: "双指针", done: 0, total: 4 }
+      - { name: "滑动窗口", done: 0, total: 2 }
+      - { name: "子串", done: 1, total: 3 }
+      - { name: "普通数组", done: 0, total: 5 }
+      - { name: "矩阵", done: 0, total: 4 }
+      - { name: "链表", done: 0, total: 14 }
+      - { name: "二叉树", done: 9, total: 15 }
+      - { name: "图论", done: 0, total: 4 }
+      - { name: "回溯", done: 0, total: 8 }
+      - { name: "二分查找", done: 0, total: 6 }
+      - { name: "栈", done: 2, total: 5 }
+      - { name: "堆", done: 0, total: 3 }
+      - { name: "贪心算法", done: 0, total: 4 }
+      - { name: "动态规划", done: 0, total: 10 }
+      - { name: "多维动态规划", done: 0, total: 5 }
+      - { name: "技巧", done: 0, total: 5 }
+    highlight:
+      label: "当前二叉树专题覆盖率"
+      value: "60%"

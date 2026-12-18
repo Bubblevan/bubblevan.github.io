@@ -60,6 +60,54 @@
   {{- end -}}
 {{- end -}}
 
+{{- if .Params.cdn_widgets -}}
+  {{- $cdnCss := resources.Get "css/cdn-learning.css" -}}
+  {{- $cdnJs := resources.Get "js/cdn-learning.js" -}}
+  {{- if hugo.IsProduction -}}
+    {{- with $cdnCss | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+    {{- end -}}
+    {{- with $cdnJs | minify | fingerprint -}}
+    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    {{- end -}}
+  {{- else -}}
+    {{- with $cdnCss -}}<link rel="stylesheet" href="{{ .RelPermalink }}">{{- end -}}
+    {{- with $cdnJs -}}<script src="{{ .RelPermalink }}" defer></script>{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if .Params.mq_widgets -}}
+  {{- $mqCss := resources.Get "css/mq-learning.css" -}}
+  {{- $mqJs := resources.Get "js/mq-learning.js" -}}
+  {{- if hugo.IsProduction -}}
+    {{- with $mqCss | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+    {{- end -}}
+    {{- with $mqJs | minify | fingerprint -}}
+    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    {{- end -}}
+  {{- else -}}
+    {{- with $mqCss -}}<link rel="stylesheet" href="{{ .RelPermalink }}">{{- end -}}
+    {{- with $mqJs -}}<script src="{{ .RelPermalink }}" defer></script>{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if .Params.py_widgets -}}
+  {{- $pyCss := resources.Get "css/py-learning.css" -}}
+  {{- $pyJs := resources.Get "js/py-learning.js" -}}
+  {{- if hugo.IsProduction -}}
+    {{- with $pyCss | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+    {{- end -}}
+    {{- with $pyJs | minify | fingerprint -}}
+    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    {{- end -}}
+  {{- else -}}
+    {{- with $pyCss -}}<link rel="stylesheet" href="{{ .RelPermalink }}">{{- end -}}
+    {{- with $pyJs -}}<script src="{{ .RelPermalink }}" defer></script>{{- end -}}
+  {{- end -}}
+{{- end -}}
+
 {{- /* Lacan sexuation diagram used by selected blog articles */ -}}
 {{- if eq .Section "blog" -}}
   {{- with resources.Get "css/sexuation-map.css" | minify | fingerprint -}}

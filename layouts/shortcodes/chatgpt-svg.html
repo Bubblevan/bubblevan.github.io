@@ -1,0 +1,21 @@
+{{- $src := .Get "src" -}}
+{{- $title := .Get "title" -}}
+{{- $caption := .Get "caption" -}}
+{{- $badge := .Get "badge" -}}
+{{- $badgeType := .Get "badgeType" | default "" -}}
+{{- $maxw := .Get "maxw" | default "520px" -}}
+{{- $res := resources.Get $src -}}
+{{- if $res -}}
+<figure class="lc-viz lc-svg-card">
+  {{- if or $title $badge -}}
+  <div class="lc-viz__head">
+    {{- with $title -}}<strong>{{ . }}</strong>{{- end -}}
+    {{- with $badge -}}<span class="lc-pill{{ if eq $badgeType "ok" }} is-ok{{ else if eq $badgeType "err" }} is-err{{ end }}">{{ . }}</span>{{- end -}}
+  </div>
+  {{- end -}}
+  <div class="lc-viz__svg" style="--svg-maxw: {{ $maxw }};">
+    {{ $res.Content | safeHTML }}
+  </div>
+  {{- with $caption -}}<figcaption class="lc-viz__caption">{{ . }}</figcaption>{{- end -}}
+</figure>
+{{- end -}}

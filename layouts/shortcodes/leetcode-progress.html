@@ -1,6 +1,25 @@
 {{- $kind := .Get "type" | default "stack" -}}
 {{- $id := printf "leetcode-%s-progress" $kind -}}
-<section class="lc-progress" data-lc-progress="{{ $id }}" data-lc-kind="{{ $kind }}">
+{{- $data := index site.Data.leetcode.lectures $kind -}}
+{{- if and $data $data.progress -}}
+{{- $p := $data.progress -}}
+<section class="lc-progress" data-lc-progress="{{ $id }}" data-lc-kind="{{ $kind }}" data-lc-target="{{ $p.target | default 75 }}">
+  <div class="lc-progress__head">
+    <div><p class="lc-eyebrow">独立解题自测</p><h3>{{ $p.title }}</h3><p>{{ $p.desc }}</p></div>
+    <div class="lc-progress__score"><strong data-lc-score>0%</strong><span data-lc-score-count>0 题</span></div>
+  </div>
+  <div class="lc-progress__meter" role="progressbar" aria-label="本讲独立解题掌握度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-lc-meter></span></div>
+  {{- range $p.groups -}}
+  <div class="lc-progress__group"><h4>{{ .title }}</h4>
+    {{- range .items -}}
+    <label class="lc-progress__item"><input type="checkbox" data-lc-task data-weight="{{ .weight }}" value="{{ .value }}"><span>{{ .value }} <small>{{ .tag }}</small></span></label>
+    {{- end -}}
+  </div>
+  {{- end -}}
+  <div class="lc-progress__foot"><span data-lc-progress-caption>进度仅保存在当前浏览器。</span><button type="button" class="lc-button" data-lc-copy-progress>复制学习进度</button></div>
+</section>
+{{- else -}}
+<section class="lc-progress" data-lc-progress="{{ $id }}" data-lc-kind="{{ $kind }}" data-lc-target="75">
   <div class="lc-progress__head">
     <div><p class="lc-eyebrow">独立解题自测</p><h3>{{ if eq $kind "queue" }}第 02 讲 · 独立解题自测{{ else }}第 01 讲 · 独立解题自测{{ end }}</h3><p>关闭题解后独立完成，并能够解释关键循环及复杂度，再勾选题目。</p></div>
     <div class="lc-progress__score"><strong data-lc-score>0%</strong><span data-lc-score-count>0 题</span></div>
@@ -40,3 +59,4 @@
   {{- end -}}
   <div class="lc-progress__foot"><span data-lc-progress-caption>进度仅保存在当前浏览器。</span><button type="button" class="lc-button" data-lc-copy-progress>复制学习进度</button></div>
 </section>
+{{- end -}}

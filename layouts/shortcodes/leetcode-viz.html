@@ -1,0 +1,352 @@
+{{- $kind := .Get "type" -}}
+{{- if eq $kind "bst-search" -}}
+<section class="lc-viz" data-lc-bst-search aria-label="在 BST 中查找目标值 6">
+  <div class="lc-viz__head">
+    <strong>在 BST 中查找目标值 6</strong>
+    <span class="lc-viz__step" data-bst-step>1 / 3</span>
+  </div>
+  <div class="lc-viz__svg" data-bst-svg></div>
+  <p class="lc-viz__caption" data-bst-msg>6 小于 8，排除整个右子树，向左查找。</p>
+  <div class="lc-trace__controls">
+    <div class="lc-demo__controls">
+      <button type="button" data-bst-act="prev" disabled>上一步</button>
+      <button type="button" data-bst-act="next">下一步</button>
+      <button type="button" data-bst-act="reset">重置</button>
+    </div>
+    <label class="lc-trace__slider-wrap">
+      <span>查找步骤</span>
+      <input type="range" min="0" max="2" value="0" data-bst-slider>
+    </label>
+  </div>
+</section>
+
+{{- else if eq $kind "bst-inorder-seq" -}}
+<section class="lc-viz" aria-label="BST 中序遍历有序示意">
+  <div class="lc-viz__svg">
+    <svg viewBox="0 0 460 215" role="img" aria-label="BST 中序遍历得到有序序列 [1,3,6,8,9,10,14]">
+      <g class="lc-v-edges">
+        <line x1="230" y1="36" x2="135" y2="98"/><line x1="230" y1="36" x2="325" y2="98"/>
+        <line x1="135" y1="98" x2="82" y2="162"/><line x1="135" y1="98" x2="188" y2="162"/>
+        <line x1="325" y1="98" x2="272" y2="162"/><line x1="325" y1="98" x2="378" y2="162"/>
+      </g>
+      <g class="lc-v-node is-green"><circle cx="82" cy="162" r="20"/><text x="82" y="162">1</text><text class="lc-v-ord" x="82" y="195">①</text></g>
+      <g class="lc-v-node is-green"><circle cx="135" cy="98" r="20"/><text x="135" y="98">3</text><text class="lc-v-ord" x="108" y="88">②</text></g>
+      <g class="lc-v-node is-green"><circle cx="188" cy="162" r="20"/><text x="188" y="162">6</text><text class="lc-v-ord" x="188" y="195">③</text></g>
+      <g class="lc-v-node is-blue"><circle cx="230" cy="36" r="20"/><text x="230" y="36">8</text><text class="lc-v-ord" x="260" y="36">④</text></g>
+      <g class="lc-v-node is-green"><circle cx="272" cy="162" r="20"/><text x="272" y="162">9</text><text class="lc-v-ord" x="272" y="195">⑤</text></g>
+      <g class="lc-v-node is-green"><circle cx="325" cy="98" r="20"/><text x="325" y="98">10</text><text class="lc-v-ord" x="354" y="88">⑥</text></g>
+      <g class="lc-v-node is-green"><circle cx="378" cy="162" r="20"/><text x="378" y="162">14</text><text class="lc-v-ord" x="378" y="195">⑦</text></g>
+    </svg>
+  </div>
+  <p class="lc-viz__caption">图中绿色序号表示中序访问次序，最终得到严格递增序列 <code>[1, 3, 6, 8, 9, 10, 14]</code>。</p>
+</section>
+
+{{- else if eq $kind "bst-valid-compare" -}}
+<section class="lc-viz-grid2" aria-label="合法 BST 与非法 BST 对比">
+  <article class="lc-viz">
+    <div class="lc-viz__head"><strong>合法 BST</strong><span class="lc-pill is-ok">True</span></div>
+    <div class="lc-viz__svg">
+      <svg viewBox="0 0 240 135" role="img" aria-label="合法 BST [2,1,3]">
+        <g class="lc-v-edges"><line x1="120" y1="34" x2="62" y2="100"/><line x1="120" y1="34" x2="178" y2="100"/></g>
+        <g class="lc-v-node is-green"><circle cx="120" cy="34" r="20"/><text x="120" y="34">2</text></g>
+        <g class="lc-v-node is-green"><circle cx="62" cy="100" r="20"/><text x="62" y="100">1</text></g>
+        <g class="lc-v-node is-green"><circle cx="178" cy="100" r="20"/><text x="178" y="100">3</text></g>
+      </svg>
+    </div>
+    <p class="lc-viz__caption" style="text-align:center;"><code>[2, 1, 3]</code></p>
+  </article>
+  <article class="lc-viz">
+    <div class="lc-viz__head"><strong>非法 BST</strong><span class="lc-pill is-err">False</span></div>
+    <div class="lc-viz__svg">
+      <svg viewBox="0 0 260 175" role="img" aria-label="非法 BST [5,1,4,null,null,3,6]">
+        <g class="lc-v-edges">
+          <line x1="130" y1="30" x2="72" y2="86"/><line x1="130" y1="30" x2="188" y2="86"/>
+          <line x1="188" y1="86" x2="148" y2="144"/><line x1="188" y1="86" x2="228" y2="144"/>
+        </g>
+        <g class="lc-v-node"><circle cx="130" cy="30" r="19"/><text x="130" y="30">5</text></g>
+        <g class="lc-v-node"><circle cx="72" cy="86" r="19"/><text x="72" y="86">1</text></g>
+        <g class="lc-v-node is-red"><circle cx="188" cy="86" r="19"/><text x="188" y="86">4</text></g>
+        <g class="lc-v-node is-red"><circle cx="148" cy="144" r="19"/><text x="148" y="144">3</text></g>
+        <g class="lc-v-node"><circle cx="228" cy="144" r="19"/><text x="228" y="144">6</text></g>
+      </svg>
+    </div>
+    <p class="lc-viz__caption" style="text-align:center;"><code>[5, 1, 4, null, null, 3, 6]</code></p>
+  </article>
+</section>
+
+{{- else if eq $kind "bst-three-orders" -}}
+<section class="lc-viz-grid3" aria-label="前序、中序、后序三种解法对比">
+  <article class="lc-viz">
+    <strong>前序</strong>
+    <div class="lc-viz__svg">
+      <svg viewBox="0 0 180 155" role="img" aria-label="前序向下传范围">
+        <defs><marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#2563eb" stroke-width="2"/></marker></defs>
+        <line x1="80" y1="52" x2="48" y2="104" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-b)"/>
+        <line x1="100" y1="52" x2="132" y2="104" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-b)"/>
+        <g class="lc-v-node is-blue"><circle cx="90" cy="36" r="20"/><text x="90" y="36">x</text></g>
+        <g class="lc-v-node is-blue"><circle cx="40" cy="122" r="20"/><text x="40" y="122">L</text></g>
+        <g class="lc-v-node is-blue"><circle cx="140" cy="122" r="20"/><text x="140" y="122">R</text></g>
+      </svg>
+    </div>
+    <p class="lc-viz__sub"><strong>向下传范围</strong><span>祖先约束</span></p>
+  </article>
+  <article class="lc-viz">
+    <strong>中序</strong>
+    <div class="lc-viz__svg">
+      <svg viewBox="0 0 180 155" role="img" aria-label="中序检查递增性">
+        <g class="lc-v-edges"><line x1="90" y1="36" x2="40" y2="108"/><line x1="90" y1="36" x2="140" y2="108"/></g>
+        <g class="lc-v-node is-green"><circle cx="90" cy="36" r="20"/><text x="90" y="36">2</text></g>
+        <g class="lc-v-node is-green"><circle cx="40" cy="108" r="20"/><text x="40" y="108">1</text></g>
+        <g class="lc-v-node is-green"><circle cx="140" cy="108" r="20"/><text x="140" y="108">3</text></g>
+        <text x="90" y="146" text-anchor="middle" fill="#16a34a" font-size="16" font-weight="700">1, 2, 3</text>
+      </svg>
+    </div>
+    <p class="lc-viz__sub"><strong>检查递增性</strong><span>保存 prev</span></p>
+  </article>
+  <article class="lc-viz">
+    <strong>后序</strong>
+    <div class="lc-viz__svg">
+      <svg viewBox="0 0 180 155" role="img" aria-label="后序向上返极值">
+        <defs><marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#d97706" stroke-width="2"/></marker></defs>
+        <line x1="48" y1="104" x2="80" y2="54" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-o)"/>
+        <line x1="132" y1="104" x2="100" y2="54" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-o)"/>
+        <g class="lc-v-node is-amber"><circle cx="90" cy="36" r="20"/><text x="90" y="36">x</text></g>
+        <g class="lc-v-node is-amber"><circle cx="40" cy="122" r="20"/><text x="40" y="122">L</text></g>
+        <g class="lc-v-node is-amber"><circle cx="140" cy="122" r="20"/><text x="140" y="122">R</text></g>
+      </svg>
+    </div>
+    <p class="lc-viz__sub"><strong>向上返极值</strong><span>子树信息合并</span></p>
+  </article>
+</section>
+
+{{- else if eq $kind "traversal-sequences" -}}
+<section class="lc-viz" aria-label="三种遍历序列中根节点的位置">
+  <div class="lc-viz__svg">
+    <svg viewBox="0 0 380 200" role="img" aria-label="二叉树 [3,9,20,15,7]">
+      <g class="lc-v-edges">
+        <line x1="190" y1="34" x2="105" y2="104"/><line x1="190" y1="34" x2="275" y2="104"/>
+        <line x1="275" y1="104" x2="232" y2="168"/><line x1="275" y1="104" x2="318" y2="168"/>
+      </g>
+      <g class="lc-v-node is-blue"><circle cx="190" cy="34" r="21"/><text x="190" y="34">3</text></g>
+      <g class="lc-v-node is-blue"><circle cx="105" cy="104" r="21"/><text x="105" y="104">9</text></g>
+      <g class="lc-v-node is-blue"><circle cx="275" cy="104" r="21"/><text x="275" y="104">20</text></g>
+      <g class="lc-v-node is-blue"><circle cx="232" cy="168" r="21"/><text x="232" y="168">15</text></g>
+      <g class="lc-v-node is-blue"><circle cx="318" cy="168" r="21"/><text x="318" y="168">7</text></g>
+    </svg>
+  </div>
+  <div class="lc-seq-rows">
+    <div class="lc-seq-row"><span>前序</span><b class="is-blue">3</b><b>9</b><b>20</b><b>15</b><b>7</b></div>
+    <div class="lc-seq-row"><span>中序</span><b>9</b><b class="is-blue">3</b><b>15</b><b>20</b><b>7</b></div>
+    <div class="lc-seq-row"><span>后序</span><b>9</b><b>15</b><b>7</b><b>20</b><b class="is-blue">3</b></div>
+  </div>
+  <p class="lc-viz__caption">蓝色的 3 是根节点。它在三种序列中的位置不同。</p>
+</section>
+
+{{- else if eq $kind "build-tree-flow" -}}
+<section class="lc-viz lc-dep" aria-label="递归构造二叉树流程图">
+  <div class="lc-dep__box">从遍历序列确定根节点</div>
+  <div class="lc-dep__arrow">↓</div>
+  <div class="lc-dep__box">根据根节点切分左右子树对应的序列</div>
+  <div class="lc-dep__arrow">↓</div>
+  <div class="lc-dep__cols2">
+    <div class="lc-dep__box">递归构造左子树</div>
+    <div class="lc-dep__box">递归构造右子树</div>
+  </div>
+  <div class="lc-dep__arrow">↓</div>
+  <div class="lc-dep__box">连接左右子树，返回根节点</div>
+</section>
+
+{{- else if eq $kind "bst-938" -}}
+<section class="lc-viz" aria-label="938. 二叉搜索树的范围和示意">
+  <div class="lc-viz__svg">
+    <svg viewBox="0 0 380 215" role="img" aria-label="[7,15] 范围和 = 7 + 10 + 15 = 32">
+      <g class="lc-v-edges">
+        <line x1="190" y1="34" x2="112" y2="96"/><line x1="190" y1="34" x2="268" y2="96"/>
+        <line x1="112" y1="96" x2="66" y2="158"/><line x1="112" y1="96" x2="154" y2="158"/>
+        <line x1="268" y1="96" x2="314" y2="158"/>
+      </g>
+      <g class="lc-v-node is-green"><circle cx="190" cy="34" r="20"/><text x="190" y="34">10</text></g>
+      <g class="lc-v-node"><circle cx="112" cy="96" r="20"/><text x="112" y="96">5</text></g>
+      <g class="lc-v-node is-green"><circle cx="268" cy="96" r="20"/><text x="268" y="96">15</text></g>
+      <g class="lc-v-node"><circle cx="66" cy="158" r="20"/><text x="66" y="158">3</text></g>
+      <g class="lc-v-node is-green"><circle cx="154" cy="158" r="20"/><text x="154" y="158">7</text></g>
+      <g class="lc-v-node"><circle cx="314" cy="158" r="20"/><text x="314" y="158">18</text></g>
+      <text x="190" y="202" text-anchor="middle" fill="#16a34a" font-size="15" font-weight="700">[7,15] 范围和 = 7 + 10 + 15 = 32</text>
+    </svg>
+  </div>
+</section>
+
+{{- else if eq $kind "bst-530" -}}
+<section class="lc-viz" aria-label="530. 二叉搜索树的最小绝对差示意">
+  <div class="lc-viz__svg">
+    <svg viewBox="0 0 460 155" role="img" aria-label="有序数组相邻差值，最小差值 = 1">
+      <g class="lc-diff-box"><rect x="14" y="16" width="60" height="44" rx="8"/><text x="44" y="42">1</text></g>
+      <g class="lc-diff-box"><rect x="88" y="16" width="60" height="44" rx="8"/><text x="118" y="42">3</text></g>
+      <g class="lc-diff-box"><rect x="162" y="16" width="60" height="44" rx="8"/><text x="192" y="42">6</text></g>
+      <g class="lc-diff-box is-green"><rect x="236" y="16" width="60" height="44" rx="8"/><text x="266" y="42">8</text></g>
+      <g class="lc-diff-box is-green"><rect x="310" y="16" width="60" height="44" rx="8"/><text x="340" y="42">9</text></g>
+      <g class="lc-diff-box"><rect x="384" y="16" width="60" height="44" rx="8"/><text x="414" y="42">14</text></g>
+      <path d="M44 68 V82 H118 V68 M118 82 H192 V68 M192 82 H266 V68 M340 82 H414 V68" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.6"/>
+      <path d="M266 68 V82 H340 V68" fill="none" stroke="#16a34a" stroke-width="2.2"/>
+      <text x="81" y="106" text-anchor="middle" fill="currentColor" font-size="14" font-weight="600">2</text>
+      <text x="155" y="106" text-anchor="middle" fill="currentColor" font-size="14" font-weight="600">3</text>
+      <text x="229" y="106" text-anchor="middle" fill="currentColor" font-size="14" font-weight="600">2</text>
+      <text x="303" y="106" text-anchor="middle" fill="#16a34a" font-size="15" font-weight="800">1</text>
+      <text x="377" y="106" text-anchor="middle" fill="currentColor" font-size="14" font-weight="600">5</text>
+      <text x="230" y="138" text-anchor="middle" fill="#16a34a" font-size="15" font-weight="750">最小差值 = 1</text>
+    </svg>
+  </div>
+</section>
+
+{{- else if eq $kind "bst-2476" -}}
+<section class="lc-viz" data-lc-closest aria-label="2476. 有序序列中的最近节点交互演示">
+  <div class="lc-viz__head">
+    <strong>有序序列中的最近节点</strong>
+    <span class="lc-viz__q" data-cl-q>q = 7</span>
+  </div>
+  <div class="lc-viz__svg" data-cl-svg></div>
+  <div class="lc-cl-slider">
+    <input type="range" min="0" max="15" value="7" data-cl-slider aria-label="拖动调整查询值 q">
+  </div>
+  <div class="lc-cl-cards">
+    <div class="lc-cl-card"><span>不大于 q 的最大值</span><strong class="is-blue" data-cl-floor>6</strong></div>
+    <div class="lc-cl-card"><span>不小于 q 的最小值</span><strong class="is-amber" data-cl-ceil>8</strong></div>
+  </div>
+</section>
+
+{{- else if eq $kind "bst-230" -}}
+<section class="lc-viz" data-lc-kth aria-label="230. 二叉搜索树中第 K 小的元素交互示意">
+  <div class="lc-kth-grid" role="group" aria-label="点击切换 k 值">
+    <button type="button" class="lc-kth-item" data-k="1" data-val="1"><small>1</small><strong>1</strong></button>
+    <button type="button" class="lc-kth-item" data-k="2" data-val="3"><small>2</small><strong>3</strong></button>
+    <button type="button" class="lc-kth-item is-active" data-k="3" data-val="6"><small>3</small><strong>6</strong></button>
+    <button type="button" class="lc-kth-item" data-k="4" data-val="8"><small>4</small><strong>8</strong></button>
+    <button type="button" class="lc-kth-item" data-k="5" data-val="9"><small>5</small><strong>9</strong></button>
+    <button type="button" class="lc-kth-item" data-k="6" data-val="14"><small>6</small><strong>14</strong></button>
+  </div>
+  <p class="lc-viz__caption is-green-txt" data-kth-msg style="text-align:center;">k = 3，因此答案为 6（点击任意位置可切换 k）</p>
+</section>
+
+{{- else if eq $kind "bst-1373" -}}
+<section class="lc-viz" aria-label="1373. 二叉搜索子树的最大键值和示意">
+  <div class="lc-viz__svg">
+    <svg viewBox="0 0 420 225" role="img" aria-label="右子树 7,8,9 是合法 BST 且节点和为 24">
+      <rect x="220" y="70" width="184" height="142" rx="12" fill="rgba(22,163,74,0.08)" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <g class="lc-v-edges">
+        <line x1="210" y1="34" x2="118" y2="100"/><line x1="210" y1="34" x2="312" y2="100"/>
+        <line x1="118" y1="100" x2="66" y2="168"/>
+        <line x1="312" y1="100" x2="262" y2="168"/><line x1="312" y1="100" x2="362" y2="168"/>
+      </g>
+      <g class="lc-v-node"><circle cx="210" cy="34" r="20"/><text x="210" y="34">5</text></g>
+      <g class="lc-v-node"><circle cx="118" cy="100" r="20"/><text x="118" y="100">4</text></g>
+      <g class="lc-v-node"><circle cx="66" cy="168" r="20"/><text x="66" y="168">6</text></g>
+      <g class="lc-v-node is-green"><circle cx="312" cy="100" r="20"/><text x="312" y="100">8</text></g>
+      <g class="lc-v-node is-green"><circle cx="262" cy="168" r="20"/><text x="262" y="168">7</text></g>
+      <g class="lc-v-node is-green"><circle cx="362" cy="168" r="20"/><text x="362" y="168">9</text></g>
+      <text x="148" y="202" text-anchor="middle" fill="#dc2626" font-size="13.5" font-weight="700">左侧含非法 BST</text>
+      <text x="312" y="202" text-anchor="middle" fill="#16a34a" font-size="13.5" font-weight="700">7 + 8 + 9 = 24</text>
+    </svg>
+  </div>
+  <p class="lc-viz__caption">原树不是 BST，但右子树是合法 BST，并且节点值之和为 24。</p>
+</section>
+
+{{- else if eq $kind "bst-105" -}}
+<section class="lc-viz" aria-label="105. 前序与中序切分示意">
+  <div class="lc-seq-rows">
+    <div class="lc-seq-row"><span>前序</span><b class="is-amber">3</b><b class="is-blue">9</b><b class="is-green">20</b><b class="is-green">15</b><b class="is-green">7</b></div>
+    <div class="lc-seq-row"><span>中序</span><b class="is-blue">9</b><b class="is-amber">3</b><b class="is-green">15</b><b class="is-green">20</b><b class="is-green">7</b></div>
+  </div>
+  <div class="lc-seq-legend">
+    <span class="is-amber-txt">■ 根节点</span>
+    <span class="is-blue-txt">■ 左子树</span>
+    <span class="is-green-txt">■ 右子树</span>
+  </div>
+  <div class="lc-viz__svg">
+    <svg viewBox="0 0 380 128" role="img" aria-label="根节点 3 切分为左 [9] 和右 [20,15,7]">
+      <g class="lc-v-edges"><line x1="190" y1="48" x2="96" y2="80"/><line x1="190" y1="48" x2="284" y2="80"/></g>
+      <rect x="160" y="10" width="60" height="40" rx="8" fill="rgba(217,119,6,0.12)" stroke="#d97706" stroke-width="1.8"/>
+      <text x="190" y="35" text-anchor="middle" fill="currentColor" font-size="16" font-weight="700">3</text>
+      <rect x="26" y="76" width="140" height="40" rx="8" fill="rgba(37,99,235,0.1)" stroke="#2563eb" stroke-width="1.8"/>
+      <text x="96" y="101" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">左：[9]</text>
+      <rect x="214" y="76" width="140" height="40" rx="8" fill="rgba(22,163,74,0.1)" stroke="#16a34a" stroke-width="1.8"/>
+      <text x="284" y="101" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">右：[20,15,7]</text>
+    </svg>
+  </div>
+  <p class="lc-viz__caption">从前序确定根节点 3，在中序中发现左子树只有一个节点，由此切分两个遍历序列。</p>
+</section>
+
+{{- else if eq $kind "bst-889" -}}
+<section class="lc-viz-grid2" aria-label="889. 前序和后序无法唯一确定二叉树">
+  <article class="lc-viz">
+    <div class="lc-viz__svg">
+      <svg viewBox="0 0 200 140" role="img" aria-label="节点 2 在左侧">
+        <g class="lc-v-edges"><line x1="115" y1="36" x2="68" y2="104"/></g>
+        <g class="lc-v-node is-blue"><circle cx="115" cy="36" r="22"/><text x="115" y="36">1</text></g>
+        <g class="lc-v-node is-blue"><circle cx="68" cy="104" r="22"/><text x="68" y="104">2</text></g>
+      </svg>
+    </div>
+    <p class="lc-viz__caption" style="text-align:center;">前序 <code>[1,2]</code> · 后序 <code>[2,1]</code></p>
+  </article>
+  <article class="lc-viz">
+    <div class="lc-viz__svg">
+      <svg viewBox="0 0 200 140" role="img" aria-label="节点 2 在右侧">
+        <g class="lc-v-edges"><line x1="85" y1="36" x2="132" y2="104"/></g>
+        <g class="lc-v-node is-blue"><circle cx="85" cy="36" r="22"/><text x="85" y="36">1</text></g>
+        <g class="lc-v-node is-blue"><circle cx="132" cy="104" r="22"/><text x="132" y="104">2</text></g>
+      </svg>
+    </div>
+    <p class="lc-viz__caption" style="text-align:center;">前序 <code>[1,2]</code> · 后序 <code>[2,1]</code></p>
+  </article>
+</section>
+
+{{- else if eq $kind "bst-1110" -}}
+<section class="lc-viz" aria-label="1110. 删点成林示意">
+  <div class="lc-viz__svg">
+    <svg viewBox="0 0 500 225" role="img" aria-label="删除节点 3 和 5 后得到森林根节点 [1,6,7]">
+      <g class="lc-v-edges">
+        <line x1="125" y1="34" x2="68" y2="96"/><line x1="125" y1="34" x2="182" y2="96"/>
+        <line x1="68" y1="96" x2="38" y2="156"/><line x1="68" y1="96" x2="98" y2="156"/>
+        <line x1="182" y1="96" x2="152" y2="156"/><line x1="182" y1="96" x2="212" y2="156"/>
+      </g>
+      <g class="lc-v-node"><circle cx="125" cy="34" r="18"/><text x="125" y="34">1</text></g>
+      <g class="lc-v-node"><circle cx="68" cy="96" r="18"/><text x="68" y="96">2</text></g>
+      <g class="lc-v-node is-red"><circle cx="182" cy="96" r="18"/><text x="182" y="96">3</text><line x1="162" y1="76" x2="202" y2="116" stroke="#dc2626" stroke-width="2.4"/></g>
+      <g class="lc-v-node"><circle cx="38" cy="156" r="18"/><text x="38" y="156">4</text></g>
+      <g class="lc-v-node is-red"><circle cx="98" cy="156" r="18"/><text x="98" y="156">5</text><line x1="78" y1="136" x2="118" y2="176" stroke="#dc2626" stroke-width="2.4"/></g>
+      <g class="lc-v-node"><circle cx="152" cy="156" r="18"/><text x="152" y="156">6</text></g>
+      <g class="lc-v-node"><circle cx="212" cy="156" r="18"/><text x="212" y="156">7</text></g>
+      <text x="125" y="196" text-anchor="middle" fill="#dc2626" font-size="13.5" font-weight="700">删除 3、5</text>
+
+      <text x="262" y="108" text-anchor="middle" fill="currentColor" font-size="24" font-weight="700">→</text>
+
+      <rect x="296" y="12" width="114" height="168" rx="12" fill="rgba(22,163,74,0.08)" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <g class="lc-v-edges"><line x1="358" y1="34" x2="328" y2="96"/><line x1="328" y1="96" x2="328" y2="156"/></g>
+      <g class="lc-v-node is-green"><circle cx="358" cy="34" r="18"/><text x="358" y="34">1</text></g>
+      <g class="lc-v-node is-green"><circle cx="328" cy="96" r="18"/><text x="328" y="96">2</text></g>
+      <g class="lc-v-node is-green"><circle cx="328" cy="156" r="18"/><text x="328" y="156">4</text></g>
+      <g class="lc-v-node is-green"><circle cx="446" cy="74" r="18"/><text x="446" y="74">6</text></g>
+      <g class="lc-v-node is-green"><circle cx="446" cy="142" r="18"/><text x="446" y="142">7</text></g>
+      <text x="385" y="196" text-anchor="middle" fill="#16a34a" font-size="13.5" font-weight="700">得到 3 棵子树</text>
+      <text x="250" y="218" text-anchor="middle" fill="currentColor" font-size="14" font-weight="750">森林根节点：[1, 6, 7]</text>
+    </svg>
+  </div>
+</section>
+
+{{- else if eq $kind "bst-deps" -}}
+<section class="lc-viz lc-dep" aria-label="本讲作业的知识依赖关系">
+  <div class="lc-dep__box is-head">98. 验证二叉搜索树</div>
+  <div class="lc-dep__arrow">↓</div>
+  <div class="lc-dep__cols3">
+    <div class="lc-dep__col"><strong>大小关系</strong><span>搜索与剪枝</span><b>700</b><i>↓</i><b>938</b></div>
+    <div class="lc-dep__col"><strong>中序有序</strong><span>有序序列处理</span><b>530 · 230</b><i>↓</i><b>501 · 2476</b></div>
+    <div class="lc-dep__col"><strong>后序合并</strong><span>多状态返回</span><b>98 后序法</b><i>↓</i><b>1373</b></div>
+  </div>
+  <hr class="lc-dep__hr">
+  <div class="lc-dep__box is-head">三种遍历序列 + 返回节点引用</div>
+  <div class="lc-dep__arrow">↓</div>
+  <div class="lc-dep__cols2">
+    <div class="lc-dep__col"><strong>构造二叉树</strong><b>105 → 106 → 889</b></div>
+    <div class="lc-dep__col"><strong>修改二叉树</strong><b>1110</b></div>
+  </div>
+</section>
+{{- end -}}

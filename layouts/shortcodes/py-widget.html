@@ -1,0 +1,34 @@
+{{- $kind := .Get "type" | default "executor" -}}
+<section class="py-card" data-py-widget="{{ $kind }}" aria-label="Python 并发与异步交互对比">
+  <div class="py-head">
+    <div>
+      <p class="py-eyebrow">可交互执行对比</p>
+      {{- if eq $kind "executor" -}}
+      <h3>executor.map vs as_completed 返回顺序</h3>
+      {{- else if eq $kind "concurrency" -}}
+      <h3>串行 · 多线程 · asyncio 并发对比</h3>
+      {{- else -}}
+      <h3>time.sleep(2) vs await asyncio.sleep(2)</h3>
+      {{- end -}}
+    </div>
+    <div class="py-tabs" role="group">
+      {{- if eq $kind "executor" -}}
+      <button type="button" class="py-tab is-active" data-py-mode="map">executor.map</button>
+      <button type="button" class="py-tab" data-py-mode="as_completed">as_completed</button>
+      {{- else if eq $kind "concurrency" -}}
+      <button type="button" class="py-tab is-active" data-py-mode="serial">串行</button>
+      <button type="button" class="py-tab" data-py-mode="thread">多线程</button>
+      <button type="button" class="py-tab" data-py-mode="asyncio">asyncio</button>
+      {{- else -}}
+      <button type="button" class="py-tab is-active" data-py-mode="blocking">time.sleep(2)</button>
+      <button type="button" class="py-tab" data-py-mode="async">await asyncio.sleep(2)</button>
+      {{- end -}}
+    </div>
+  </div>
+  <div class="py-lanes" data-py-lanes></div>
+  <div class="py-metrics">
+    <div class="py-metric"><span data-py-m1-l></span><strong data-py-m1-v></strong></div>
+    <div class="py-metric"><span data-py-m2-l></span><strong data-py-m2-v></strong></div>
+  </div>
+  <p class="py-note" data-py-note></p>
+</section>

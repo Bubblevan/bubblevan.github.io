@@ -1,3 +1,18 @@
+{{- $kind := .Get "type" | default "queue" -}}
+{{- $data := index site.Data.leetcode.lectures $kind -}}
+{{- if and $data $data.quiz -}}
+{{- $q := $data.quiz -}}
+<section class="lc-quiz" data-lc-quiz="{{ $kind }}">
+  <div class="lc-quiz__head"><div><p class="lc-eyebrow">{{ $q.eyebrow | default "原理理解检查" }}</p><h3>{{ $q.title }}</h3></div><strong><span data-lc-quiz-count>0</span> / {{ len $q.items }}</strong></div>
+  {{- with $q.intro -}}<p>{{ . }}</p>{{- end -}}
+  <ol>
+    {{- range $q.items -}}
+    <li><label><input type="checkbox" data-lc-quiz-item><span>{{ . | safeHTML }}</span></label></li>
+    {{- end -}}
+  </ol>
+  {{- with $q.foot -}}<p class="lc-quiz__foot">{{ . }}</p>{{- end -}}
+</section>
+{{- else -}}
 <section class="lc-quiz" data-lc-quiz="queue">
   <div class="lc-quiz__head"><div><p class="lc-eyebrow">原理理解检查</p><h3>简短费曼自检</h3></div><strong><span data-lc-quiz-count>0</span> / 7</strong></div>
   <p>不需要像理论八股那样再进行一次满分 100 分的口述考试。但在写完第 239 题以后，你应该能够不看答案回答下面的问题。</p>
@@ -12,3 +27,4 @@
   </ol>
   <p class="lc-quiz__foot">这部分用来检验原理是否理解，不与上面的独立解题分数重复计算。</p>
 </section>
+{{- end -}}

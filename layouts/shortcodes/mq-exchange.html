@@ -1,0 +1,21 @@
+<section class="mq-card" data-mq-exchange aria-label="RabbitMQ 交换机路由交互演示">
+  <div class="mq-head">
+    <div>
+      <p class="mq-eyebrow">RabbitMQ 路由机制 · 可交互演示</p>
+      <h3>切换 Exchange 类型观察消息如何路由到队列</h3>
+    </div>
+    <div class="mq-tabs" role="group" aria-label="切换交换机类型">
+      <button type="button" class="mq-tab is-active" data-mq-mode="direct">Direct</button>
+      <button type="button" class="mq-tab" data-mq-mode="fanout">Fanout</button>
+      <button type="button" class="mq-tab" data-mq-mode="topic">Topic</button>
+    </div>
+  </div>
+  <div class="mq-route">
+    <div class="mq-box"><strong>Producer</strong><span data-mq-rk>RoutingKey: order.paid</span></div>
+    <div class="mq-arrow">→</div>
+    <div class="mq-box is-ex"><strong data-mq-ex-name>Direct Exchange</strong><span data-mq-ex-sub>精确匹配 RoutingKey</span></div>
+    <div class="mq-arrow">→</div>
+    <div class="mq-queues" data-mq-queues></div>
+  </div>
+  <p class="mq-note" data-mq-note></p>
+</section>

@@ -1,0 +1,22 @@
+<section class="cdn-card" data-cdn-flow aria-label="CDN HTTP 内容获取阶段交互演示">
+  <div class="cdn-head">
+    <div>
+      <p class="cdn-eyebrow">HTTP 内容获取阶段 · 交互对比</p>
+      <h3>缓存未命中（回源）vs 缓存命中</h3>
+    </div>
+    <div class="cdn-tabs" role="group" aria-label="切换请求状态">
+      <button type="button" class="cdn-tab is-active" data-cdn-mode="miss">首次请求（未命中）</button>
+      <button type="button" class="cdn-tab" data-cdn-mode="hit">再次请求（命中）</button>
+    </div>
+  </div>
+  <div class="cdn-flow__nodes">
+    <div class="cdn-node is-hit" data-cdn-node="browser"><strong>用户浏览器</strong><span>向边缘节点发送 HTTP/HTTPS 请求</span></div>
+    <div class="cdn-node is-miss" data-cdn-node="edge"><strong>边缘 CDN 节点</strong><span>边缘缓存未命中 → 发起回源</span></div>
+    <div class="cdn-node is-miss" data-cdn-node="origin"><strong>源站 Origin Server</strong><span>返回原始资源并写入边缘缓存</span></div>
+  </div>
+  <div class="cdn-flow__stats">
+    <div class="cdn-stat"><span>本次请求回源次数（简化模型）</span><strong data-cdn-origin-count>1 次</strong></div>
+    <div class="cdn-stat"><span>数据获取路径</span><strong data-cdn-path>从源站获取数据</strong></div>
+  </div>
+  <p class="cdn-note" data-cdn-flow-note></p>
+</section>

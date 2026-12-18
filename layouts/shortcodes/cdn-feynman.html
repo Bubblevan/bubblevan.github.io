@@ -1,0 +1,22 @@
+<section class="cdn-card" data-cdn-feynman aria-label="CDN 专项最终费曼考核">
+  <div class="cdn-head">
+    <div>
+      <p class="cdn-eyebrow">总分 100 分 · 共五题</p>
+      <h3>CDN 专项 · 最终费曼考核</h3>
+    </div>
+    <span class="cdn-rate-badge" data-cdn-score>0 / 100 分</span>
+  </div>
+  <div class="cdn-feynman__list">
+    <div class="cdn-feynman__item"><label><input type="checkbox" data-cdn-q-check data-points="15"><div><div class="cdn-feynman__qhead"><strong>Q1 · CDN 基础概念与架构</strong><small>15 分</small></div><p>什么是 CDN？为什么大型互联网公司需要 CDN？请解释边缘节点、源站、缓存命中和回源的含义，以及 CDN 与 Redis 的区别。</p></div></label></div>
+    <div class="cdn-feynman__item"><label><input type="checkbox" data-cdn-q-check data-points="30"><div><div class="cdn-feynman__qhead"><strong>Q2 · CDN 完整请求流程</strong><small>30 分</small></div><p>假设用户访问一个已经接入 CDN 的网站，浏览器没有任何 DNS 缓存。请从用户输入 URL 开始，完整描述 DNS 解析、CNAME、GSLB 节点选择、浏览器访问边缘节点，以及 CDN 缓存命中和未命中两种情况下的请求流程。</p></div></label></div>
+    <div class="cdn-feynman__item"><label><input type="checkbox" data-cdn-q-check data-points="20"><div><div class="cdn-feynman__qhead"><strong>Q3 · GSLB 与故障转移</strong><small>20 分</small></div><p>GSLB 根据哪些因素选择节点？为什么传统 CDN 常使用 DNS 调度而不是 HTTP 302 重定向？如果某个 CDN 节点突然宕机，DNS 缓存可能带来什么问题？</p></div></label></div>
+    <div class="cdn-feynman__item"><label><input type="checkbox" data-cdn-q-check data-points="20"><div><div class="cdn-feynman__qhead"><strong>Q4 · 缓存机制与一致性</strong><small>20 分</small></div><p>什么是缓存预热、缓存刷新和 TTL？假设源站修改了商品图片，但部分用户仍然看到了旧图片，你会如何解决？如果大量热点资源同时过期，又应该如何防止源站压力暴涨？</p></div></label></div>
+    <div class="cdn-feynman__item"><label><input type="checkbox" data-cdn-q-check data-points="15"><div><div class="cdn-feynman__qhead"><strong>Q5 · 综合业务场景</strong><small>15 分</small></div><p>为什么 CDN 可以加速静态图片请求，却不能直接缓存用户的下单请求？动态 CDN 又是如何加速请求的？如果你运营一个付费视频网站，如何防止其他人直接复制视频链接访问？</p></div></label></div>
+  </div>
+  <label for="cdn-feynman-answer" class="cdn-eyebrow" style="display:block;margin-bottom:0.4rem;">统一费曼答案输入框（可以直接口语化作答，不要求背诵原文）</label>
+  <textarea id="cdn-feynman-answer" class="cdn-feynman__box" data-cdn-answer placeholder="在这里用自己的话口述/记录 Q1～Q5 的要点，内容自动保存在当前浏览器…"></textarea>
+  <div class="cdn-feynman__foot">
+    <span>勾选题项可自评得分；作答内容仅保存在当前浏览器。</span>
+    <button type="button" class="cdn-btn cdn-btn--primary" data-cdn-copy>复制我的作答</button>
+  </div>
+</section>

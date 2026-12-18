@@ -1,0 +1,54 @@
+{{- $kind := .Get "type" | default "stack" -}}
+{{- $data := index site.Data.leetcode.lectures $kind -}}
+{{- if and $data $data.dashboard -}}
+{{- $d := $data.dashboard -}}
+<section class="lc-dashboard" aria-label="{{ $d.title }}">
+  <div class="lc-dashboard__head">
+    <div>
+      <p class="lc-eyebrow">{{ $d.eyebrow | default "Hot 100 累计学习进度" }}</p>
+      <h3>{{ $d.title }}</h3>
+    </div>
+    {{- with $d.badge -}}<span class="lc-dashboard__badge">{{ . }}</span>{{- end -}}
+  </div>
+  <div class="lc-dashboard__metrics">
+    {{- range $i, $m := $d.metrics -}}
+    <article class="lc-kpi">
+      <span class="lc-kpi__label">{{ $m.label }}</span>
+      <strong class="lc-kpi__value">{{ $m.value }}</strong>
+      <span class="lc-kpi__sub">{{ $m.sub }}</span>
+      {{- if isset $m "pct" -}}
+      <div class="lc-kpi__bar" role="progressbar" aria-label="{{ $m.label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $m.pct }}">
+        <span class="{{ if eq $i 1 }}is-green{{ end }}" style="width: {{ $m.pct }}%"></span>
+      </div>
+      {{- end -}}
+    </article>
+    {{- end -}}
+  </div>
+  {{- with $d.categories -}}
+  <div class="lc-dashboard__cats">
+    <p class="lc-demo__label">Hot 100 分类覆盖情况</p>
+    <div class="lc-cat-bars">
+      {{- range . -}}
+      {{- $pct := 0 -}}
+      {{- if gt .total 0 -}}
+        {{- $pct = div (mul .done 100) .total -}}
+      {{- end -}}
+      <div class="lc-cat-row{{ if gt .done 0 }} is-active{{ end }}">
+        <span class="lc-cat-row__name">{{ .name }}</span>
+        <div class="lc-cat-row__track" role="progressbar" aria-label="{{ .name }}" aria-valuemin="0" aria-valuemax="{{ .total }}" aria-valuenow="{{ .done }}">
+          <span style="width: {{ $pct }}%"></span>
+        </div>
+        <strong class="lc-cat-row__count">{{ .done }}/{{ .total }}</strong>
+      </div>
+      {{- end -}}
+    </div>
+  </div>
+  {{- end -}}
+  {{- with $d.highlight -}}
+  <div class="lc-dashboard__highlight">
+    <span>{{ .label }}</span>
+    <strong>{{ .value }}</strong>
+  </div>
+  {{- end -}}
+</section>
+{{- end -}}

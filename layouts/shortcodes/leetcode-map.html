@@ -1,0 +1,61 @@
+{{- $kind := .Get "type" | default "feynman-chain" -}}
+{{- if eq $kind "feynman-chain" -}}
+<section class="lc-flow" aria-label="算法面试思维链">
+  <div class="lc-flow__head">
+    <p class="lc-eyebrow">算法面试思维链</p>
+    <h3>从读题到追问的五步路径</h3>
+  </div>
+  <ol class="lc-flow__steps">
+    <li><span class="lc-flow__num">01</span><strong>阅读题目</strong><p>从题目描述中提取关键信息</p></li>
+    <li><span class="lc-flow__num">02</span><strong>识别考点</strong><p>这道题为什么是单调栈，而不是滑动窗口？</p></li>
+    <li><span class="lc-flow__num">03</span><strong>匹配模板</strong><p>应该维护什么数据结构？存什么？</p></li>
+    <li><span class="lc-flow__num">04</span><strong>调整模板并独立写出代码</strong><p>循环条件、退出条件、边界情况</p></li>
+    <li><span class="lc-flow__num">05</span><strong>解释正确性与时间复杂度</strong><p>应对面试官追问与题目变式</p></li>
+  </ol>
+</section>
+{{- else if eq $kind "tree-recursion-map" -}}
+<section class="lc-map" aria-label="二叉树递归解题图谱">
+  <div class="lc-map__head">
+    <p class="lc-eyebrow">本讲最终记忆</p>
+    <h3>二叉树递归解题图谱</h3>
+  </div>
+  <div class="lc-map__root">明确递归函数的职责</div>
+  <div class="lc-map__grid">
+    <article class="lc-map__card">
+      <span class="lc-map__tag">子树信息</span>
+      <h4>自底向上</h4>
+      <ul>
+        <li>104 高度</li>
+        <li>110 平衡性</li>
+        <li>508 子树和</li>
+      </ul>
+    </article>
+    <article class="lc-map__card">
+      <span class="lc-map__tag">祖先信息</span>
+      <h4>自顶向下</h4>
+      <ul>
+        <li>112 路径总和</li>
+        <li>199 右视图</li>
+        <li>1026 祖先差值</li>
+      </ul>
+    </article>
+    <article class="lc-map__card">
+      <span class="lc-map__tag">两棵树比较</span>
+      <h4>双节点递归</h4>
+      <ul>
+        <li>100 相同</li>
+        <li>101 对称</li>
+        <li>617 合并</li>
+      </ul>
+    </article>
+    <article class="lc-map__card">
+      <span class="lc-map__tag">效率优化</span>
+      <h4>多返回值 / 剪枝</h4>
+      <ul>
+        <li>110 返回 -1</li>
+        <li>短路 and</li>
+      </ul>
+    </article>
+  </div>
+</section>
+{{- end -}}

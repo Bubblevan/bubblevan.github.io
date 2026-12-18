@@ -1,0 +1,50 @@
+<section class="lc-bfs" data-lc-bfs-lab aria-label="二叉树 BFS 实验台">
+  <div class="lc-demo__head">
+    <div>
+      <p class="lc-eyebrow">ALGORITHM LAB · 07 / 27</p>
+      <h3>二叉树 BFS 实验台（102 · 103 · 513）</h3>
+    </div>
+    <output class="lc-demo__count" data-bfs-progress aria-live="polite">0 / 0</output>
+  </div>
+  <div class="lc-bfs__tabs" role="tablist" aria-label="切换题目">
+    <button type="button" class="lc-bfs__tab is-active" data-bfs-mode="0">102 · 层序遍历</button>
+    <button type="button" class="lc-bfs__tab" data-bfs-mode="1">103 · 锯齿形</button>
+    <button type="button" class="lc-bfs__tab" data-bfs-mode="2">513 · 左下角</button>
+  </div>
+  <div class="lc-trace__stage">
+    <div class="lc-trace__visual" data-bfs-tree></div>
+    <div class="lc-trace__side">
+      <div class="lc-bfs__stats">
+        <div class="lc-bfs__stat"><span>当前层 depth</span><strong data-bfs-depth>0</strong></div>
+        <div class="lc-bfs__stat"><span>本层 size</span><strong data-bfs-size>1</strong></div>
+        <div class="lc-bfs__stat"><span>本层剩余</span><strong data-bfs-remain>1</strong></div>
+      </div>
+      <div class="lc-demo__panel">
+        <span class="lc-demo__label">队列 deque（蓝：本层 / 绿：下一层）</span>
+        <div class="lc-bfs__chips" data-bfs-queue aria-live="polite"></div>
+      </div>
+      <div class="lc-demo__panel">
+        <span class="lc-demo__label" data-bfs-cur-label>本层列表 level</span>
+        <div class="lc-bfs__chips" data-bfs-current aria-live="polite"></div>
+      </div>
+      <div class="lc-demo__panel">
+        <span class="lc-demo__label" data-bfs-res-label>已完成的答案 ans</span>
+        <div class="lc-bfs__out" data-bfs-result aria-live="polite">[]</div>
+      </div>
+    </div>
+  </div>
+  <p class="lc-demo__operation" data-bfs-status aria-live="polite"></p>
+  <p class="lc-viz__caption" data-bfs-insight></p>
+  <div class="lc-trace__controls" role="group" aria-label="BFS 演示控制">
+    <div class="lc-demo__controls">
+      <button type="button" data-bfs-act="prev" disabled>上一步</button>
+      <button type="button" data-bfs-act="next">下一步</button>
+      <button type="button" data-bfs-act="play">自动播放</button>
+      <button type="button" data-bfs-act="reset">重置</button>
+    </div>
+    <label class="lc-trace__slider-wrap">
+      <span>步骤进度</span>
+      <input type="range" min="0" max="1" value="0" data-bfs-range aria-label="切换 BFS 演示步骤">
+    </label>
+  </div>
+</section>

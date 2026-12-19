@@ -1,0 +1,127 @@
+<section class="lc-bfs water12" aria-label="容器与积水对照实验">
+  <div class="lc-demo__head"><strong>同一组高度，两种水量</strong>
+    <select aria-label="选择高度数组">
+      <option>开篇对照</option><option>两端等高</option><option>左右换边</option>
+      <option>11 · 经典样例</option><option>42 · 经典样例</option>
+    </select>
+  </div>
+  <div class="lc-bfs__tabs">
+    <button type="button" class="lc-bfs__tab" data-mode>11 · 盛最多水的容器</button>
+    <button type="button" class="lc-bfs__tab" data-mode>42 · 接雨水</button>
+  </div>
+  <div class="w12-chart"><svg role="img" aria-label="柱高与左右指针"></svg></div>
+  <div class="w12-panel" aria-live="polite"><strong data-math></strong><div data-note></div></div>
+  <input type="range" value="0" min="0" aria-label="演示步骤">
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一步" "播放" "下一步" "看结果" }}
+      <button type="button" class="lc-bfs__tab" data-action>{{ . }}</button>
+    {{ end }}
+    <small data-step></small>
+  </div>
+  <details><summary>展开逐格水量与两题答案</summary><div data-result></div></details>
+</section>
+<style>
+.water12{font-size:.92rem;line-height:1.75;overflow-wrap:anywhere}
+.water12 select{background:var(--lc-surface);color:var(--lc-text);border:1px solid var(--lc-border);border-radius:8px;padding:5px}
+.water12 .w12-chart{overflow:auto;margin:.9rem 0}
+.water12 svg{width:100%;max-width:600px;display:block;margin:auto}
+.water12 .w12-panel{background:var(--lc-accent-soft);padding:.8rem 1rem;border-radius:12px}
+.water12 input{width:100%;margin-top:1rem;accent-color:var(--lc-accent);cursor:pointer}
+.water12 button:disabled{opacity:.45;cursor:default}
+.water12 details{margin-top:1rem}
+.water12 summary{cursor:pointer}
+.water12 [data-step]{align-self:center}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q),all=q=>Array.from(root.querySelectorAll(q));
+  const modes=all('[data-mode]'),[reset,prev,play,next,last]=all('[data-action]');
+  const svg=get('svg'),slider=get('input'),sample=get('select');
+  const cases=[[3,0,2,0,4],[2,0,2],[3,0,4,0,2],[1,8,6,2,5,4,8,3,7],[0,1,0,2,1,0,1,3,2,1,2,1]];
+  let rain=false,frames,h,index,timer;
+
+  function trace(a,trap){
+    let l=0,r=a.length-1,lo=0,hi=0,total=0,best;
+    const steps=[],water=a.map(()=>0);
+    while(trap?l<=r:l<r){
+      lo=Math.max(lo,a[l]);hi=Math.max(hi,a[r]);
+      const left=trap?lo<=hi:a[l]<=a[r], k=left?l:r;
+      const level=trap?Math.min(lo,hi):a[k];
+      const amount=trap?level-a[k]:(r-l)*level;
+      if(trap){water[k]=amount;total+=amount}
+      else if(!best||amount>total){total=amount;best=[l,r]}
+      steps.push({l,r,lo,hi,left,k,level,amount,total,best,water:water.slice()});
+      if(left)l++;else r--;
+    }
+    return steps;
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+  function show(i){
+    index=i;slider.value=i;
+    const f=frames[i], {l,r,lo,hi,left,k,level,amount,total,best,water}=f;
+    const done=i===frames.length-1;
+    const [p,q]=done&&!rain?best:[l,r];
+    const w=540,dx=w/h.length,dy=164/Math.max(...h),x=j=>30+(j+.5)*dx,y=v=>202-v*dy;
+    const rect=(u,v,width,height,color)=>`<rect x="${u}" y="${v}" width="${width}" height="${height}" fill="${color}"/>`;
+    const label=(u,v,s)=>`<text x="${u}" y="${v}" font-size="16" fill="currentColor" text-anchor="middle">${s}</text>`;
+    let drawing='';
+    for(let j=0;j<=Math.max(...h);j++){
+      drawing+=label(14,y(j)+5,j)+`<path d="M30 ${y(j)}H570" stroke="currentColor" opacity=".14"/>`;
+    }
+    if(!rain){
+      const line=Math.min(h[p],h[q]);
+      drawing+=rect(x(p),y(line),x(q)-x(p),line*dy,'#52adf28a');
+    }
+    h.forEach((v,j)=>{
+      const active=j===p||j===q;
+      const width=rain?dx-2:active?6:3;
+      const color=active?'#d77a23':'#8290a6';
+      drawing+=rect(x(j)-width/2,y(v),width,v*dy,color);
+      if(rain&&water[j])drawing+=rect(x(j)-width/2,y(v+water[j]),width,water[j]*dy,j===k?'#2387df':'#55baf0aa');
+      drawing+=label(x(j),224,j);
+      if(active)drawing+=label(x(j),20,done&&!rain?'★':p===q?'L/R':j===p?'L':'R');
+    });
+    svg.setAttribute('viewBox','0 0 600 235');
+    svg.style.minWidth=Math.max(260,h.length*32)+'px';
+    svg.setAttribute('aria-label','高度 '+h.join(', ')+'。图中标记下标 '+p+'、'+q);
+    svg.innerHTML=drawing;
+    const side=left?'左':'右';
+    get('[data-math]').textContent=rain
+      ?'下标 '+k+' 新增 '+level+' − '+h[k]+' = '+amount+'　累计 '+total
+      :done?'最大面积 '+total+' · 最优下标 '+p+' 和 '+q
+      :'面积 ('+r+' − '+l+') × '+level+' = '+amount+'　历史最大 '+total;
+    get('[data-note]').textContent=rain
+      ?'左侧最高 '+lo+'，右侧最高 '+hi+'。'+(done?'所有位置都已计算。':'处理'+side+'端，'+side+'指针向内走一格。')
+      :done?'最后一轮面积为 '+amount+'。星号标出历史最优的一对。'
+      :'两端高度 '+h[l]+' 和 '+h[r]+'。'+(h[l]===h[r]?'等高，任选一端。':'保留短板无法改善答案。')+'移动'+side+'指针。';
+    get('[data-step]').textContent=(i+1)+' / '+frames.length;
+    prev.disabled=i===0;next.disabled=last.disabled=done;
+    if(done)pause();
+  }
+  function rebuild(){
+    pause();h=cases[sample.selectedIndex];
+    const container=trace(h,false),trapped=trace(h,true);
+    frames=rain?trapped:container;
+    modes.forEach((b,i)=>{
+      b.classList.toggle('is-active',!!i===rain);b.setAttribute('aria-pressed',!!i===rain);
+    });
+    slider.max=frames.length-1;
+    get('[data-result]').textContent='高度 ['+h.join(', ')+']。11 最大面积 '+container.at(-1).total+'。42 各格积水 ['+trapped.at(-1).water.join(', ')+']，总量 '+trapped.at(-1).total+'。';
+    show(0);
+  }
+  modes.forEach((b,i)=>b.onclick=()=>{rain=!!i;rebuild()});
+  sample.onchange=rebuild;
+  reset.onclick=()=>{pause();show(0)};
+  prev.onclick=()=>{pause();show(index-1)};
+  next.onclick=()=>{pause();show(index+1)};
+  last.onclick=()=>{pause();show(frames.length-1)};
+  slider.oninput=()=>{pause();show(+slider.value)};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(next.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(index+1),1200);
+  };
+  rebuild();
+})();
+</script>

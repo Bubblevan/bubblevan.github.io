@@ -1,0 +1,153 @@
+<section class="lc-bfs speed17" aria-label="快慢指针实验台">
+  <div class="lc-demo__head"><strong>快慢指针逐轮演示</strong><small data-step></small></div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "第二中点" "第一中点" "141 判环" "142 找入口" "143 重排" }}
+      <button type="button" class="lc-bfs__tab" data-mode>{{ . }}</button>
+    {{ end }}
+  </div>
+  <label>链表样例 <select aria-label="选择链表"></select></label>
+  <div class="s17-plot"></div>
+  <div class="s17-state" aria-live="polite">
+    <strong data-phase></strong>
+    <div data-pointers></div>
+    <div data-note></div>
+  </div>
+  <input type="range" min="0" value="0" aria-label="演示进度">
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一轮" "播放" "下一轮" "看结果" }}
+      <button type="button" class="lc-bfs__tab" data-nav>{{ . }}</button>
+    {{ end }}
+  </div>
+</section>
+<style>
+.speed17{font-size:.92rem;line-height:1.75;overflow-wrap:anywhere}
+.speed17 select{background:var(--lc-surface);color:var(--lc-text);border:1px solid var(--lc-border);border-radius:7px;padding:5px;margin:.8rem 0;max-width:100%}
+.speed17 .s17-plot{overflow:auto}
+.speed17 svg{display:block;width:100%;max-width:570px;margin:auto}
+.speed17 .s17-state{background:var(--lc-accent-soft);padding:.85rem 1rem;border-radius:12px;margin-top:.8rem}
+.speed17 [data-pointers]{font:600 14px/1.8 monospace}
+.speed17 button:disabled{opacity:.45;cursor:default}
+.speed17 input{width:100%;margin-top:1rem;accent-color:var(--lc-accent);cursor:pointer}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q),all=q=>Array.from(root.querySelectorAll(q));
+  const tabs=all('[data-mode]'),[reset,prev,play,next,last]=all('[data-nav]');
+  const slider=get('input'),sample=get('select');
+  const lines=[['六个节点',6,-1],['五个节点',5,-1],['两个节点',2,-1],['单节点',1,-1]];
+  const cycles=[['D 回到 B',4,1],['H 回到 F · 长前缀',8,5],['入口就是头节点',4,0],['单节点自环',1,0],['无环',5,-1]];
+  const cyclic=m=>m===2||m===3;
+  let mode=0,frames,pos,timer;
+
+  function trace(m,n,entry){
+    const out=[],ring=cyclic(m),first=m===1||m===4;
+    const edges=Array.from({length:n},(_,i)=>i+1<n?i+1:entry);
+    const name=i=>i<0?'None':ring?String.fromCharCode(65+i):String(i+1);
+    let s=0,f=0,t=0;
+    const record=(phase,note,marks,rows=[0])=>out.push({phase,note,marks,rows,edges:edges.slice(),name});
+    const chase=(note)=>record('第 '+t+' 轮 · '+(ring?'追赶':'寻找中点'),note,{slow:s,fast:f});
+    chase(ring?'起点重合不算相遇。先走一轮。':'slow 每轮走一步，fast 每轮走两步。');
+    while(f!==-1&&edges[f]!==-1&&(!first||edges[edges[f]]!==-1)){
+      const old=f,via=edges[f];
+      s=edges[s];f=edges[via];t++;
+      chase('fast：'+name(old)+' → '+name(via)+' → '+name(f)+'。总步数 '+t+' 与 '+2*t+'。');
+      if(ring&&s===f){
+        record('相遇于 '+name(s)+' · 有环',m===2?'移动后指向同一个节点，返回 True。':'快指针多走了 '+t+' 步，正好是 '+t/(n-entry)+' 圈。接下来让 seeker 回到头部。',{slow:s,fast:f});
+        if(m===2)return out;
+        let seeker=0,d=0;
+        while(true){
+          record('同步找入口 · '+d+' 步',seeker===s?'两人相遇，返回入口 '+name(s)+'。':'两人下一轮都只前进一步。',{seeker,slow:s});
+          if(seeker===s)return out;
+          seeker=edges[seeker];s=edges[s];d++;
+        }
+      }
+    }
+    if(ring){
+      record('无环',m===2?'返回 False。':'没有环入口，返回 None。',{slow:s,fast:f});
+      return out;
+    }
+    record((first?'第一':'第二')+'中点 · '+name(s),f===-1?'fast 已经走到 None。':edges[f]===-1?'fast 到了尾节点。':'再走两步会落到 None，在这里停下。',{slow:s,fast:f});
+    if(m!==4)return out;
+    let cur=edges[s],rev=-1;
+    edges[s]=-1;
+    record('断开两半','保存后半入口，再将 slow.next 置空。',{slow:s,cur},[0,cur]);
+    while(cur!==-1){
+      const tmp=edges[cur];edges[cur]=rev;rev=cur;cur=tmp;
+      record('反转后半条','第二行从 prev 出发。剩余未反转部分由 cur 保存。',{prev:rev,cur},[0,rev,cur]);
+    }
+    let a=0,b=rev;
+    while(b!==-1){
+      const x=edges[a],y=edges[b];
+      edges[a]=b;edges[b]=x;
+      record('交替合并','把 '+name(b)+' 插到 '+name(a)+' 后面。下一轮从已保存的两个后继继续。',{first:x,second:y},[0,y]);
+      a=x;b=y;
+    }
+    record('重排完成','后半条为空，从原头节点沿 next 读取结果。',{head:0});
+    return out;
+  }
+
+  function draw(f){
+    const rows=f.rows.filter(i=>i!==-1).map(start=>{
+      const ids=[];let j=start;
+      while(j!==-1&&!ids.includes(j)){ids.push(j);j=f.edges[j]}
+      return {ids,back:ids.indexOf(j)};
+    });
+    const width=Math.max(230,Math.max(...rows.map(r=>r.ids.length))*66+24);
+    const height=rows.length*90+(rows[0].back>=0?44:0);
+    const x=i=>42+66*i;
+    let shapes='';
+    rows.forEach(({ids,back},r)=>{
+      const y=51+r*90;
+      ids.forEach((id,j)=>{
+        const labels=Object.keys(f.marks).filter(k=>f.marks[k]===id);
+        const color=labels.length>1?'#7144bb':labels.length?'#215db5':'#60738d';
+        shapes+=`<circle cx="${x(j)}" cy="${y}" r="20" fill="${color}"/><text x="${x(j)}" y="${y+6}" font-size="18" fill="white">${f.name(id)}</text>`;
+        if(labels.length)shapes+=`<text fill="currentColor" x="${x(j)}" y="${y-27}" font-size="12">${labels.join('/')}</text>`;
+        if(j)shapes+=`<path d="M${x(j)-45} ${y}h22m-6 -5l6 5 -6 5" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+      });
+      if(back>=0){
+        const a=x(ids.length-1)+10,b=x(back)-10;
+        shapes+=`<path d="M${a} ${y+18}V${y+55}H${b}V${y+21}m-5 6l5 -6 5 6" fill="none" stroke="#dc8226" stroke-width="2.5"/><text x="${(a+b)/2}" y="${y+74}" fill="currentColor" font-size="13">回到 ${f.name(ids[back])}</text>`;
+      }
+    });
+    get('.s17-plot').innerHTML=`<svg role="img" aria-label="${rows.map(r=>r.ids.map(f.name).join(' → ')+(r.back>=0?' → '+f.name(r.ids[r.back]):' → None')).join('，')}" style="min-width:${width*.72}px;max-width:${width}px" viewBox="0 0 ${width} ${height}" text-anchor="middle">${shapes}</svg>`;
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+  function show(i){
+    pos=i;slider.value=i;
+    const f=frames[i];
+    draw(f);get('[data-step]').textContent=(i+1)+' / '+frames.length;
+    get('[data-phase]').textContent=f.phase;
+    get('[data-pointers]').textContent=Object.entries(f.marks).map(([key,id])=>key+' = '+f.name(id)).join('　');
+    get('[data-note]').textContent=f.note;
+    prev.disabled=i===0;last.disabled=next.disabled=i===frames.length-1;
+    if(next.disabled)pause();
+  }
+  function build(){
+    pause();
+    const [,n,entry]=(cyclic(mode)?cycles:lines)[sample.selectedIndex];
+    frames=trace(mode,n,entry);slider.max=frames.length-1;show(0);
+  }
+  function select(m){
+    if(cyclic(mode)!==cyclic(m)||!sample.options.length)
+      sample.replaceChildren(...(cyclic(m)?cycles:lines).map(([title])=>new Option(title,title)));
+    mode=m;
+    tabs.forEach((b,j)=>{b.classList.toggle('is-active',j===m);b.setAttribute('aria-pressed',j===m)});
+    build();
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>select(i));
+  sample.onchange=build;
+  reset.onclick=()=>{pause();show(0)};
+  prev.onclick=()=>{pause();show(pos-1)};
+  next.onclick=()=>{pause();show(pos+1)};
+  last.onclick=()=>{pause();show(frames.length-1)};
+  slider.oninput=()=>{pause();show(+slider.value)};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(next.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(pos+1),1250);
+  };
+  select(0);
+})();
+</script>

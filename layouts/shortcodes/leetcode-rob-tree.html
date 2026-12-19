@@ -1,0 +1,99 @@
+<section class="lc-bfs lc-walk lc-pack lc-align lc-rob-tree" aria-label="树上选与不选">
+  <div class="lc-walk__topics">
+    <select aria-label="房屋样例"><option>根节点入选 · 3,2,3,3,1</option><option>根节点落选 · 3,4,5,1,3,1</option><option>左右决策不同 · 1,5,1,9</option></select>
+    <button type="button" data-end>跳到根节点</button>
+  </div>
+  <div class="lc-walk__panel">
+    <small>按后序点选节点编号。蓝圈是当前节点，绿色标出当前子树方案中选中的房屋。</small>
+    <div data-track></div>
+    <svg role="img" aria-label="房屋金额及选中方案" viewBox="0 0 320 220" style="display:block;width:100%;max-width:410px;margin:auto"></svg>
+    <div class="lc-walk__topics">
+      <button type="button" data-mode>不选当前点</button>
+      <button type="button" data-mode>选当前点</button>
+      <button type="button" data-mode>取较大值</button>
+    </div>
+    <strong data-pair></strong>
+    <output aria-live="polite"></output>
+  </div>
+  <input type="range" min="0" value="0" aria-label="后序进度">
+  <div class="lc-walk__actions">
+    <button type="button" data-reset>重置</button>
+    <button type="button" data-prev>上一步</button>
+    <button type="button" data-next>下一步 →</button>
+  </div>
+</section>
+<script>
+(() => {
+  const root=document.currentScript.previousElementSibling;
+  const get=s=>root.querySelector(s), svg=get('svg'), bar=get('input'), sample=get('select');
+  const modes=[...root.querySelectorAll('[data-mode]')];
+  const trees=[
+    [[3,2,3,3,1],[-1,0,0,1,2],[160,75,228,114,268]],
+    [[3,4,5,1,3,1],[-1,0,0,1,1,2],[160,85,221,38,132,264]],
+    [[1,5,1,9],[-1,0,0,2],[160,85,233,267]]
+  ];
+  let a,p,x,y,steps,mode=2;
+  function build(){
+    [a,p,x]=trees[sample.selectedIndex]; y=[];steps=[];mode=2;
+    function dfs(u,depth){
+      y[u]=28+depth*78;
+      const totals=[0,a[u]], sets=[[],[u]], parts=[[],[String(a[u])]];
+      p.forEach((parent,v)=>{
+        if(parent!==u)return;
+        const child=dfs(v,depth+1);
+        const pick=Number(child.totals[1]>child.totals[0]);
+        totals[0]+=child.totals[pick];
+        totals[1]+=child.totals[0];
+        sets[0].push(...child.sets[pick]);
+        sets[1].push(...child.sets[0]);
+        parts[0].push('max('+child.totals.join(', ')+')');
+        parts[1].push(String(child.totals[0]));
+      });
+      const state={u,totals,sets,parts};
+      steps.push(state);return state;
+    }
+    dfs(0,0);
+    get('[data-track]').replaceChildren(...steps.map(({u},i)=>{
+      const b=document.createElement('button');b.type='button';b.textContent='#'+u;b.onclick=()=>draw(i);return b;
+    }));
+    bar.max=steps.length-1;draw(0);
+  }
+  function add(tag,attrs,text){
+    const el=document.createElementNS(svg.namespaceURI,tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    if(text!==undefined)el.textContent=text;
+    svg.append(el);
+  }
+  function draw(i){
+    bar.value=i;
+    const {u,totals,sets,parts}=steps[i];
+    const pick=mode===2?Number(totals[1]>totals[0]):mode;
+    const active=sets[pick];
+    modes.forEach((b,t)=>b.setAttribute('aria-pressed',t===mode));
+    [...get('[data-track]').children].forEach((b,t)=>b.setAttribute('aria-pressed',t===i));
+    svg.replaceChildren();
+    p.forEach((parent,v)=>{
+      if(parent>=0)add('line',{x1:x[v],y1:y[v],x2:x[parent],y2:y[parent],stroke:'currentColor',opacity:.4,'stroke-width':2});
+    });
+    a.forEach((value,v)=>{
+      const chosen=active.includes(v);
+      add('circle',{cx:x[v],cy:y[v],r:19,fill:'var(--lc-surface)',stroke:v===u?'var(--lc-accent)':'currentColor','stroke-width':v===u?4:1});
+      if(chosen)add('circle',{cx:x[v],cy:y[v],r:15,fill:'var(--lc-green-soft)',stroke:'var(--lc-teal)','stroke-width':2});
+      add('text',{x:x[v],y:y[v]+5,fill:chosen?'var(--lc-teal)':'currentColor','text-anchor':'middle','font-size':16,'font-weight':700},value);
+      add('text',{x:x[v]+20,y:y[v]-13,fill:'currentColor','font-size':11},'#'+v);
+    });
+    get('[data-pair]').textContent='#'+u+' · 不选 '+totals[0]+' / 选 '+totals[1];
+    get('output').textContent=(pick?'选':'不选')+'当前点：'+(parts[pick].join(' + ')||'0')+' = '+totals[pick]+'。选中 '+(active.map(v=>'#'+v).join('、')||'零间房')+'。';
+    get('[data-prev]').disabled=get('[data-reset]').disabled=i===0;
+    get('[data-next]').disabled=i===steps.length-1;
+  }
+  sample.onchange=build;
+  modes.forEach((b,t)=>b.onclick=()=>{mode=t;draw(+bar.value)});
+  bar.oninput=()=>draw(+bar.value);
+  get('[data-reset]').onclick=()=>draw(0);
+  get('[data-end]').onclick=()=>draw(+bar.max);
+  get('[data-prev]').onclick=()=>draw(+bar.value-1);
+  get('[data-next]').onclick=()=>draw(+bar.value+1);
+  build();
+})();
+</script>

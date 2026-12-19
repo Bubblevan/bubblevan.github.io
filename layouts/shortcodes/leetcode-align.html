@@ -1,0 +1,99 @@
+<section class="lc-bfs lc-walk lc-pack lc-align" aria-label="双序列动态规划实验">
+  <div class="lc-walk__topics">
+    <select aria-label="字符串样例">
+      <option>abcde → ace</option><option>horse → ros</option>
+      <option>ab → ba</option><option>aaa → aa</option><option>空串 → abc</option>
+    </select>
+    <button type="button" data-mode>最长公共子序列</button>
+    <button type="button" data-mode>编辑距离</button>
+  </div>
+  <div class="lc-walk__panel">
+    <small>行表示第一个串，列表示第二个串。蓝格是当前状态，绿格是最优来源。点击任意数值跳转。</small>
+    <div data-matrix></div>
+    <output aria-live="polite"></output>
+    <small data-path></small>
+  </div>
+  <input type="range" min="0" value="0" aria-label="填表进度">
+  <div class="lc-walk__actions">
+    <button type="button" data-reset>重置</button>
+    <button type="button" data-prev>上一步</button>
+    <button type="button" data-next>下一步 →</button>
+  </div>
+</section>
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling;
+  const get = s => root.querySelector(s);
+  const select = get('select'), range = get('input'), grid = get('[data-matrix]');
+  const modes = [...root.querySelectorAll('[data-mode]')];
+  const pairs = [['abcde','ace'],['horse','ros'],['ab','ba'],['aaa','aa'],['','abc']];
+  let edit = false, cells;
+  function build() {
+    const [a,b] = pairs[select.selectedIndex], w = b.length+1;
+    modes.forEach((btn,k) => btn.setAttribute('aria-pressed', edit === Boolean(k)));
+    grid.replaceChildren();
+    grid.style.gridTemplateColumns = 'repeat('+(w+1)+',minmax(0,1fr))';
+    function label(text) {
+      const el = document.createElement('strong');
+      el.textContent = text;
+      grid.append(el);
+    }
+    label('↘');
+    for (const ch of '∅'+b) label(ch);
+    cells = [];
+    for (let i=0;i<=a.length;i++) {
+      label(i ? a[i-1] : '∅');
+      for (let j=0;j<=b.length;j++) {
+        const k = cells.length, up=k-w, left=k-1, diag=up-1;
+        let value, from=[], why, path='';
+        if (!i || !j) {
+          value = edit ? i+j : 0;
+          why = !edit ? '一侧为空，公共长度为 0' : i ? '删去前 '+i+' 个字符' : '从空串插入 '+j+' 个字符';
+          if(edit) path = i ? '删 '+a.slice(0,i) : j ? '插 '+b.slice(0,j) : '';
+        } else if(a[i-1] === b[j-1]) {
+          from=[diag];
+          value=cells[diag].value + (edit ? 0 : 1);
+          why='末尾同为 '+a[i-1]+'，左上 '+cells[diag].value+(edit ? '，保留不花费' : ' 加 1');
+          path=cells[diag].path+(edit ? '' : a[i-1]);
+        } else {
+          const u=cells[up].value,l=cells[left].value,d=cells[diag].value;
+          value=edit ? 1+Math.min(u,l,d) : Math.max(u,l);
+          from=(edit ? [diag,up,left] : [up,left]).filter(t=>cells[t].value===value-(edit?1:0));
+          why=edit ? '1 + min(删 '+u+'，插 '+l+'，换 '+d+')' : 'max(上 '+u+'，左 '+l+')';
+          const t=from[0];
+          path=cells[t].path;
+          if(edit) path+=(path?' · ':'')+(t===diag ? a[i-1]+' 换 '+b[j-1] : t===up ? '删 '+a[i-1] : '插 '+b[j-1]);
+        }
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.onclick=()=>show(k);
+        grid.append(btn);
+        cells.push({btn,value,from,why,path,i,j});
+      }
+    }
+    range.max=cells.length-1;
+    show(0);
+  }
+  function show(k) {
+    range.value=k;
+    const cur=cells[k];
+    cells.forEach(({btn,value,i,j},t)=>{
+      btn.textContent=t<=k ? value : '·';
+      btn.setAttribute('aria-label','第 '+i+' 行第 '+j+' 列，'+(t<=k ? value : '未填'));
+      btn.setAttribute('aria-pressed',k===t);
+      btn.classList.toggle('past',cur.from.includes(t));
+    });
+    get('output').textContent='f['+cur.i+']['+cur.j+'] = '+cur.value+'。'+cur.why+'。';
+    get('[data-path]').textContent=edit ? '一种最优操作（按原串从左往右） · '+(cur.path||'无需修改') : '一个最长公共子序列 · '+(cur.path||'空串');
+    get('[data-prev]').disabled=get('[data-reset]').disabled=!k;
+    get('[data-next]').disabled=k===cells.length-1;
+  }
+  modes.forEach((btn,k)=>btn.onclick=()=>{edit=Boolean(k);build()});
+  select.onchange=build;
+  range.oninput=()=>show(+range.value);
+  get('[data-prev]').onclick=()=>show(+range.value-1);
+  get('[data-next]').onclick=()=>show(+range.value+1);
+  get('[data-reset]').onclick=()=>show(0);
+  build();
+})();
+</script>

@@ -1,0 +1,112 @@
+<section class="lc-bfs lc-walk lc-pack lc-align lc-treepath" aria-label="树形 DP 路径推演">
+  <div class="lc-walk__topics">
+    <select aria-label="树形样例">
+      <option>543 · 直径</option><option>124 · 最大路径和</option>
+      <option>124 · 全负数</option><option>2246 · 相邻字符不同</option>
+    </select>
+  </div>
+  <div class="lc-walk__panel">
+    <small>按后序选择节点。图中小号数字为节点编号，虚线表示同字符断边。</small>
+    <div data-track></div>
+    <svg viewBox="0 0 320 224" role="img" aria-label="当前节点与所选路径" style="width:100%;max-width:400px;margin:auto;display:block"></svg>
+    <div class="lc-walk__topics">
+      <button type="button" data-view>经过当前点</button>
+      <button type="button" data-view>返回父节点</button>
+      <button type="button" data-view>全局最优</button>
+    </div>
+    <strong data-score></strong>
+    <output aria-live="polite"></output>
+    <small data-route></small>
+  </div>
+  <input type="range" min="0" value="0" aria-label="后序进度">
+  <div class="lc-walk__actions">
+    <button type="button" data-reset>重置</button>
+    <button type="button" data-prev>上一步</button>
+    <button type="button" data-next>下一步 →</button>
+  </div>
+</section>
+<script>
+(() => {
+  const root=document.currentScript.previousElementSibling;
+  const get=s=>root.querySelector(s);
+  const sample=get('select'), bar=get('input'), svg=get('svg'), track=get('[data-track]');
+  const views=[...root.querySelectorAll('[data-view]')];
+  const cases=[
+    [[1,2,3,4,5],[-1,0,0,1,1],[160,98,244,48,148]],
+    [[-10,9,20,15,7],[-1,0,0,2,2],[160,66,222,170,272]],
+    [[-3,-2,-5],[-1,0,0],[160,80,240]],
+    ['abacbe',[-1,0,0,1,1,2],[160,96,240,44,146,240]]
+  ];
+  let a,parent,x,y,frames,view=0,weighted,letters;
+  const blocked=u=>letters && a[u]===a[parent[u]];
+  function build(){
+    const id=sample.selectedIndex;
+    [a,parent,x]=cases[id];
+    weighted=id===1||id===2;
+    letters=id===3;
+    frames=[]; y=[];
+    let best=-Infinity,bestPath=[];
+    function visit(u,depth){
+      y[u]=28+depth*78;
+      const branches=[];
+      parent.forEach((p,v)=>{
+        if(p!==u)return;
+        const child=visit(v,depth+1);
+        if(!blocked(v)&&child.value>0)branches.push(child);
+      });
+      branches.sort((l,r)=>r.value-l.value);
+      const [l,r]=branches.map(t=>t.value);
+      const base=weighted?a[u]:letters?1:0;
+      const through=base+(l||0)+(r||0),value=(weighted?a[u]:1)+(l||0);
+      const left=branches[0]?.path||[],right=branches[1]?.path||[];
+      const local=[...left].reverse().concat(u,right),path=[u,...left];
+      if(through>best){best=through;bestPath=local}
+      frames.push({u,through,value,best,paths:[local,path,bestPath],base,l:l||0,r:r||0});
+      return {value,path};
+    }
+    visit(0,0);
+    track.replaceChildren(...frames.map(({u},i)=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent='#'+u;b.onclick=()=>draw(i);return b;
+    }));
+    bar.max=frames.length-1; view=0;draw(0);
+  }
+  function add(tag,attrs,text){
+    const el=document.createElementNS(svg.namespaceURI,tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    if(text!==undefined)el.textContent=text;
+    svg.append(el);
+  }
+  function draw(i){
+    bar.value=i;
+    const {u,through,value,best,paths,base,l,r}=frames[i],path=paths[view];
+    const accent='var(--lc-accent)',teal='var(--lc-teal)';
+    views.forEach((b,t)=>b.setAttribute('aria-pressed',t===view));
+    [...track.children].forEach((b,t)=>b.setAttribute('aria-pressed',t===i));
+    svg.replaceChildren();
+    parent.forEach((p,v)=>{
+      if(p<0)return;
+      const on=path.includes(p)&&path.includes(v);
+      add('line',{x1:x[p],y1:y[p],x2:x[v],y2:y[v],stroke:on?teal:'currentColor','stroke-width':on?4:2,opacity:on?1:.38,'stroke-dasharray':blocked(v)?'5 5':'none'});
+    });
+    parent.forEach((_,v)=>{
+      add('circle',{cx:x[v],cy:y[v],r:19,fill:'var(--lc-surface)',stroke:u===v?accent:path.includes(v)?teal:'currentColor','stroke-width':u===v?4:path.includes(v)?3:1});
+      add('text',{x:x[v],y:y[v]+5,fill:path.includes(v)?teal:'currentColor','text-anchor':'middle','font-size':16,'font-weight':700},a[v]);
+      add('text',{x:x[v]+23,y:y[v]-9,fill:'currentColor','font-size':11},'#'+v);
+    });
+    get('[data-score]').textContent='节点 #'+u+' · 当前候选 '+through+' · 全局最优 '+best;
+    get('output').textContent='经过这里：'+base+' + '+l+' + '+r+' = '+through+'。向上返回：'+(weighted?a[u]:1)+' + '+l+' = '+value+
+      (weighted?'（单链和）。':letters?'（节点数）。':'（节点高度，候选按边计）。');
+    get('[data-route]').textContent=views[view].textContent+' · '+path.map(v=>'#'+v).join(' → ')+(blocked(u)?'。当前节点与父节点同字符，返回值不能接到父节点。':'');
+    get('[data-prev]').disabled=get('[data-reset]').disabled=i===0;
+    get('[data-next]').disabled=i===frames.length-1;
+  }
+  sample.onchange=build;
+  views.forEach((b,t)=>b.onclick=()=>{view=t;draw(+bar.value)});
+  bar.oninput=()=>draw(+bar.value);
+  get('[data-reset]').onclick=()=>draw(0);
+  get('[data-prev]').onclick=()=>draw(+bar.value-1);
+  get('[data-next]').onclick=()=>draw(+bar.value+1);
+  build();
+})();
+</script>

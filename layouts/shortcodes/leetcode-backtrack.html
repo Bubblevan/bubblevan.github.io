@@ -1,0 +1,152 @@
+{{ $mode := .Get 0 }}
+{{ if eq $mode "trace" }}
+<style>
+.bt8{--line:color-mix(in srgb,currentColor 16%,transparent);--wash:color-mix(in srgb,#4989e9 10%,transparent);margin:1.3rem 0;padding:clamp(12px,3vw,22px);border:1px solid var(--line);border-radius:16px;font:14px/1.7 system-ui;box-shadow:0 4px 16px #20305009;overflow-wrap:anywhere}
+.bt8 strong{font-size:17px}
+.bt8>div,.bt8 label{display:block;margin:10px 0}
+.bt8 button{padding:6px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:3px 5px 3px 0;color:inherit}
+.bt8 button:hover,.bt8 .bt-state,.bt8 output{background:var(--wash)}
+.bt8 button[aria-pressed=true],.bt8[data-mode=trace]>div:last-child button:last-of-type{background:#245cc5;color:white}
+.bt8 button:disabled{opacity:.45;cursor:default}
+.bt8 .bt-state,.bt8 output{display:block;border-radius:10px;padding:10px}
+.bt8 output{font:15px/1.65 monospace;margin-top:4px}
+.bt8 input,.bt8 progress{accent-color:#3476dc;cursor:pointer}
+.bt8 input[type=range]{width:100%}
+.bt8 .bt-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.bt8 .bt-cols output{background:#ef654022}
+.bt8 .bt-cols div+div output{background:#18ac7722}
+</style>
+{{ end }}
+<section class="bt8" data-mode="{{ $mode }}">
+{{ if eq $mode "trace" }}
+<strong>回溯实验台</strong>
+<div>{{ range slice "二叉树路径" "17 · 电话" "78 · 子集" "131 · 回文" }}<button data-case>{{ . }}</button>{{ end }}</div>
+<small></small>
+<div class="bt-state" aria-live="polite"></div>
+<div>当前路径 <output></output></div>
+<div>已保存 <output></output></div>
+<input type="range" min="0" value="0" aria-label="递归步骤">
+<div><button>重置</button><button>上一步</button><button>播放</button><button>下一步</button><span></span></div>
+{{ else if eq $mode "copy" }}
+<strong>共享引用与独立快照</strong>
+<div><button>保存当前答案</button><button>path.pop()</button><button>path.append(3)</button><button>重置</button></div>
+当前 path <output></output>
+<div class="bt-cols">
+<div>ans.append(path)<output></output></div>
+<div>ans.append(path.copy())<output></output></div>
+</div>
+<div class="bt-state" aria-live="polite"></div>
+{{ else if eq $mode "tree" }}
+<strong>相同的 8 个子集，两种搜索树</strong>
+<div><button>选或不选</button><button>枚举下一个选哪个</button></div>
+<div style="overflow:auto"><svg viewBox="0 0 640 250" style="min-width:505px;width:100%" role="img" aria-label="数组 1、2、3 的子集搜索树，实心节点保存答案"></svg></div>
+<div class="bt-state" aria-live="polite"></div>
+{{ end }}
+</section>
+<script>
+(()=>{
+ const root=document.currentScript.previousElementSibling;
+ const all=q=>Array.from(root.querySelectorAll(q));
+ const buttons=all('button'), out=all('output'), note=root.querySelector('.bt-state');
+ const select=i=>all('button').slice(0,root.dataset.mode==='trace'?4:2).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ const json=JSON.stringify;
+ if(root.dataset.mode==='trace'){
+   const range=all('input')[0], [reset,prev,play,next]=buttons.slice(4);
+   let frames=[],timer;
+   function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+   function show(i){
+     range.value=i;
+     const f=frames[i];
+     note.textContent=f.msg;
+     out[0].textContent=f.path;
+     out[1].textContent=f.ans;
+     prev.disabled=i===0;
+     next.disabled=i===frames.length-1;
+     if(next.disabled)pause();
+     all('span')[0].textContent=(i+1)+' / '+frames.length;
+   }
+   function build(mode){
+     pause();select(mode);frames=[];
+     all('small')[0].textContent=['根 1 · 左路 2 → 5 · 右路 3','23 · 2 → abc，3 → def','[1, 2, 3] · 枚举下一个元素','aab · 枚举本段终点'][mode];
+     const path=[],ans=[];
+     function log(msg){frames.push({msg,path:json(path),ans:json(ans)})}
+     function save(){ans.push(mode===1?path.join(''):path.slice());log('保存第 '+ans.length+' 个答案 · '+json(ans.at(-1)))}
+     function visit(x,child){
+       path.push(x);log('path.append('+json(x)+') · 沿当前分支向下');
+       child();
+       path.pop();log('path.pop() · 撤销 '+json(x)+'，回到上一层');
+     }
+     function tree(x){
+       visit(x,()=>{
+         if(x===1){tree(2);tree(3)}
+         else if(x===2)tree(5);
+         else save();
+       })
+     }
+     function dfs(i){
+       log('dfs('+i+') · '+['','已选字母数','下一可选下标','未切部分起点'][mode]+' = '+i);
+       if(mode===1){
+         if(i===2)return save();
+         for(const c of ['abc','def'][i])visit(c,()=>dfs(i+1));
+       }else{
+         if(mode===2)save();
+         else if(i===3)return save();
+         for(let j=i;j<3;j++){
+           const x=mode===2?j+1:'aab'.slice(i,j+1);
+           if(mode===3&&x!==[...x].reverse().join('')){log(x+' 不回文 · continue，尝试更长的一段');continue}
+           visit(x,()=>dfs(j+1));
+         }
+       }
+     }
+     log('开始 · 路径和答案都为空');
+     if(mode===0)tree(1);else dfs(0);
+     log('枚举完成 · 共 '+ans.length+' 个答案，路径已清空');
+     range.max=frames.length-1;show(0);
+   }
+   all('[data-case]').forEach((b,i)=>b.onclick=()=>build(i));
+   range.oninput=()=>{pause();show(+range.value)};
+   reset.onclick=()=>{pause();show(0)};
+   prev.onclick=()=>{pause();show(+range.value-1)};
+   next.onclick=()=>{pause();show(+range.value+1)};
+   play.onclick=()=>{
+     if(timer)return pause();
+     if(next.disabled)show(0);
+     play.textContent='暂停';timer=setInterval(()=>show(+range.value+1),950);
+   };
+   build(0);
+ }else if(root.dataset.mode==='copy'){
+   let path,refs,copies;
+   function render(msg){
+     [path,refs,copies].forEach((x,i)=>out[i].textContent=json(x));
+     buttons[1].disabled=!path.length;note.textContent=msg;
+   }
+   buttons[0].onclick=()=>{refs.push(path);copies.push([...path]);render('已保存。试着修改 path，再比较两边。')};
+   buttons[1].onclick=()=>{path.pop();render('弹出末尾元素。只有共享引用会跟着改变。')};
+   buttons[2].onclick=()=>{path.push(3);render('新加入的 3 不会出现在之前的快照里。')};
+   buttons[3].onclick=()=>{path=[1,2];refs=[];copies=[];render('先保存，再弹出 2。')};
+   buttons[3].click();
+ }else if(root.dataset.mode==='tree'){
+   function draw(multi){
+     select(+multi);
+     const nodes=[];let leaves=0;
+     function add(i,path,parent){
+       const n={parent,label:path.join(',')||'∅',keep:multi||i===3,y:24+66*(multi?path.length:i)};
+       nodes.push(n);
+       const children=[];
+       if(multi){
+         for(let j=i;j<3;j++)children.push(add(j+1,[...path,j+1],n));
+       }else if(i<3)children.push(add(i+1,path,n),add(i+1,[...path,i+1],n));
+       n.x=children.length?(children[0].x+children.at(-1).x)/2:leaves++;
+       return n;
+     }
+     add(0,[],null);
+     nodes.forEach(n=>n.x=40+n.x*560/(leaves-1));
+     const edges=nodes.slice(1).map(n=>`<line x1="${n.parent.x}" y1="${n.parent.y}" x2="${n.x}" y2="${n.y}" stroke="currentColor" opacity=".38"/>`);
+     const labels=nodes.map(n=>`<g transform="translate(${n.x} ${n.y})"><rect x="-33" y="-17" width="66" height="34" rx="9" fill="${n.keep?'#08775b':'#e5eaf2'}"/><text y="5" text-anchor="middle" font-size="16" fill="${n.keep?'white':'#344054'}">${n.label}</text></g>`);
+     all('svg')[0].innerHTML=edges.join('')+labels.join('');
+     note.textContent=nodes.length+' 次调用 · 8 个答案 · 最深 4 层。绿色节点保存答案。'+(multi?'进入每个节点就保存。':'只在叶子保存，左边跳过，右边选中。');
+   }
+   buttons.forEach((b,i)=>b.onclick=()=>draw(!!i));draw(false);
+ }
+})();
+</script>

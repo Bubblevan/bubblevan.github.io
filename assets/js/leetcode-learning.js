@@ -110,6 +110,7 @@
 
     root.querySelector('[data-lc-operation]').textContent = state.operation;
     root.querySelector('[data-lc-count]').textContent = `步骤 ${stepIndex} / ${steps.length - 1}`;
+    root.querySelector('.lc-scrub').value = stepIndex;
     root.querySelector('[data-lc-action="prev"]').disabled = stepIndex === 0;
     root.querySelector('[data-lc-action="next"]').disabled = stepIndex === steps.length - 1;
   };
@@ -146,6 +147,12 @@
 
   document.querySelectorAll('[data-lc-demo]').forEach((root) => {
     root.dataset.step = '0';
+    const slider = root.querySelector('.lc-scrub');
+    slider.max = traces[root.dataset.lcDemo].length - 1;
+    slider.addEventListener('input', () => {
+      root.dataset.step = slider.value;
+      renderTrace(root);
+    });
     renderTrace(root);
     root.addEventListener('click', (event) => {
       const button = event.target.closest('[data-lc-action]');
@@ -930,3 +937,43 @@
     build();
   });
 })();
+
+document.querySelectorAll('.lc-walk:not(.lc-pack)').forEach((root) => {
+  const find = selector => root.querySelector(selector);
+  const topics = [...root.querySelectorAll('[data-steps]')];
+  const slider = find('input');
+  const track = find('[data-track]');
+  let frames;
+  function render(index) {
+    slider.value = index;
+    find('output').textContent = frames[index];
+    slider.setAttribute('aria-valuetext', frames[index]);
+    find('[data-prev]').disabled = find('[data-reset]').disabled = index === 0;
+    find('[data-next]').disabled = index === frames.length - 1;
+    [...track.children].forEach((button, i) => {
+      button.setAttribute('aria-pressed', i === index);
+      button.classList.toggle('past', i < index);
+    });
+  }
+  function select(topic) {
+    topics.forEach(b => b.setAttribute('aria-pressed', b === topic));
+    frames = JSON.parse(topic.dataset.steps);
+    find('[data-origin]').textContent = topic.textContent + ' · ' + frames[0];
+    slider.max = frames.length - 1;
+    track.replaceChildren(...frames.map((frame, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = i || '起点';
+      b.setAttribute('aria-label', i ? '第 ' + i + ' 步' : '起点');
+      b.onclick = () => render(i);
+      return b;
+    }));
+    render(0);
+  }
+  topics.forEach(b => b.onclick = () => select(b));
+  slider.oninput = () => render(+slider.value);
+  find('[data-prev]').onclick = () => render(+slider.value - 1);
+  find('[data-next]').onclick = () => render(+slider.value + 1);
+  find('[data-reset]').onclick = () => render(0);
+  select(topics[0]);
+});

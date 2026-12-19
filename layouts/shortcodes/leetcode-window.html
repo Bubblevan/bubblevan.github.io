@@ -1,0 +1,125 @@
+<section class="lc-bfs window13" aria-label="滑动窗口逐步演示">
+  <div class="lc-demo__head"><strong>窗口什么时候更新答案？</strong><small data-step></small></div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "209 · 最短" "3 · 最长" "713 · 方案数" "2962 · 至少 K 次" }}
+    <button type="button" class="lc-bfs__tab" data-mode>{{ . }}</button>
+    {{ end }}
+  </div>
+  <div data-rule></div>
+  <div class="w13-track"></div>
+  <div class="w13-info" aria-live="polite">
+    <strong data-action></strong>
+    <div data-state></div>
+    <div data-reason></div>
+  </div>
+  <input type="range" min="0" value="0" aria-label="搜索步骤">
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一步" "播放" "下一步" "跳到更新答案" }}
+    <button type="button" class="lc-bfs__tab" data-nav>{{ . }}</button>
+    {{ end }}
+  </div>
+  <small>蓝色为当前窗口，L、R 是闭区间的两个端点。计数时，橙色下标标出这一轮所有合法起点。</small>
+</section>
+<style>
+.window13{font-size:.92rem;line-height:1.75;overflow-wrap:anywhere}
+.window13 [data-rule]{margin-top:1rem}
+.window13 .w13-track{display:flex;gap:clamp(3px,1vw,8px);margin:.8rem 0}
+.window13 .w13-track span{display:grid;flex:1;min-width:0;text-align:center;background:var(--lc-surface-muted);border-radius:9px;padding:5px 0}
+.window13 .w13-track .inside{background:#2256aa;color:white}
+.window13 .w13-track b{font:600 1.15rem monospace;margin:.35rem 0}
+.window13 .w13-track small{justify-self:center;min-width:1.65rem;border-radius:8px}
+.window13 .w13-track .start{background:#ffce89;color:#532500}
+.window13 .w13-info{background:var(--lc-accent-soft);padding:.8rem 1rem;border-radius:12px}
+.window13 input{width:100%;margin-top:1rem;accent-color:var(--lc-accent);cursor:pointer}
+.window13 button:disabled{opacity:.45;cursor:default}
+.window13>small{display:block;margin-top:.7rem}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q), all=q=>Array.from(root.querySelectorAll(q));
+  const tabs=all('[data-mode]'), [reset,prev,play,next,jump]=all('[data-nav]'), slider=get('input');
+  const inputs=[[2,3,1,2,4,3],[...'abba'],[10,5,2,6],[1,3,2,3,3]];
+  const rules=['和 ≥ 7 时先记录长度，再缩小窗口。','出现重复就缩小，恢复合法后再记录长度。','乘积 ≥ 100 就缩小。合法起点从 L 到 R。','全局最大值 3 至少出现 2 次就缩小。合法起点在 L 左侧。'];
+  let frames,index,timer,values;
+  function trace(a,m){
+    const steps=[];
+    let l=0,answer=m===0?Infinity:0;
+    for(let r=0;r<a.length;r++){
+      function state(){
+        const w=a.slice(l,r+1);
+        if(m===0)return ['和',w.reduce((s,x)=>s+x,0)];
+        if(m===1)return [a[r]+' 的出现次数',w.filter(x=>x===a[r]).length];
+        if(m===2)return ['乘积',w.reduce((s,x)=>s*x,1)];
+        return ['3 的出现次数',w.filter(x=>x===3).length];
+      }
+      function save(action,reason,update=false,starts=[]){
+        const [name,value]=state();
+        steps.push({l,r,action,reason,update,starts,summary:name+' = '+value+' · 窗口长度 '+(r-l+1)+' · '+['最短','最长','累计','累计'][m]+' '+(answer===Infinity?'待定':answer)});
+      }
+      function shrink(){
+        const v=state()[1];
+        return [v>=7,v>1,v>=100,v>=2][m];
+      }
+      save('入窗 · '+a[r],shrink()?['已经达标，移出前别忘记记录。','新字符重复了，从左端开始删除。','等于 100 也不合格，移出左端因子。','当前起点合法，继续向右试。'][m]:['还没达标，继续向右扩展。','没有重复，可以记录长度。','可以统计当前右端点的所有合法后缀。','窗口中的 3 不够两次，统计左边已经移出的起点。'][m]);
+      while(shrink()){
+        if(m===0){
+          answer=Math.min(answer,r-l+1);
+          save('更新答案 · 取最小值','当前长度 '+(r-l+1)+'，接下来尝试更短的窗口。',true);
+        }
+        const removed=a[l++];
+        save('出窗 · '+removed,shrink()?'收缩条件仍然成立，再执行一轮 while。':m===0?'总和已经小于 7，停止收缩。':'退出 while，下一步更新答案。');
+      }
+      if(m===1){
+        answer=Math.max(answer,r-l+1);
+        save('更新答案 · 取最大值','以当前字符结尾的最长合法子串是 '+a.slice(l,r+1).join('')+'。',true);
+      }
+      if(m>=2){
+        const count=m===2?r-l+1:l;
+        const starts=Array.from({length:count},(_,j)=>m===2?l+j:j);
+        answer+=count;
+        const parts=starts.map(j=>'['+a.slice(j,r+1).join(',')+']');
+        save('更新答案 · 新增 '+(m===2?'R − L + 1':'L')+' = '+count,count?'本轮计入 '+parts.join('、'):'这个右端点还没有合法起点。',true,starts);
+      }
+    }
+    return steps;
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+  function show(i){
+    index=i;slider.value=i;
+    const f=frames[i];
+    get('.w13-track').replaceChildren(...values.map((v,j)=>{
+      const cell=document.createElement('span');
+      cell.className=j>=f.l&&j<=f.r?'inside':'';
+      const tag=(j===f.l?'L':'')+(j===f.r?'R':'');
+      cell.innerHTML='<small class="'+(f.starts.includes(j)?'start':'')+'">'+j+'</small><b>'+v+'</b><strong>'+(tag||'&nbsp;')+'</strong>';
+      return cell;
+    }));
+    get('[data-step]').textContent=(i+1)+' / '+frames.length;
+    get('[data-action]').textContent=f.action;
+    get('[data-state]').textContent=f.summary;
+    get('[data-reason]').textContent=f.reason;
+    prev.disabled=i===0;next.disabled=i===frames.length-1;
+    jump.disabled=!frames.some((s,j)=>j>i&&s.update);
+    if(next.disabled)pause();
+  }
+  function select(m){
+    pause();values=inputs[m];frames=trace(values,m);
+    get('[data-rule]').textContent=rules[m];
+    tabs.forEach((b,j)=>{b.classList.toggle('is-active',j===m);b.setAttribute('aria-pressed',j===m)});
+    slider.max=frames.length-1;show(0);
+  }
+  tabs.forEach((b,m)=>b.onclick=()=>select(m));
+  reset.onclick=()=>{pause();show(0)};
+  prev.onclick=()=>{pause();show(index-1)};
+  next.onclick=()=>{pause();show(index+1)};
+  jump.onclick=()=>{pause();show(frames.findIndex((s,j)=>j>index&&s.update))};
+  slider.oninput=()=>{pause();show(+slider.value)};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(next.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(index+1),1150);
+  };
+  select(0);
+})();
+</script>

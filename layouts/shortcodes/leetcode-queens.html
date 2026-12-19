@@ -1,0 +1,138 @@
+<section class="lc-bfs queens10" aria-label="排列与 N 皇后实验台">
+  <div class="lc-demo__head"><strong>排列与 N 皇后</strong>
+    <label>棋盘大小 <select aria-label="棋盘大小">
+      {{ range seq 1 6 }}<option value="{{ . }}" {{ if eq . 4 }}selected{{ end }}>{{ . }} × {{ . }}</option>{{ end }}
+    </select></label>
+  </div>
+  <div class="lc-bfs__tabs">
+    <button class="lc-bfs__tab" data-mode>全排列</button>
+    <button class="lc-bfs__tab" data-mode>N 皇后</button>
+  </div>
+  <div class="q10-count"></div>
+  <div class="q10-split">
+    <div class="q10-board"></div>
+    <div class="q10-info" aria-live="polite">
+      <strong data-path></strong>
+      <div data-lines></div>
+      <div data-hint></div>
+    </div>
+  </div>
+  <small>数字为列号。当前行的 ✓ 可以放，× 有冲突，点击查看原因。</small>
+  <div class="lc-bfs__tabs">
+    {{ range slice "清空" "撤回一行" "回放搜索" "上一步" "下一步" "下一个解" }}
+      <button class="lc-bfs__tab" data-action>{{ . }}</button>
+    {{ end }}
+  </div>
+  <input type="range" min="0" value="0" aria-label="搜索回放进度">
+  <small data-step></small>
+</section>
+<style>
+.queens10{font-size:.92rem;line-height:1.75;overflow-wrap:anywhere}
+.queens10 select{background:var(--lc-surface);color:var(--lc-text);border:1px solid var(--lc-border);border-radius:8px;padding:4px}
+.queens10 .q10-count{margin:1rem 0;font-weight:600}
+.queens10 .q10-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:1rem;align-items:center;margin-bottom:.8rem}
+.queens10 .q10-board{display:grid;gap:3px;width:100%;max-width:330px;margin:auto;text-align:center}
+.queens10 .q10-board button{aspect-ratio:1;min-width:0;width:100%;border-radius:7px;background:var(--lc-surface-muted);color:var(--lc-text);font-weight:650}
+.queens10 .q10-board .shade{background:var(--lc-accent-soft)}
+.queens10 .q10-board .taken{background:#3159b5;color:white}
+.queens10 .q10-board .safe{background:#d0f4e5;color:#075c42;cursor:pointer}
+.queens10 .q10-board .blocked{background:#ffe0da;color:#962e20;cursor:pointer}
+.queens10 .q10-info{background:var(--lc-accent-soft);border-radius:12px;padding:1rem}
+.queens10 [data-hint]{margin-top:.7rem}
+.queens10 [data-action]:disabled{opacity:.45;cursor:default}
+.queens10 input{width:100%;margin-top:1rem;accent-color:var(--lc-accent);cursor:pointer}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q), all=q=>Array.from(root.querySelectorAll(q));
+  const board=get('.q10-board'), size=get('select'), slider=get('input');
+  const modes=all('[data-mode]'), [clear,undo,play,prev,next,solution]=all('[data-action]');
+  let n, queens=true, frames=[], solutions=[], index=0, timer;
+
+  function conflict(path,c){
+    const r=path.length;
+    const hits=[];
+    path.forEach((j,i)=>{
+      const point='('+i+','+j+')';
+      if(j===c)hits.push(point+' 同列');
+      if(queens&&r-c===i-j)hits.push(point+' 同斜线 ↘，行减列为 '+(r-c));
+      if(queens&&r+c===i+j)hits.push(point+' 同斜线 ↙，行加列为 '+(r+c));
+    });
+    return hits.join('；');
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='回放搜索'}
+  function show(i){
+    index=i;slider.value=i;
+    const {path,msg,count}=frames[i], r=path.length;
+    const conflicts=Array.from({length:n},(_,c)=>conflict(path,c));
+    const valid=conflicts.filter(v=>!v).length;
+    get('[data-path]').textContent='cols = ['+path.join(', ')+']';
+    get('[data-lines]').textContent=queens?'↘ 行减列 ['+path.map((c,j)=>j-c).join(', ')+'] · ↙ 行加列 ['+path.map((c,j)=>j+c).join(', ')+']':'已用列 '+r+' 个，剩余 '+(n-r)+' 个';
+    const hint=get('[data-hint]');
+    hint.textContent=msg+' '+(r===n?'保存第 '+count+' 组解。':i===frames.length-1?'搜索结束。':valid?'第 '+r+' 行有 '+valid+' 个可选位置。':'本行无解，请撤回一行。');
+    all('.q10-board button').forEach((b,k)=>{
+      const row=Math.floor(k/n), c=k%n, active=row===r, filled=path[row]===c;
+      b.disabled=!active;
+      b.className=filled?'taken':active?(conflicts[c]?'blocked':'safe'):(row+c)%2?'shade':'';
+      b.textContent=filled?(queens?'♛':String(c)):active?(conflicts[c]?'×':'✓'):'';
+      b.setAttribute('aria-label','第 '+row+' 行第 '+c+' 列，'+(filled?'已占用':active?conflicts[c]||'可放':'等待选择'));
+      b.onclick=()=>{
+        pause();
+        if(conflicts[c]){hint.textContent='('+r+','+c+') 与 '+conflicts[c]+'。';return}
+        show(frames[i].children[c]);
+      };
+    });
+    get('[data-step]').textContent='搜索顺序 '+(i+1)+' / '+frames.length+' · 此前及当前共找到 '+count+' 组解。手动选格会跳到对应搜索步骤。';
+    prev.disabled=i===0;next.disabled=i===frames.length-1;undo.disabled=!r;
+    solution.disabled=!solutions.length;
+    if(next.disabled)pause();
+  }
+  function rebuild(){
+    pause();n=Number(size.value);frames=[];solutions=[];
+    modes.forEach((b,i)=>{
+      b.classList.toggle('is-active',!!i===queens);
+      b.setAttribute('aria-pressed',!!i===queens);
+    });
+    function visit(path,parent){
+      const entry=frames.length, children={};
+      if(path.length===n)solutions.push(entry);
+      const add=msg=>frames.push({path,parent,children,msg,count:solutions.length});
+      add(path.length?'放入第 '+path.at(-1)+' 列。':'从第 0 行开始。');
+      if(path.length<n){
+        for(let c=0;c<n;c++){
+          if(conflict(path,c))continue;
+          children[c]=visit([...path,c],entry);
+          add('撤销 ('+path.length+','+c+')，释放占用。');
+        }
+      }
+      return entry;
+    }
+    visit([],null);
+    const total=Array.from({length:n},(_,i)=>i+1).reduce((a,b)=>a*b,1);
+    get('.q10-count').textContent=n+'! = '+total+' 种排列 · '+(queens?'满足对角线限制的有 '+solutions.length+' 种':'只检查列，共 '+solutions.length+' 种');
+    slider.max=frames.length-1;
+    board.replaceChildren();board.style.gridTemplateColumns='repeat('+n+',1fr)';
+    board.style.maxWidth=Math.min(n*67,330)+'px';
+    for(let c=0;c<n;c++){
+      const h=document.createElement('small');h.textContent=c;board.append(h);
+    }
+    for(let k=0;k<n*n;k++)board.append(document.createElement('button'));
+    show(0);
+  }
+  modes.forEach((b,i)=>b.onclick=()=>{queens=!!i;rebuild()});
+  size.onchange=rebuild;
+  clear.onclick=()=>{pause();show(0)};
+  undo.onclick=()=>{pause();show(frames[index].parent)};
+  prev.onclick=()=>{pause();show(index-1)};
+  next.onclick=()=>{pause();show(index+1)};
+  solution.onclick=()=>{pause();show(solutions.find(i=>i>index)??solutions[0])};
+  slider.oninput=()=>{pause();show(+slider.value)};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(next.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(index+1),650);
+  };
+  rebuild();
+})();
+</script>

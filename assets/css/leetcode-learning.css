@@ -301,3 +301,47 @@
 .lc-bfs__chip { display: inline-flex; min-width: 2rem; height: 2rem; padding: 0 0.5rem; align-items: center; justify-content: center; border: 1px solid var(--lc-accent); border-radius: 8px; background: var(--lc-accent-soft); color: var(--lc-accent); font-size: 0.86rem; font-weight: 750; }
 .lc-bfs__chip.is-next { border-color: var(--lc-teal); background: var(--lc-green-soft); color: var(--lc-teal); }
 .lc-bfs__out { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; color: var(--lc-teal); overflow-wrap: anywhere; }
+
+.lc-demo .lc-scrub, .lc-bfs input.lc-scrub { display: block; width: 100%; min-height: 28px; margin: .7rem 0; padding: 0; border: 0; accent-color: var(--lc-accent); cursor: pointer; }
+
+.lc-walk { color: var(--lc-text); min-width: 0; }
+.lc-walk__topics, .lc-walk__actions, .lc-walk [data-track] {
+  display: flex; flex-wrap: wrap; gap: .45rem;
+}
+.lc-walk button {
+  font: inherit; font-size: .875rem; min-height: 2.5rem; min-width: 2.5rem;
+  padding: .4rem .7rem; border-radius: .75rem; cursor: pointer;
+  background: var(--lc-surface); color: var(--lc-text); border: 1px solid var(--lc-border);
+}
+.lc-walk button.past { background: var(--lc-green-soft); color: var(--lc-teal); }
+.lc-walk button[aria-pressed=true], .lc-walk button:enabled:hover {
+  background: var(--lc-accent-soft); color: var(--lc-accent); border-color: currentColor;
+}
+.lc-walk button:disabled { opacity: .5; cursor: default; }
+.lc-walk__panel {
+  background: var(--lc-surface-muted); border-radius: 1rem; margin-top: 1rem;
+  padding: 1rem; overflow-wrap: anywhere; display: grid; gap: .85rem;
+}
+.lc-walk__panel small { color: var(--lc-teal); }
+.lc-walk output { min-height: 3.2em; font-weight: 600; }
+.lc-walk input[type=range] { width: 100%; accent-color: var(--lc-accent); margin: 1rem 0; }
+.lc-walk__actions { justify-content: flex-end; }
+
+.lc-pack select {
+  min-width: 0; max-width: 100%; padding: .5rem; border-radius: .75rem;
+  background: var(--lc-surface); color: var(--lc-text); border: 1px solid var(--lc-border);
+}
+.lc-pack [data-track] span {
+  min-width: 2rem; text-align: center; font: 600 .9rem/1.8 monospace;
+  border-radius: .55rem; background: var(--lc-surface);
+}
+.lc-pack [data-track] .read { color: var(--lc-teal); background: var(--lc-green-soft); }
+.lc-pack [data-track] .write { color: var(--lc-accent); background: var(--lc-accent-soft); outline: 1px solid; }
+
+.lc-align [data-matrix] {
+  display: grid; gap: .25rem; text-align: center; align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.lc-align [data-matrix] button { min-width: 0; padding: .2rem; border-radius: .55rem; }
+.lc-align [data-matrix] strong { color: var(--lc-teal); }
+.lc-align .lc-walk__panel { grid-template-columns: minmax(0, 1fr); }

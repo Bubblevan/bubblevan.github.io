@@ -1,0 +1,83 @@
+<section class="lc-bfs lc-walk lc-pack" aria-label="背包状态推演">
+  <div class="lc-walk__topics">
+    <select aria-label="背包样例">
+      <option>0-1 · 只有一个 2，凑 4</option>
+      <option>完全 · 面额 2，凑 4</option>
+      <option>494 · 五个 1，目标 3</option>
+      <option>494 · 两个 0 和一个 1，目标 1</option>
+      <option>322 · 面额 1、2、5，凑 11</option>
+    </select>
+    <button type="button" data-dir>倒序</button><button type="button" data-dir>正序</button>
+  </div>
+  <div class="lc-walk__panel">
+    <small data-info></small>
+    <div data-track aria-label="上排为容量，下排为状态值"></div>
+    <output aria-live="polite"></output>
+    <small data-result></small>
+  </div>
+  <input type="range" min="0" value="0" aria-label="更新步数">
+  <div class="lc-walk__actions">
+    <button type="button" data-reset>重置</button>
+    <button type="button" data-prev>上一步</button>
+    <button type="button" data-next>下一步 →</button>
+  </div>
+</section>
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling;
+  const get = s => root.querySelector(s);
+  const select = get('select'), bar = get('input');
+  const dirs = [...root.querySelectorAll('[data-dir]')];
+  const examples = [
+    [[2],4,false,0], [[2],4,true,2], [[1,1,1,1,1],4,false,5],
+    [[0,0,1],1,false,4], [[1,2,5],11,true,3]
+  ];
+  const fmt = x => x === Infinity ? '∞' : String(x);
+  let frames, forward;
+  function build(up) {
+    const [items, cap, repeat, expected] = examples[select.selectedIndex];
+    forward = up;
+    dirs.forEach((b,i) => b.setAttribute('aria-pressed', Boolean(i) === up));
+    const a = Array(cap+1).fill(repeat ? Infinity : 0);
+    a[0] = repeat ? 0 : 1;
+    frames = [{a:a.slice(), text:repeat ? '凑 0 元用 0 枚，其他金额还不可达。' : '空集恰好凑出 0，只有一种选法。'}];
+    items.forEach((w,i) => {
+      const written = new Set();
+      for(let k=w;k<=cap;k++) {
+        const j = up ? k : cap+w-k, src = j-w;
+        const old = fmt(a[j]), x = fmt(a[src]);
+        const origin = written.has(src) ? '本轮已更新' : '上一轮保留';
+        a[j] = repeat ? Math.min(a[j], a[src]+1) : a[j]+a[src];
+        const expr = repeat ? 'min('+old+', '+x+' + 1)' : old+' + '+x;
+        frames.push({a:a.slice(),j,src,text:'第 '+(i+1)+' 轮，值 '+w+'。读取 dp['+src+'] = '+x+'（'+origin+'），写入 dp['+j+'] = '+expr+' = '+fmt(a[j])+'。'});
+        written.add(j);
+      }
+    });
+    bar.max = frames.length-1;
+    get('[data-result]').textContent = (up===repeat ? '方向正确。' : '反向实验，当前方向会改变可用次数。')+
+      '本次终值 '+fmt(frames.at(-1).a[cap])+'，正确答案 '+expected+'。';
+    draw(0);
+  }
+  function draw(i) {
+    bar.value = i;
+    const f = frames[i];
+    get('[data-info]').textContent = '第 '+i+' / '+bar.max+' 步 · 上排容量，下排状态 · 蓝色写入，绿色读取';
+    get('[data-track]').replaceChildren(...f.a.map((v,j) => {
+      const cell = document.createElement('span');
+      cell.className = j===f.j ? 'write' : j===f.src ? 'read' : '';
+      cell.append(String(j),document.createElement('br'),fmt(v));
+      return cell;
+    }));
+    get('output').textContent = f.text + (f.j!==undefined && f.j===f.src ? ' 同格先读后写。' : '');
+    get('[data-reset]').disabled = get('[data-prev]').disabled = !i;
+    get('[data-next]').disabled = i===frames.length-1;
+  }
+  select.onchange = () => build(examples[select.selectedIndex][2]);
+  dirs.forEach((b,i) => b.onclick = () => build(Boolean(i)));
+  bar.oninput = () => draw(+bar.value);
+  get('[data-next]').onclick = () => draw(+bar.value+1);
+  get('[data-prev]').onclick = () => draw(+bar.value-1);
+  get('[data-reset]').onclick = () => draw(0);
+  build(false);
+})();
+</script>

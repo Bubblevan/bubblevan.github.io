@@ -1,0 +1,117 @@
+<section class="lc-bfs binary14" aria-label="二分边界实验台">
+  <div class="lc-demo__head"><strong>两条边界，一段答案</strong><small data-step></small></div>
+  <div class="lc-bfs__tabs">
+    <label>数组 <select aria-label="选择数组">
+      <option>[5,7,7,8,8,10]</option><option>[8,8,8]</option><option>[7]</option><option>[] 空数组</option>
+    </select></label>
+    <label>目标 <input type="number" value="8" min="-99" max="99" step="1"></label>
+  </div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "第一个 ≥" "第一个 >" }}
+      <button type="button" data-bound class="lc-bfs__tab">{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "[L, R)" "[L, R]" "(L, R)" }}
+      <button type="button" data-kind class="lc-bfs__tab">{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="b14-track"></div>
+  <small>灰色待查，蓝色已排除，绿色已满足。橙框标出中点或最终位置。虚线格是哨兵。</small>
+  <div class="b14-info" aria-live="polite">
+    <strong data-interval></strong><div data-note></div>
+  </div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一步" "下一步" "看结果" }}
+      <button type="button" data-nav class="lc-bfs__tab">{{ . }}</button>
+    {{ end }}
+  </div>
+  <div data-answer></div>
+<input class="lc-scrub" type="range" min="0" value="0" aria-label="拖动查看算法步骤">
+</section>
+<style>
+.binary14{font-size:.92rem;line-height:1.75;overflow-wrap:anywhere}
+.binary14 :is(select,input){background:var(--lc-surface);color:var(--lc-text);border:1px solid var(--lc-border);padding:4px;border-radius:7px}
+.binary14 input{width:5rem}
+.binary14 .b14-track{display:flex;gap:5px;margin:1rem 0 .5rem;overflow:auto;padding:3px}
+.binary14 .b14-track span{display:grid;flex:1;min-width:32px;text-align:center;padding:.4rem 0;border-radius:9px;background:var(--lc-surface-muted);border:1px solid var(--lc-border)}
+.binary14 .b14-track .no{background:#dbeafe;color:#183982}
+.binary14 .b14-track .yes{background:#c9f2df;color:#064a34}
+.binary14 .b14-track .edge{border:1px dashed currentColor}
+.binary14 .b14-track .focus{outline:2px solid #ed9225}
+.binary14 .b14-info{background:var(--lc-accent-soft);padding:.8rem 1rem;border-radius:12px;margin-top:.8rem}
+.binary14 button:disabled{opacity:.45;cursor:default}
+.binary14 [data-answer]{margin-top:.8rem;font-weight:600}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q),all=q=>Array.from(root.querySelectorAll(q));
+  const kinds=all('[data-kind]'),bounds=all('[data-bound]'),[reset,prev,next,last]=all('[data-nav]');
+  const sample=get('select'),target=get('input[type=number]');
+  const arrays=[[5,7,7,8,8,10],[8,8,8],[7],[]];
+  let kind=0,strict=false,steps,pos,a,x;
+
+  function trace(nums,t,upper,mode){
+    const frames=[],closed=mode===1,open=mode===2;
+    let l=open?-1:0,r=nums.length-(closed?1:0);
+    while(true){
+      const first=l+(open?1:0),end=r+(closed?1:0);
+      const frame={l,r,first,end};
+      frames.push(frame);
+      if(first===end)return frames;
+      const mid=Math.floor((l+r)/2);
+      const ok=upper?nums[mid]>t:nums[mid]>=t;
+      frame.mid=mid;
+      if(ok)r=mid-(closed?1:0);
+      else l=mid+(open?0:1);
+      frame.note='M = '+mid+'，值 '+nums[mid]+(ok?' 满足':' 不满足')+(upper?' > ':' ≥ ')+t+'，'+(ok?'右侧从这里起都满足，R 改为 '+r:'左侧到这里都不满足，L 改为 '+l)+'。';
+    }
+  }
+
+  const scrub=get('.lc-scrub');
+  scrub.oninput=()=>show(+scrub.value);
+  function show(i){
+    scrub.max=steps.length-1; scrub.value=i; scrub.disabled=steps.length<2;
+    pos=i;
+    const f=steps[i],done=f.mid===undefined;
+    const cells=[];
+    for(let j=-1;j<=a.length;j++){
+      const cell=document.createElement('span');
+      const edge=j<0||j===a.length;
+      cell.className=(edge?'edge ':j<f.first?'no ':j>=f.end?'yes ':'')+(j===(done?f.first:f.mid)?'focus':'');
+      const tags=[j===f.l?'L':'',j===f.r?'R':'',j===f.mid?'M':''].filter(Boolean).join('');
+      cell.innerHTML='<small>'+j+'</small><b>'+(edge?'—':a[j])+'</b><small>'+(tags||'&nbsp;')+'</small>';
+      cells.push(cell);
+    }
+    get('.b14-track').replaceChildren(...cells);
+    get('[data-step]').textContent=(i+1)+' / '+steps.length;
+    get('[data-interval]').textContent='未知区间 '+(kind===2?'(':'[')+f.l+', '+f.r+(kind===1?']':')')+' · 剩 '+(f.end-f.first)+' 个元素';
+    get('[data-note]').textContent=done?'返回 '+(kind===2?'R':'L')+' = '+f.first+'。'+(f.first===a.length?'没有满足条件的元素，返回数组长度。':'这个位置的值为 '+a[f.first]+'。'):f.note;
+    prev.disabled=i===0;
+    next.disabled=last.disabled=done;
+    const p=trace(a,x,false,kind).at(-1).first,q=trace(a,x,true,kind).at(-1).first;
+    get('[data-answer]').textContent=done?'p = '+p+'，q = '+q+'，共 '+(q-p)+' 个。第 34 题返回 '+(p===q?'[-1, -1]':'['+p+', '+(q-1)+']'):'查找第一个'+(strict?' > ':' ≥ ')+x+' 的位置';
+  }
+  function build(){
+    if(!Number.isInteger(target.valueAsNumber)||!target.validity.valid){
+      target.value=String(x??8);
+    }
+    x=target.valueAsNumber;a=arrays[sample.selectedIndex];
+    for(const group of [kinds,bounds])group.forEach((b,i)=>{
+      const active=i===(group===kinds?kind:Number(strict));
+      b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',active);
+    });
+    steps=trace(a,x,strict,kind);show(0);
+  }
+  kinds.forEach((b,i)=>b.onclick=()=>{kind=i;build()});
+  bounds.forEach((b,i)=>b.onclick=()=>{strict=!!i;build()});
+  sample.onchange=target.onchange=build;
+  target.oninput=()=>{if(Number.isInteger(target.valueAsNumber)&&target.validity.valid)build()};
+  reset.onclick=()=>show(0);
+  prev.onclick=()=>show(pos-1);
+  next.onclick=()=>show(pos+1);
+  last.onclick=()=>show(steps.length-1);
+  build();
+})();
+</script>

@@ -1,0 +1,92 @@
+<section class="lc-bfs lc-walk lc-pack lc-stock" aria-label="股票状态机推演">
+  <div class="lc-walk__topics">
+    <select aria-label="每日价格"><option>1, 2, 3, 0, 2</option><option>3, 2, 6, 5, 0, 3</option><option>7, 6, 4, 3, 1</option></select>
+    <button type="button" data-rule>122 · 不限次</button>
+    <button type="button" data-rule>309 · 冷冻期</button>
+    <button type="button" data-rule>188 · 至多 k 次</button>
+    <select aria-label="交易次数上限" hidden><option value="1">k = 1</option><option value="2" selected>k = 2</option><option value="3">k = 3</option></select>
+  </div>
+  <div class="lc-walk__panel">
+    <small>点击价格跳到当天收盘。下方两条路径分别取最优，不能把两笔余额相加。</small>
+    <div data-track></div>
+    <strong data-day></strong>
+    <output aria-live="polite"></output>
+    <small data-history></small>
+  </div>
+  <input type="range" min="0" value="0" aria-label="交易日">
+  <div class="lc-walk__actions">
+    <button type="button" data-reset>重置</button>
+    <button type="button" data-prev>上一步</button>
+    <button type="button" data-next>下一步 →</button>
+  </div>
+</section>
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling;
+  const get = s => root.querySelector(s);
+  const [sample,limit] = root.querySelectorAll('select');
+  const rules = [...root.querySelectorAll('[data-rule]')];
+  const bar = get('input'), track = get('[data-track]');
+  let mode = 0, rows, prices;
+  const fmt = v => v === -Infinity ? '−∞' : String(v);
+  function build(day) {
+    prices = sample.value.split(',').map(Number);
+    limit.hidden = mode !== 2;
+    rules.forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
+    const k = mode===2 ? Number(limit.value) : 1;
+    rows = [Array.from({length:k+1},()=>({cash:0,hold:-Infinity,path:'',held:''}))];
+    prices.forEach((p,t)=>{
+      const row = [rows[0][0]];
+      for(let j=1;j<=k;j++) {
+        const prev = rows[t][j];
+        const base = rows[mode===1 ? Math.max(0,t-1) : t][mode===2 ? j-1 : j];
+        const sell = prev.hold+p, buy = base.cash-p;
+        const cash = Math.max(prev.cash,sell), hold = Math.max(prev.hold,buy);
+        const path = sell>prev.cash ? prev.held+' 第'+(t+1)+'天卖' : prev.path;
+        const held = buy>prev.hold ? base.path+' 第'+(t+1)+'天买' : prev.held;
+        const source = mode===1 ? '前天空仓（开市前按 0）' : mode===2 ? '昨日至多 '+(j-1)+' 次的空仓' : '昨日空仓';
+        row.push({cash,hold,path,held,detail:[
+          '空仓 = max('+prev.cash+', '+fmt(prev.hold)+' + '+p+') = '+cash+' · '+(sell>prev.cash?'卖出':'休息'),
+          '持股 = max('+fmt(prev.hold)+', '+base.cash+' − '+p+') = '+hold+' · '+(buy>prev.hold?'买入':'沿用'),
+          '买入资金来自'+source
+        ]});
+      }
+      rows.push(row);
+    });
+    track.replaceChildren(...prices.map((p,i)=>{
+      const b=document.createElement('button');
+      b.type='button'; b.textContent=p;
+      b.setAttribute('aria-label','第 '+(i+1)+' 天，价格 '+p);
+      b.onclick=()=>draw(i+1);
+      return b;
+    }));
+    bar.max=prices.length;
+    draw(day);
+  }
+  function draw(day) {
+    bar.value=day;
+    [...track.children].forEach((b,i)=>{
+      b.setAttribute('aria-pressed',day===i+1);
+      b.classList.toggle('past',i+1<day);
+    });
+    const row=rows[day], state=row.at(-1);
+    get('[data-day]').textContent=day ? '第 '+day+' 天 · 价格 '+prices[day-1]+' · 空仓利润 '+state.cash : '交易开始前';
+    const lines = day ? [...state.detail] : ['空仓 = 0，持股 = −∞'];
+    if(mode===2) lines.push(...row.map((v,j)=>'至多 '+j+' 次 · 空仓 '+v.cash+' / 持股 '+fmt(v.hold)));
+    get('output').replaceChildren(...lines.map(text=>{
+      const line=document.createElement('div'); line.textContent=text; return line;
+    }));
+    get('[data-history]').textContent='空仓最优路径 · '+(state.path||'未交易');
+    get('[data-prev]').disabled=get('[data-reset]').disabled=day===0;
+    get('[data-next]').disabled=day===prices.length;
+  }
+  rules.forEach((b,i)=>b.onclick=()=>{mode=i;build(+bar.value)});
+  sample.onchange=()=>build(0);
+  limit.onchange=()=>build(+bar.value);
+  bar.oninput=()=>draw(+bar.value);
+  get('[data-prev]').onclick=()=>draw(+bar.value-1);
+  get('[data-next]').onclick=()=>draw(+bar.value+1);
+  get('[data-reset]').onclick=()=>draw(0);
+  build(0);
+})();
+</script>

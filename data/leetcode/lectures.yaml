@@ -1,12 +1,12 @@
 stack:
   dashboard:
     title: "LeetCode Hot 100 · 学习仪表盘"
-    badge: "01 / 27 讲"
+    badge: "01 / 34 讲"
     metrics:
       - label: "专题教学进度"
-        value: "3.7%"
-        sub: "1 / 27 讲"
-        pct: 4
+        value: "2.9%"
+        sub: "1 / 34 讲"
+        pct: 3
       - label: "Hot 100 本轮覆盖进度"
         value: "2%"
         sub: "2 / 100 题已纳入学习"
@@ -44,12 +44,12 @@ stack:
 queue:
   dashboard:
     title: "LeetCode Hot 100 · 累计学习仪表盘"
-    badge: "02 / 27 讲"
+    badge: "02 / 34 讲"
     metrics:
       - label: "专题教学进度"
-        value: "7.4%"
-        sub: "2 / 27 讲"
-        pct: 7
+        value: "5.9%"
+        sub: "2 / 34 讲"
+        pct: 6
       - label: "Hot 100 覆盖进度"
         value: "3%"
         sub: "3 / 100 题纳入学习"
@@ -83,7 +83,7 @@ queue:
 recursion:
   cheat:
     eyebrow: "算法速记卡"
-    title: "Recursion & Tree DFS · 03 / 27"
+    title: "Recursion & Tree DFS · 03 / 34"
     body_html: |
       <p><strong>① 识别特征</strong>　大问题能够拆成规模更小的同类问题。二叉树、子树、路径、分治、回溯。</p>
       <p><strong>② 递归三要素</strong>　定义函数含义 → 确定终止条件 → 处理当前层。不要试图在设计代码时展开所有递归调用。</p>
@@ -160,12 +160,12 @@ recursion:
       - "最小深度为什么不能直接把 <code>max</code> 换成 <code>min</code>？"
   dashboard:
     title: "LeetCode Hot 100 · 学习仪表盘"
-    badge: "03 / 27 讲"
+    badge: "03 / 34 讲"
     metrics:
       - label: "专题教学进度"
-        value: "11.1%"
-        sub: "3 / 27 讲"
-        pct: 11
+        value: "8.8%"
+        sub: "3 / 34 讲"
+        pct: 9
       - label: "Hot 100 覆盖进度"
         value: "4%"
         sub: "4 / 100 题"
@@ -181,7 +181,7 @@ recursion:
 tree_dfs:
   cheat:
     eyebrow: "算法速记卡"
-    title: "Binary Tree DFS II · 04 / 27"
+    title: "Binary Tree DFS II · 04 / 34"
     body_html: |
       <p><strong>模板一：双树同步递归（100、101）</strong></p>
       <pre><code>def dfs(p, q):
@@ -283,12 +283,12 @@ tree_dfs:
       - "先左后右并保留每层第一个节点会得到什么？"
   dashboard:
     title: "LeetCode Hot 100 · 学习仪表盘"
-    badge: "04 / 27 讲"
+    badge: "04 / 34 讲"
     metrics:
       - label: "专题教学进度"
-        value: "14.8%"
-        sub: "4 / 27 讲"
-        pct: 15
+        value: "11.8%"
+        sub: "4 / 34 讲"
+        pct: 12
       - label: "Hot 100 覆盖进度"
         value: "7%"
         sub: "7 / 100 题"
@@ -304,7 +304,7 @@ tree_dfs:
 bst:
   cheat:
     eyebrow: "算法速记卡"
-    title: "BST & Tree Construction · 05 / 27"
+    title: "BST & Tree Construction · 05 / 34"
     body_html: |
       <p><strong>① BST 两大性质</strong>　左子树全部更小，右子树全部更大；中序遍历严格递增（无重复键）。</p>
       <p><strong>② 前序：向下传递合法区间</strong></p>
@@ -385,12 +385,12 @@ bst:
       - "为什么前序加中序可以唯一确定无重复节点值的树，而前序加后序通常不行？"
   dashboard:
     title: "LeetCode Hot 100 · 学习仪表盘"
-    badge: "05 / 27 讲"
+    badge: "05 / 34 讲"
     metrics:
       - label: "专题教学进度"
-        value: "18.5%"
-        sub: "5 / 27 讲"
-        pct: 19
+        value: "14.7%"
+        sub: "5 / 34 讲"
+        pct: 15
       - label: "Hot 100 覆盖进度"
         value: "10%"
         sub: "10 / 100 题"
@@ -427,7 +427,7 @@ bst:
 lca:
   cheat:
     eyebrow: "算法速记卡"
-    title: "Lowest Common Ancestor · 06 / 27"
+    title: "Lowest Common Ancestor · 06 / 34"
     body_html: |
       <p><strong>① 236 普通二叉树 LCA（后序合并，O(n) / O(h)）</strong></p>
       <pre><code>def dfs(node):
@@ -483,12 +483,12 @@ lca:
       - "为什么 235 题能使用 O(1) 辅助空间的迭代，而 236 题不能直接采用相同的改写方法？"
   dashboard:
     title: "LeetCode Hot 100 · 学习仪表盘"
-    badge: "06 / 27 讲"
+    badge: "06 / 34 讲"
     metrics:
       - label: "专题教学进度"
-        value: "22.2%"
-        sub: "6 / 27 讲"
-        pct: 22
+        value: "17.6%"
+        sub: "6 / 34 讲"
+        pct: 18
       - label: "Hot 100 覆盖进度"
         value: "11%"
         sub: "11 / 100 题"
@@ -525,7 +525,7 @@ lca:
 bfs:
   cheat:
     eyebrow: "算法速记卡"
-    title: "Binary Tree BFS · 07 / 27"
+    title: "Binary Tree BFS · 07 / 34"
     body_html: |
       <p><strong>① 分层 BFS 万能模板（102）</strong></p>
       <pre><code>from collections import deque
@@ -594,12 +594,12 @@ bfs:
       - "为什么 BFS 空间复杂度记为 O(w) 而不是 O(h)？"
   dashboard:
     title: "LeetCode Hot 100 · 学习仪表盘"
-    badge: "07 / 27 讲"
+    badge: "07 / 34 讲"
     metrics:
       - label: "专题教学进度"
-        value: "25.9%"
-        sub: "7 / 27 讲"
-        pct: 26
+        value: "20.6%"
+        sub: "7 / 34 讲"
+        pct: 21
       - label: "Hot 100 覆盖进度"
         value: "12%"
         sub: "12 / 100 题"

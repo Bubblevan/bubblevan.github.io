@@ -24,6 +24,7 @@
   </div>
   <div class="lc-demo__legend"><span><i class="lc-demo__swatch lc-demo__swatch--current"></i>{{ if eq $kind "stack" }}当前元素{{ else }}正在处理的元素{{ end }}</span><span><i class="lc-demo__swatch lc-demo__swatch--queued"></i>{{ if eq $kind "stack" }}已经解决的答案{{ else }}有效候选元素{{ end }}</span></div>
   <p class="lc-demo__operation" data-lc-operation aria-live="polite">初始化：数据结构为空。</p>
+  <input class="lc-scrub" type="range" min="0" value="0" aria-label="拖动查看算法步骤">
   <div class="lc-demo__controls" role="group" aria-label="演示控制">
     <button type="button" data-lc-action="prev" disabled>上一步</button>
     <button type="button" data-lc-action="next">下一步</button>

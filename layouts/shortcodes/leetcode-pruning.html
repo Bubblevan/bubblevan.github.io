@@ -1,0 +1,142 @@
+<section class="lc-bfs prune9" aria-label="组合型回溯剪枝实验台">
+  <div class="lc-demo__head"><strong>剪枝实验台</strong><small data-input></small></div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "77 · 组合" "216 · 组合总和 III" "22 · 括号生成" }}
+      <button class="lc-bfs__tab" data-topic>{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="lc-bfs__tabs">
+    <button class="lc-bfs__tab" data-opt>基础搜索</button>
+    <button class="lc-bfs__tab" data-opt>开启剪枝</button>
+  </div>
+  <div class="p9-stats"></div>
+  <small data-rule></small>
+  <div class="p9-stage" aria-live="polite">
+    <strong data-path></strong>
+    <div data-message></div>
+    <div data-next></div>
+  </div>
+  <input type="range" min="0" value="0" aria-label="深度优先搜索进度">
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一步" "播放" "下一步" "下个剪枝点" }}
+      <button class="lc-bfs__tab" data-action>{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="p9-results"></div>
+  <details><summary>展开整棵搜索树，点击节点回看</summary><div data-tree></div></details>
+</section>
+<style>
+.prune9{font-size:.91rem;overflow-wrap:anywhere}
+.prune9 .p9-stats,.prune9 .p9-results{margin-top:1rem;font-weight:600}
+.prune9 .p9-stage{padding:.9rem;margin:.8rem 0;background:var(--lc-accent-soft);border-radius:12px;line-height:1.8}
+.prune9 [data-path]{font:600 1.05rem monospace}
+.prune9 input{width:100%;accent-color:var(--lc-accent);cursor:pointer}
+.prune9 button:disabled{opacity:.45;cursor:default}
+.prune9 details{margin-top:1rem}
+.prune9 summary{cursor:pointer}
+.prune9 [data-tree]{max-height:19rem;overflow:auto;padding:.45rem 0}
+.prune9 [data-tree] button{display:block;padding:.25rem .4rem;border-left:2px solid var(--lc-border);font:inherit;text-align:left;cursor:pointer}
+.prune9 [data-tree] button:is(:hover,[aria-current=true]){background:var(--lc-accent-soft);color:var(--lc-accent)}
+</style>
+<script>
+(()=>{
+  const lab=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>lab.querySelector(q), many=q=>Array.from(lab.querySelectorAll(q));
+  const topics=many('[data-topic]'), options=many('[data-opt]');
+  const [reset,prev,play,next,jump]=many('[data-action]');
+  const slider=get('input'), tree=get('[data-tree]');
+  let topic=0, optimized=true, steps=[], index=0, timer;
+
+  function search(mode,prune){
+    const frames=[], answers=[];
+    function visit(path,start,remain){
+      const depth=path.length, paren=mode===2;
+      const label=paren?path.join('')||'空串':JSON.stringify(path);
+      const f={depth,label,cut:'',choices:[],saved:false};
+      frames.push(f);
+      if(paren){
+        const left=path.filter(c=>c==='(').length, right=depth-left;
+        f.state='左 '+left+' · 右 '+right+' · 未配对 '+(left-right);
+        if(depth===6){
+          let balance=0;
+          f.saved=path.every(c=>(balance+=c==='('?1:-1)>=0);
+        }else{
+          if(left<3)f.choices.push('(');
+          if(right<3){
+            if(prune && right===left)f.cut='没有待配对的左括号，跳过右括号。';
+            else f.choices.push(')');
+          }
+        }
+      }else{
+        const max=mode===0?4:9, d=(mode===0?2:3)-depth;
+        const low=(2*start+d-1)*d/2, high=(2*max-d+1)*d/2;
+        f.state='还缺 '+d+' 个'+(mode?' · 剩余目标 '+remain:'');
+        if(!d)f.saved=!mode||remain===0;
+        else if(prune&&mode&&(remain<low||remain>high)){
+          f.cut='可凑范围为 '+low+' 到 '+high+'，目标越界，返回。';
+        }else{
+          const end=prune?max-d+1:max;
+          for(let x=start;x<=end;x++){
+            if(prune&&mode&&x>remain){f.cut='从 '+x+' 起都超过剩余目标，结束循环。';break}
+            f.choices.push(x);
+          }
+          if(prune&&end<max&&!f.cut)f.cut='从 '+(end+1)+' 开始只剩 '+(d-1)+' 个数，跳过后面的分支。';
+        }
+      }
+      if(f.saved)answers.push(label);
+      f.answers=answers.slice();
+      for(const x of f.choices)visit([...path,x],paren?0:x+1,paren?0:remain-x);
+    }
+    visit([],1,9);
+    return frames;
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+  function show(i){
+    tree.children[index]?.removeAttribute('aria-current');
+    index=i;slider.value=i;
+    const f=steps[i];
+    tree.children[i].setAttribute('aria-current','true');
+    get('[data-path]').textContent=(i+1)+' / '+steps.length+'　'+f.label;
+    get('[data-message]').textContent=f.state+'。'+(f.saved?'保存答案。':f.cut||(!f.choices.length?'无有效答案，返回。':''));
+    get('[data-next]').textContent=f.choices.length?'本层可选 '+f.choices.join('、'):'本层结束';
+    get('.p9-results').textContent='已收集 '+f.answers.length+' 组　'+f.answers.join('　');
+    prev.disabled=i===0;next.disabled=i===steps.length-1;
+    jump.disabled=!steps.some((s,j)=>j>i&&s.cut);
+    if(next.disabled)pause();
+  }
+  function rebuild(){
+    pause();
+    for(const group of [topics,options])group.forEach((b,i)=>{
+      const active=i===(group===topics?topic:Number(optimized));
+      b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',active);
+    });
+    const base=search(topic,false), fast=search(topic,true);
+    steps=optimized?fast:base;
+    get('[data-input]').textContent=['n = 4，k = 2','k = 3，n = 9','n = 3 对'][topic];
+    get('.p9-stats').textContent='递归调用 '+base.length+' → '+fast.length+' 次 · 减少 '+(base.length-fast.length)+' 次 · '+(JSON.stringify(base.at(-1).answers)===JSON.stringify(fast.at(-1).answers)?'两版答案一致，共 '+fast.at(-1).answers.length+' 组':'两版答案不同');
+    get('[data-rule]').textContent=['基础版选满就停，剪枝版提前限制最大候选。','基础版选满再判和，剪枝版同时检查数量和剩余目标。','基础版左右各放三个再验前缀，剪枝版每一步都检查余额。'][topic];
+    slider.max=steps.length-1;
+    tree.replaceChildren(...steps.map((f,i)=>{
+      const b=document.createElement('button');
+      b.style.marginLeft=f.depth*1.1+'rem';
+      b.textContent='└ '+f.label+(f.saved?' ✓ 保存':f.cut?' · 剪枝':'');
+      b.onclick=()=>{pause();show(i)};
+      return b;
+    }));
+    show(0);
+  }
+  topics.forEach((b,i)=>b.onclick=()=>{topic=i;rebuild()});
+  options.forEach((b,i)=>b.onclick=()=>{optimized=!!i;rebuild()});
+  slider.oninput=()=>{pause();show(+slider.value)};
+  reset.onclick=()=>{pause();show(0)};
+  prev.onclick=()=>{pause();show(index-1)};
+  next.onclick=()=>{pause();show(index+1)};
+  jump.onclick=()=>{pause();show(steps.findIndex((s,j)=>j>index&&s.cut))};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(next.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(index+1),850);
+  };
+  rebuild();
+})();
+</script>

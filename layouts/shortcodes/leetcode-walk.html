@@ -1,0 +1,19 @@
+{{- $topics := index site.Data.leetcode.walk (substr .Page.File.ContentBaseName 1 2) -}}
+<section class="lc-bfs lc-walk" aria-label="逐步推演">
+  <div class="lc-walk__topics">
+    {{ range $topics }}
+      <button type="button" data-steps="{{ .steps | jsonify }}">{{ .label }}</button>
+    {{ end }}
+  </div>
+  <div class="lc-walk__panel">
+    <small data-origin></small>
+    <div data-track aria-label="跳转到指定步骤"></div>
+    <output aria-live="polite"></output>
+  </div>
+  <input type="range" min="0" value="0" step="1" aria-label="推演进度">
+  <div class="lc-walk__actions">
+    <button type="button" data-reset>重置</button>
+    <button type="button" data-prev>上一步</button>
+    <button type="button" data-next>下一步 →</button>
+  </div>
+</section>

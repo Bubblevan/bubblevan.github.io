@@ -1,0 +1,130 @@
+<section class="lc-bfs inward11" aria-label="相向双指针互动练习">
+  <div class="lc-demo__head"><strong>下一步，移动哪一端？</strong><small data-round></small></div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "167 · 找一对" "15 · 经典样例" "15 · 重复值" "15 · 三个零" }}
+      <button type="button" class="lc-bfs__tab" data-case>{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="in11-row"></div>
+  <strong data-equation></strong>
+  <div class="lc-bfs__tabs">
+    {{ range slice "L 向右" "R 向左" "记录答案" "跳过重复 i" }}
+      <button type="button" class="lc-bfs__tab" data-choice>{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="in11-feedback" aria-live="polite"></div>
+  <div data-answers></div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一步" "看提示" "下一步" }}
+      <button type="button" class="lc-bfs__tab" data-nav>{{ . }}</button>
+    {{ end }}
+  </div>
+<input class="lc-scrub" type="range" min="0" value="0" aria-label="拖动查看算法步骤">
+</section>
+<style>
+.inward11{font-size:.91rem;line-height:1.7;overflow-wrap:anywhere}
+.inward11 .in11-row{display:flex;gap:clamp(2px,1vw,8px);margin:1.2rem 0 .65rem}
+.inward11 .in11-row span{display:grid;flex:1;min-width:0;text-align:center;border-radius:9px;background:var(--lc-surface-muted);padding:5px 0}
+.inward11 .in11-row b{font:600 1.1rem monospace}
+.inward11 .in11-row .fixed{background:#6443a6;color:white}
+.inward11 .in11-row .left{background:#2159b2;color:white}
+.inward11 .in11-row .right{background:#08745f;color:white}
+.inward11 .in11-row .out{opacity:.55}
+.inward11 .in11-feedback{background:var(--lc-accent-soft);border-radius:12px;padding:.8rem;margin:.9rem 0}
+.inward11 button:disabled{opacity:.45;cursor:default}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q), all=q=>Array.from(root.querySelectorAll(q));
+  const tabs=all('[data-case]'), choices=all('[data-choice]'), [reset,prev,hint,next]=all('[data-nav]');
+  const cases=[[1,2,4,6,9],[-4,-1,-1,0,1,2],[-2,0,0,0,2,2],[0,0,0]];
+  let frames, a, pos;
+
+  function trace(nums,three){
+    const steps=[],answers=[],n=nums.length,target=three?0:8;
+    function push(i,l,r,action,equation,reason){
+      steps.push({i,l,r,action,equation,reason,answers:answers.join('　')});
+    }
+    for(let i=three?0:-1;i<n-2;i++){
+      const x=three?nums[i]:0;
+      let l=i+1,r=n-1;
+      if(i>0&&x===nums[i-1]){
+        push(i,l,r,3,'固定值 '+x+' 与上一轮相同','前一个相同的固定值已经搜索过整个后缀。跳过这个 i。');
+        continue;
+      }
+      if(x>0)break;
+      while(l<r){
+        const sum=x+nums[l]+nums[r];
+        const eq=(three?[x,nums[l],nums[r]]:[nums[l],nums[r]]).map(v=>v<0?'('+v+')':v).join(' + ')+' = '+sum+'　目标 '+target;
+        if(sum<target){
+          push(i,l,r,0,eq,'右端已经最大，和仍偏小。排除以 L 为左端的 '+(r-l)+' 对，L 向右走。');
+          l++;
+        }else if(sum>target){
+          push(i,l,r,1,eq,'左端已经最小，和仍偏大。排除以 R 为右端的 '+(r-l)+' 对，R 向左走。');
+          r--;
+        }else{
+          const answer=JSON.stringify(three?[x,nums[l],nums[r]]:[l+1,r+1]);
+          let left=l+1,right=r-1;
+          while(left<right&&nums[left]===nums[left-1])left++;
+          while(left<right&&nums[right]===nums[right+1])right--;
+          const skipped=left-l-1+r-right-1;
+          push(i,l,r,2,eq,three?'保存 '+answer+'，两端各走一步'+(skipped?'，再跳过 '+skipped+' 个重复位置。':'。'):'返回从 1 开始的位置 '+answer+'。');
+          answers.push(answer);
+          l=left;r=right;
+          if(!three)break;
+        }
+        if(three&&l>=r)steps.at(-1).reason+=' 本轮结束。';
+      }
+      if(!three)break;
+    }
+    push(-1,-1,-1,-1,'搜索完成 · '+answers.length+' 组答案','可以退回任意一步，重新判断。');
+    return steps;
+  }
+
+  const scrub=get('.lc-scrub');
+  scrub.oninput=()=>render(+scrub.value);
+  function render(p,feedback){
+    scrub.max=frames.length-1; scrub.value=p; scrub.disabled=frames.length<2;
+    pos=p;
+    const f=frames[p],done=f.action===-1;
+    get('[data-round]').textContent='第 '+(p+1)+' / '+frames.length+' 步';
+    const row=get('.in11-row');
+    row.replaceChildren(...a.map((v,k)=>{
+      const cell=document.createElement('span');
+      const tag=k===f.i?'i':k===f.l?'L':k===f.r?'R':'';
+      cell.className=tag?({i:'fixed',L:'left',R:'right'})[tag]:!done&&(k<f.l||k>f.r)?'out':'';
+      cell.innerHTML='<small>'+k+'</small><b>'+v+'</b><strong>'+(tag||'&nbsp;')+'</strong>';
+      return cell;
+    }));
+    get('[data-equation]').textContent=f.equation;
+    get('[data-answers]').textContent='已记录　'+(f.answers||'暂无');
+    get('.in11-feedback').textContent=feedback||(done?f.reason:'上方小数字是从 0 开始的下标。选一个动作，或点「看提示」。');
+    prev.disabled=p===0;
+    next.disabled=hint.disabled=done;
+    choices.forEach(b=>b.disabled=done);
+  }
+  function select(k){
+    tabs.forEach((b,i)=>{b.classList.toggle('is-active',i===k);b.setAttribute('aria-pressed',i===k)});
+    choices[3].hidden=k===0;
+    a=cases[k];frames=trace(a,k!==0);render(0);
+  }
+  choices.forEach((b,j)=>b.onclick=()=>{
+    const f=frames[pos];
+    if(j===f.action){render(pos+1,'正确。'+f.reason);return}
+    let msg='先比较当前和与目标。'+f.reason;
+    if(f.i===-1&&f.l===0&&j===0)msg='丢掉 1 暂时不会漏掉本例的解，但和偏大只能证明 9 无法配对。试着排除右端。';
+    if(f.i===-1&&f.r===3&&f.l===0&&j===1)msg='如果丢掉 6，就会错过 2 + 6。想想 1 还能找到更大的搭档吗？';
+    if(f.action===2)msg='现在的和正好等于目标，移动前要先保存本组。';
+    if(f.action===3)msg=f.reason;
+    if(j===3&&f.action!==3)msg='只有 i 大于 0 且当前值与前一个值相同时才跳过。';
+    get('.in11-feedback').textContent=msg;
+  });
+  tabs.forEach((b,i)=>b.onclick=()=>select(i));
+  reset.onclick=()=>render(0);
+  prev.onclick=()=>render(pos-1);
+  hint.onclick=()=>get('.in11-feedback').textContent=frames[pos].reason;
+  next.onclick=()=>render(pos+1,frames[pos].reason);
+  select(0);
+})();
+</script>

@@ -1,0 +1,150 @@
+<section class="lc-bfs delete18" aria-label="链表删除逐步演示">
+  <div class="lc-demo__head"><strong>删除节点 · 谁的箭头变了？</strong><small data-step></small></div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "237 · 只给节点" "19 · 倒数第 n 个" "83 · 每组留一" "82 · 重复全删" }}
+      <button type="button" class="lc-bfs__tab" data-mode>{{ . }}</button>
+    {{ end }}
+  </div>
+  <label data-distance hidden>倒数第 n 个
+    <select aria-label="倒数位置">{{ range seq 1 5 }}<option value="{{ . }}" {{ if eq . 2 }}selected{{ end }}>{{ . }}</option>{{ end }}</select>
+  </label>
+  <div class="d18-chain"></div>
+  <small>字母固定，数字为节点值。蓝色标出指针位置，橙框表示刚修改的节点。dummy 为虚拟头。</small>
+  <div class="d18-info" aria-live="polite">
+    <strong data-line></strong><div data-note></div>
+  </div>
+  <div data-removed></div>
+  <input type="range" min="0" value="0" aria-label="执行步骤">
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一步" "播放" "下一步" "看结果" }}
+      <button type="button" class="lc-bfs__tab" data-nav>{{ . }}</button>
+    {{ end }}
+  </div>
+</section>
+<style>
+.delete18{font-size:.91rem;line-height:1.75;overflow-wrap:anywhere}
+.delete18 [hidden]{display:none}
+.delete18 select{background:var(--lc-surface);color:var(--lc-text);border:1px solid var(--lc-border);border-radius:7px;padding:4px;margin-top:.7rem}
+.delete18 .d18-chain{display:flex;align-items:center;overflow-x:auto;padding:6px 3px;margin:.7rem 0;gap:3px}
+.delete18 .d18-node{flex:1;min-width:48px;max-width:70px;display:grid;text-align:center;border-radius:9px;background:var(--lc-surface-muted);border:1px solid var(--lc-border);padding:3px 0}
+.delete18 .d18-node b{font:600 1.1rem monospace}
+.delete18 .d18-node small{font-size:.72rem}
+.delete18 .d18-node.active{background:#2258aa;color:white}
+.delete18 .d18-node.changed{outline:3px solid #eb9228}
+.delete18 .d18-info{background:var(--lc-accent-soft);border-radius:12px;padding:.8rem 1rem;margin:.8rem 0}
+.delete18 [data-line]{font:600 .93rem monospace}
+.delete18 input{width:100%;accent-color:var(--lc-accent);cursor:pointer;margin-top:.8rem}
+.delete18 button:disabled{opacity:.45;cursor:default}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q),all=q=>Array.from(root.querySelectorAll(q));
+  const tabs=all('[data-mode]'),[reset,back,play,next,last]=all('[data-nav]');
+  const slider=get('input'),distance=get('select');
+  let mode=0,steps,pos,timer;
+  function trace(m,n){
+    const values=m===0?[4,5,1,9]:m===1?[1,2,3,4,5]:[1,1,1,2,3,3,4];
+    const chain=values.map((value,i)=>({id:String.fromCharCode(65+i),value}));
+    const removed=[],frames=[];
+    if(m===1||m===3)chain.unshift({id:'dummy',value:'—'});
+    const pointers={};
+    function record(line,note,changed){
+      frames.push({line,note,changed,removed:removed.slice(),nodes:chain.map((node,i)=>({
+        ...node,labels:Object.keys(pointers).filter(key=>pointers[key]===i)
+      }))});
+    }
+    function skip(i,line){
+      const gone=chain.splice(i+1,1)[0];
+      removed.push(gone.id+'('+gone.value+')');
+      record(line,chain[i].id+' 跳过 '+gone.id+'，现在指向 '+(chain[i+1]?.id??'None')+'。',i);
+    }
+    if(m===0){
+      pointers.node=1;
+      record('node = B','只有 B 可供操作。A 仍指向 B。');
+      chain[1].value=chain[2].value;
+      record('node.val = node.next.val','B 复制了 C 的值。两个 1 仍是不同节点。',1);
+      skip(1,'node.next = node.next.next');
+    }else if(m===1){
+      pointers.slow=pointers.fast=0;
+      record('slow = fast = dummy','从同一位置出发，先让 fast 走 '+n+' 步。');
+      for(let j=1;j<=n;j++){
+        pointers.fast++;
+        record('fast = fast.next','已领先 '+j+' 步，目标间距 '+n+' 步。');
+      }
+      while(pointers.fast<chain.length-1){
+        pointers.fast++;pointers.slow++;
+        record('fast, slow = fast.next, slow.next','两人同步前进，仍相隔 '+n+' 条边。');
+      }
+      record('fast.next is None','fast 到尾节点。待删的是 slow 后面的 '+chain[pointers.slow+1].id+'。');
+      delete pointers.fast;
+      skip(pointers.slow,'slow.next = slow.next.next');
+    }else if(m===2){
+      pointers.cur=0;
+      record('cur = head','保留每一组的第一个节点。');
+      while(pointers.cur+1<chain.length){
+        const i=pointers.cur;
+        if(chain[i].value===chain[i+1].value)skip(i,'cur.next = cur.next.next');
+        else{
+          pointers.cur++;
+          record('cur = cur.next','值不同，前进到下一组。');
+        }
+      }
+    }else{
+      pointers.prev=0;
+      record('prev = dummy','站在第一组之前。');
+      while(pointers.prev+2<chain.length){
+        const i=pointers.prev,x=chain[i+1].value;
+        if(x!==chain[i+2].value){
+          pointers.prev++;
+          record('prev = prev.next','确认 '+x+' 只出现一次，保留它。');
+        }else{
+          record('x = '+x,'后面两个值相同。保存 x，整组删除，prev 不动。');
+          while(chain[i+1]?.value===x)skip(i,'prev.next = prev.next.next   # x = '+x);
+        }
+      }
+    }
+    const result=chain.filter(node=>node.value!=='—');
+    record(m===0?'原地修改完成':m===2?'return head':'return dummy.next','结果：'+result.map(node=>node.value).join(' → ')+' → None');
+    return frames;
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+  function show(i){
+    pos=i;slider.value=i;
+    const f=steps[i];
+    get('[data-step]').textContent=(i+1)+' / '+steps.length;
+    const row=get('.d18-chain');row.replaceChildren();
+    f.nodes.forEach((node,j)=>{
+      if(j)row.append('→');
+      const cell=document.createElement('span');
+      cell.className='d18-node'+(node.labels.length?' active':'')+(j===f.changed?' changed':'');
+      cell.innerHTML='<small>'+node.id+'</small><b>'+node.value+'</b><small>'+(node.labels.join('<br>')||'&nbsp;')+'</small>';
+      row.append(cell);
+    });
+    get('[data-line]').textContent=f.line;
+    get('[data-note]').textContent=f.note;
+    get('[data-removed]').textContent='已跳过的节点：'+(f.removed.join('、')||'暂无');
+    back.disabled=i===0;last.disabled=next.disabled=i===steps.length-1;
+    if(next.disabled)pause();
+  }
+  function select(m){
+    pause();mode=m;
+    get('[data-distance]').hidden=m!==1;
+    tabs.forEach((b,j)=>{b.classList.toggle('is-active',j===m);b.setAttribute('aria-pressed',j===m)});
+    steps=trace(m,Number(distance.value));slider.max=steps.length-1;show(0);
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>select(i));
+  distance.onchange=()=>select(mode);
+  reset.onclick=()=>{pause();show(0)};
+  back.onclick=()=>{pause();show(pos-1)};
+  next.onclick=()=>{pause();show(pos+1)};
+  last.onclick=()=>{pause();show(steps.length-1)};
+  slider.oninput=()=>{pause();show(+slider.value)};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(next.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(pos+1),1250);
+  };
+  select(0);
+})();
+</script>

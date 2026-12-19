@@ -1,0 +1,164 @@
+<section class="lc-bfs rob19" aria-label="打家劫舍四种算法实验台">
+  <div class="lc-demo__head"><strong>同一排房子，四种算法</strong>
+    <select aria-label="房屋金额"><option>2, 7, 9, 3, 1</option><option>4, 5, 4</option><option>2, 1, 1, 2</option><option>0, 0, 0</option><option>7</option></select>
+  </div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "普通递归" "记忆化" "递推表" "滚动变量" }}
+      <button type="button" class="lc-bfs__tab" data-mode>{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="r19-row" data-houses></div>
+  <small data-legend></small>
+  <div class="r19-info" aria-live="polite">
+    <strong data-line></strong><div data-action></div><div data-stack></div>
+  </div>
+  <div data-label></div>
+  <div class="r19-row" data-cells></div>
+  <div data-count></div>
+  <input type="range" min="0" value="0" aria-label="执行步骤">
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一步" "播放" "下一步" "跳到缓存命中" "看结果" }}
+      <button type="button" class="lc-bfs__tab" data-nav>{{ . }}</button>
+    {{ end }}
+    <small data-step></small>
+  </div>
+  <details><summary>对照四种算法的工作量</summary><div data-summary></div></details>
+</section>
+<style>
+.rob19{font-size:.92rem;line-height:1.75;overflow-wrap:anywhere}
+.rob19 select{background:var(--lc-surface);color:var(--lc-text);border:1px solid var(--lc-border);border-radius:7px;padding:5px}
+.rob19 .r19-row{display:flex;gap:5px;margin:.8rem 0 .4rem}
+.rob19 .r19-row span{flex:1;min-width:0;display:grid;text-align:center;border-radius:10px;background:var(--lc-surface-muted);border:1px solid var(--lc-border);padding:.3rem 0}
+.rob19 .r19-row b{font:600 1.12rem/1.6 monospace}
+.rob19 .r19-row .active{background:#2259ae;color:white}
+.rob19 .r19-row .used{background:#c9f2df;color:#064a34}
+.rob19 .r19-row .later{opacity:.5}
+.rob19 .r19-info{background:var(--lc-accent-soft);border-radius:12px;padding:.8rem 1rem;margin:.8rem 0}
+.rob19 [data-stack]{font:14px/1.7 monospace}
+.rob19 button:disabled{opacity:.45;cursor:default}
+.rob19 input{width:100%;accent-color:var(--lc-accent);cursor:pointer;margin-top:1rem}
+.rob19 [data-step]{align-self:center}
+.rob19 details{margin-top:.8rem}
+.rob19 summary{cursor:pointer}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q),all=q=>Array.from(root.querySelectorAll(q));
+  const tabs=all('[data-mode]'),[reset,prev,play,next,jump,end]=all('[data-nav]');
+  const slider=get('input'),select=get('select');
+  let mode=0,values,frames,index,timer;
+
+  function trace(a,m){
+    const steps=[],stack=[],n=a.length;
+    const visits=Array(n).fill(0),memo=Array(n).fill(null),dp=[0,...memo];
+    let calls=0,computed=0,hits=0,base=0,older=0,recent=0;
+    function save(i,line,note,hit=false){
+      const cells=[visits,memo,dp,[older,recent]][m];
+      steps.push({i,line,note,hit,calls,computed,hits,base,stack:stack.slice(),cells:cells.slice()});
+    }
+    function dfs(i){
+      stack.push(i);calls++;
+      if(i<0){
+        base++;
+        save(i,'dfs('+i+') = 0','下标已经小于 0，没有可选房屋，返回 0。');
+        stack.pop();return 0;
+      }
+      visits[i]++;
+      if(m===1&&memo[i]!==null){
+        hits++;
+        save(i,'缓存命中 · dfs('+i+') = '+memo[i],'第 '+visits[i]+' 次访问这个状态。直接返回，不再展开两个分支。',true);
+        stack.pop();return memo[i];
+      }
+      computed++;
+      save(i,'进入 dfs('+i+')','第 '+visits[i]+' 次访问这个状态。先不选，调用 dfs('+(i-1)+')。');
+      const skip=dfs(i-1);
+      save(i,'不选得到 '+skip,'接着选金额 '+a[i]+'，跳过相邻房屋，调用 dfs('+(i-2)+')。');
+      const prior=dfs(i-2),ans=Math.max(skip,prior+a[i]);
+      if(m===1)memo[i]=ans;
+      save(i,'dfs('+i+') = max('+skip+', '+prior+' + '+a[i]+') = '+ans,m===1?'写入 memo['+i+']，再返回。':'返回这个结果，下次遇到相同状态仍要重算。');
+      stack.pop();return ans;
+    }
+    let answer;
+    if(m<2)answer=dfs(n-1);
+    else{
+      save(-1,'从空前缀开始','还未考虑任何房屋，最大金额为 0。');
+      a.forEach((x,i)=>{
+        const ans=Math.max(recent,older+x);
+        const formula='max('+recent+', '+older+' + '+x+') = '+ans;
+        const decision=recent===older+x?'两种选择打平。':recent>older+x?'跳过当前房屋更好。':'选择当前房屋更好。';
+        if(m===2){
+          dp[i+1]=ans;computed++;
+          save(i,'dp['+(i+1)+'] = '+(i===0?String(x):formula),i===0?'前一间只有一个选择对象，金额非负。':decision);
+        }else{
+          save(i,'cur = '+formula,decision+' 先算新答案，下面仍是更新前的两个值。');
+        }
+        older=recent;recent=ans;
+        if(m===3){
+          computed++;
+          save(i,'prev2, prev1 = prev1, cur','向前移动一格。prev1 是前 '+(i+1)+' 间的最大金额。');
+        }
+      });
+      answer=recent;
+    }
+    save(n-1,'最大金额 = '+answer,'计算完成。切换算法可以对照相同输入的执行过程。');
+    return {steps,answer,calls,computed,hits,base};
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+  function row(selector,data,label,style){
+    get(selector).replaceChildren(...data.map((v,j)=>{
+      const cell=document.createElement('span');
+      cell.className=style(j);
+      cell.innerHTML='<small>'+label(j)+'</small><b>'+(v??'—')+'</b>';
+      return cell;
+    }));
+  }
+  function show(i){
+    index=i;slider.value=i;
+    const f=frames[i];
+    row('[data-houses]',values,j=>'i='+j,j=>j===f.i?'active':j>f.i?'later':'');
+    get('[data-legend]').textContent='蓝色为当前考虑的位置，淡色为子问题范围之外的房屋。';
+    get('[data-line]').textContent=f.line;
+    get('[data-action]').textContent=f.note;
+    get('[data-stack]').textContent=f.stack.length?'调用栈 '+f.stack.map(j=>'dfs('+j+')').join(' → '):'';
+    get('[data-label]').textContent=['各状态的访问次数（用于观察，算法不存表）','memo · 下标 i 对应 dfs(i)','dp · j 表示考虑的房屋数量','当前两个滚动变量'][mode];
+    row('[data-cells]',f.cells,j=>mode===3?['prev2','prev1'][j]:(mode===2?'j=':'i=')+j,j=>{
+      if(mode===3)return 'used';
+      if(mode===2&&j===f.i+1)return 'active';
+      if(mode<2&&j===f.i)return f.hit?'used':'active';
+      return mode===2&&j<f.i+1&&j>=f.i-1?'used':'';
+    });
+    get('[data-count]').textContent=mode<2?'调用 '+f.calls+' · 展开 '+f.computed+' · 命中 '+f.hits+' · 边界 '+f.base:'已处理 '+f.computed+' / '+values.length+' 间';
+    get('[data-step]').textContent=(i+1)+' / '+frames.length;
+    prev.disabled=i===0;next.disabled=end.disabled=i===frames.length-1;
+    jump.disabled=!frames.some((s,j)=>j>i&&s.hit);
+    if(next.disabled)pause();
+  }
+  function build(m){
+    pause();mode=m;
+    values=select.value.split(',').map(Number);
+    const runs=tabs.map((b,j)=>{
+      b.classList.toggle('is-active',j===m);b.setAttribute('aria-pressed',j===m);
+      return trace(values,j);
+    });
+    frames=runs[m].steps;slider.max=frames.length-1;
+    const [plain,cached]=runs;
+    get('[data-summary]').textContent='普通递归调用 '+plain.calls+' 次，展开 '+plain.computed+' 次。记忆化调用 '+cached.calls+' 次，展开 '+cached.computed+' 次，命中 '+cached.hits+' 次。递推表有 '+(values.length+1)+' 格，滚动版只保留两个历史值。';
+    show(0);
+  }
+  tabs.forEach((b,j)=>b.onclick=()=>build(j));
+  select.onchange=()=>build(mode);
+  reset.onclick=()=>{pause();show(0)};
+  prev.onclick=()=>{pause();show(index-1)};
+  next.onclick=()=>{pause();show(index+1)};
+  jump.onclick=()=>{pause();show(frames.findIndex((s,j)=>j>index&&s.hit))};
+  end.onclick=()=>{pause();show(frames.length-1)};
+  slider.oninput=()=>{pause();show(+slider.value)};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(next.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(index+1),1100);
+  };
+  build(0);
+})();
+</script>

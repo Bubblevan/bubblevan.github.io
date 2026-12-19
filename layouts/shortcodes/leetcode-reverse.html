@@ -1,0 +1,121 @@
+<section class="lc-bfs reverse16" aria-label="反转链表逐行实验台">
+  <div class="lc-demo__head"><strong>改一条箭头，追踪整条链</strong><small data-step></small></div>
+  <div class="lc-bfs__tabs">
+    {{ range slice "206 · 整链" "92 · 第 2 到 4 个" "25 · k = 2" "25 · k = 3" }}
+      <button type="button" class="lc-bfs__tab" data-mode>{{ . }}</button>
+    {{ end }}
+  </div>
+  <div class="r16-info" aria-live="polite"><strong data-line></strong><div data-note></div></div>
+  <div class="r16-nodes"></div>
+  <small>上排为固定的节点编号，下排为各自的 next。橙色表示刚刚改写的节点，∅ 表示 None。</small>
+  <div class="r16-chains"></div>
+  <input type="range" min="0" value="0" aria-label="执行步骤">
+  <div class="lc-bfs__tabs">
+    {{ range slice "重置" "上一行" "播放" "下一行" "跳到接回" "看结果" }}
+      <button type="button" class="lc-bfs__tab" data-nav>{{ . }}</button>
+    {{ end }}
+  </div>
+</section>
+<style>
+.reverse16{font-size:.91rem;line-height:1.7;overflow-wrap:anywhere}
+.reverse16 .r16-info{background:var(--lc-accent-soft);border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+.reverse16 [data-line]{font:600 1rem monospace}
+.reverse16 .r16-nodes{display:flex;gap:4px;margin:.8rem 0}
+.reverse16 .r16-nodes span{display:grid;flex:1;text-align:center;border-radius:9px;background:var(--lc-surface-muted);border:1px solid var(--lc-border);padding:.4rem 0}
+.reverse16 .r16-nodes .changed{background:#ffcf90;color:#602900}
+.reverse16 .r16-chains{margin:.8rem 0;display:grid;gap:.35rem;font:14px/1.6 monospace}
+.reverse16 .r16-chains div{display:grid;grid-template-columns:minmax(6rem,28%) 1fr;gap:5px}
+.reverse16 .r16-chains div:first-child{font-weight:bold;color:var(--lc-accent)}
+.reverse16 input{width:100%;accent-color:var(--lc-accent);cursor:pointer}
+.reverse16 button:disabled{opacity:.45;cursor:default}
+</style>
+<script>
+(()=>{
+  const root=document.currentScript.previousElementSibling.previousElementSibling;
+  const get=q=>root.querySelector(q),all=q=>Array.from(root.querySelectorAll(q));
+  const modes=all('[data-mode]'),[reset,prevBtn,play,nextBtn,jump,end]=all('[data-nav]'),slider=get('input');
+  let steps,pos,timer,mode;
+  function trace(m){
+    const next=[1,2,3,4,5,null],frames=[];
+    const k=[5,3,2,3][m];
+    let remaining=5,before=m===1?1:0,tail,cur,prev,nxt;
+    function log(line,note,changed=null,join=false){
+      const refs=m?{'dummy.next':next[0],before,tail,prev,cur,nxt}:{head:1,prev,cur,nxt};
+      frames.push({line,note,changed,join,refs,next:next.slice()});
+    }
+    while(remaining>=k){
+      tail=next[before];cur=tail;prev=null;nxt=undefined;
+      log('prev = None; cur = '+(m?'tail':'head'),m===0?'准备从节点 1 开始。':m===1?'从 dummy 走一步到 1，保存旧头 2。':'剩 '+remaining+' 个，够 '+k+' 个。保存本组旧头 '+tail+'。');
+      for(let j=0;j<k;j++){
+        nxt=next[cur];
+        log('nxt = cur.next','记住节点 '+cur+' 原来的后继 '+(nxt??'None')+'。');
+        next[cur]=prev;
+        log('cur.next = prev','只改节点 '+cur+' 的箭头。'+(nxt===null?'原后继为空。':'后面的链从 nxt 仍然可以找到。'),cur);
+        prev=cur;
+        log('prev = cur','反转部分的新头是 '+prev+'，cur 也还在这里。');
+        cur=nxt;
+        log('cur = nxt',j===k-1?'本段已反转完毕。':'下一轮处理节点 '+cur+'。');
+      }
+      if(!m)break;
+      next[tail]=cur;
+      log('tail.next = cur','旧头 '+tail+' 变成新尾，先接到 '+(cur??'None')+'。',tail,true);
+      next[before]=prev;
+      log('before.next = prev','让 '+(before||'dummy')+' 指向新头 '+prev+'。从 dummy.next 检查完整链。',before,true);
+      if(m===1)break;
+      before=tail;remaining-=k;
+      log('before = tail; remaining -= k','下一组前驱在 '+before+'。剩余 '+remaining+' 个节点。');
+    }
+    log(m?'return dummy.next':'return prev',m>1?'剩 '+remaining+' 个，不足一组，保持原顺序。':'从返回值出发可以访问全部五个节点。');
+    frames.at(-1).refs={'返回值':m?next[0]:prev,...frames.at(-1).refs};
+    return frames;
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='播放'}
+  function show(i){
+    pos=i;slider.value=i;
+    const f=steps[i],name=v=>v===0?'D':v??'∅';
+    get('[data-step]').textContent=(i+1)+' / '+steps.length;
+    get('[data-line]').textContent=f.line;
+    get('[data-note]').textContent=f.note;
+    const nodes=[];
+    for(let id=mode?0:1;id<=5;id++){
+      const el=document.createElement('span');
+      if(f.changed===id)el.className='changed';
+      el.innerHTML='<b>'+name(id)+'</b><small>→ '+name(f.next[id])+'</small>';
+      nodes.push(el);
+    }
+    get('.r16-nodes').replaceChildren(...nodes);
+    const rows=[];
+    for(const [label,start] of Object.entries(f.refs)){
+      if(start===undefined)continue;
+      const row=document.createElement('div'),path=[];
+      let v=start;
+      while(v!==null&&path.length<6){path.push(name(v));v=f.next[v]}
+      path.push('∅');
+      row.innerHTML='<b>'+label+'</b><span>'+path.join(' → ')+'</span>';
+      rows.push(row);
+    }
+    get('.r16-chains').replaceChildren(...rows);
+    prevBtn.disabled=i===0;nextBtn.disabled=end.disabled=i===steps.length-1;
+    jump.disabled=!steps.some((s,j)=>j>i&&s.join);
+    if(nextBtn.disabled)pause();
+  }
+  function select(m){
+    pause();mode=m;steps=trace(m);
+    modes.forEach((b,j)=>{b.classList.toggle('is-active',j===m);b.setAttribute('aria-pressed',j===m)});
+    slider.max=steps.length-1;show(0);
+  }
+  modes.forEach((b,i)=>b.onclick=()=>select(i));
+  reset.onclick=()=>{pause();show(0)};
+  prevBtn.onclick=()=>{pause();show(pos-1)};
+  nextBtn.onclick=()=>{pause();show(pos+1)};
+  jump.onclick=()=>{pause();show(steps.findIndex((f,j)=>j>pos&&f.join))};
+  end.onclick=()=>{pause();show(steps.length-1)};
+  slider.oninput=()=>{pause();show(+slider.value)};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(nextBtn.disabled)show(0);
+    play.textContent='暂停';timer=setInterval(()=>show(pos+1),1100);
+  };
+  select(0);
+})();
+</script>

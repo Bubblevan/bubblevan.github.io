@@ -1,0 +1,20 @@
+{
+  "schema": "bubblevan/reading-catalog/v1",
+  "max_active": 5,
+  "entries": [
+    {
+      "identity": "fixture-research-feed",
+      "name": "Synthetic Research Feed",
+      "feed_url": "https://example.com/feed.xml",
+      "homepage_url": "https://example.com/",
+      "tier": "lab",
+      "topics": [
+        "agents"
+      ],
+      "reason": "Synthetic fixture for schema validation.",
+      "feed_kind": "official",
+      "selected": true,
+      "public": true
+    }
+  ]
+}

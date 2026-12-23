@@ -41,7 +41,7 @@ class IntelligenceDataLayerTests(unittest.TestCase):
          "graph_edge", "entity_alias", "source_candidate", "retrieval_request", "retrieval_candidate",
          "feed_profile", "feed_run", "feedback_v2",
          "retrieval_benchmark", "daily_pipeline_run", "source_proposal", "research_session",
-         "evidence_ref", "research_claim", "research_brief"},
+         "evidence_ref", "research_claim", "research_brief", "reading_list"},
         )
         for schema_path in schema_files:
             fixture_path = FIXTURES / f"{schema_path.stem.removesuffix('.schema')}.json"

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+  <rect x="0" y="0" width="680" height="380" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="24" y="34" font-size="16" font-weight="bold" fill="#1f2328">所有权移动与借用时间轴：编译器在检查什么</text>
+
+  <!-- Part 1: Move -->
+  <text x="24" y="64" font-size="13" font-weight="bold" fill="#1f2328">1. 移动语义：let s2 = s1; 之后 s1 立即作废，堆内存只有一个所有者</text>
+  <rect x="24" y="76" width="120" height="34" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="84" y="97" font-size="12" text-anchor="middle" fill="#6e7781" font-family="monospace">s1（已失效）</text>
+  <line x1="34" y1="80" x2="134" y2="106" stroke="#cf222e" stroke-width="1.5"/>
+  <line x1="134" y1="80" x2="34" y2="106" stroke="#cf222e" stroke-width="1.5"/>
+
+  <rect x="170" y="76" width="120" height="34" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="230" y="97" font-size="12" text-anchor="middle" fill="#0969da" font-family="monospace">s2（新所有者）</text>
+
+  <line x1="290" y1="93" x2="380" y2="93" stroke="#0969da" stroke-width="1.5"/>
+  <polygon points="380,93 372,89 372,97" fill="#0969da"/>
+
+  <rect x="386" y="76" width="170" height="34" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="471" y="97" font-size="12" text-anchor="middle" fill="#1a7f37" font-family="monospace">堆：'world'（5 字节）</text>
+  <text x="562" y="97" font-size="11" fill="#57606a">出作用域自动释放</text>
+
+  <!-- Part 2: Borrow timeline -->
+  <text x="24" y="146" font-size="13" font-weight="bold" fill="#1f2328">2. 借用规则：任意多个只读引用 &amp;T 可以共存，但不能与可变引用 &amp;mut T 重叠</text>
+
+  <!-- Code labels column -->
+  <text x="24" y="186" font-size="12" fill="#1f2328" font-family="monospace">let r1 = &amp;s;</text>
+  <text x="24" y="222" font-size="12" fill="#1f2328" font-family="monospace">let r2 = &amp;s;</text>
+  <text x="24" y="258" font-size="12" fill="#1f2328" font-family="monospace">let r3 = &amp;mut s;</text>
+  <text x="24" y="294" font-size="12" fill="#1f2328" font-family="monospace">println!(r1,r2,r3)</text>
+
+  <!-- Execution axis -->
+  <line x1="190" y1="316" x2="630" y2="316" stroke="#8c959f" stroke-width="1"/>
+  <polygon points="630,316 622,312 622,320" fill="#8c959f"/>
+  <text x="560" y="334" font-size="11" fill="#6e7781">执行顺序 →</text>
+
+  <!-- Overlap danger zone -->
+  <rect x="275" y="160" width="250" height="146" fill="#ffebe9" opacity="0.75"/>
+  <text x="400" y="176" font-size="11" text-anchor="middle" fill="#cf222e">重叠区间：编译期拒绝（E0502）</text>
+
+  <!-- Borrow bars -->
+  <rect x="190" y="170" width="160" height="20" rx="4" fill="#0969da"/>
+  <text x="355" y="184" font-size="11" fill="#0969da" font-family="monospace">r1 (&amp;s) 存活</text>
+
+  <rect x="220" y="206" width="180" height="20" rx="4" fill="#218bff"/>
+  <text x="405" y="220" font-size="11" fill="#0969da" font-family="monospace">r2 (&amp;s) 存活</text>
+
+  <rect x="275" y="242" width="300" height="20" rx="4" fill="#cf222e"/>
+  <text x="405" y="280" font-size="11" fill="#cf222e" font-family="monospace">r3 (&amp;mut s) 独占写期间</text>
+
+  <text x="190" y="358" font-size="12" fill="#57606a">修复方法：把 r1、r2 的最后一次使用挪到 r3 之前（缩短只读借用的生命区间），代码即可通过编译。</text>
+</svg>
